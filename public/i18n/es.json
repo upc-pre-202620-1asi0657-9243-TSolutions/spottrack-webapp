@@ -237,9 +237,13 @@
     },
     "alternatives": {
       "title": "Máquinas Alternativas",
-      "subtitle": "Máquinas disponibles de la misma categoría",
+      "subtitle": "Equipos operativos disponibles filtrados por grupo muscular",
+      "allGroups": "Todos",
+      "loading": "Buscando alternativas disponibles...",
+      "empty": "No hay equipos operativos disponibles para este grupo muscular.",
+      "loadError": "No se pudieron obtener las alternativas.",
       "free": "Libre",
-      "reserveBtn": "Reservar"
+      "reserveBtn": "Reservar alternativa"
     },
     "muscleGroups": {
       "cardio": "Cardio",
@@ -499,7 +503,8 @@
       "addGym": "Agregar otro gimnasio"
     },
     "sensorsOnline": "{{online}} de {{total}} sensores en línea",
-    "technicians": "Técnicos"
+    "technicians": "Técnicos",
+    "assignedTickets": "Mis Tickets"
   },
   "monitoring": {
     "sensors": {
@@ -707,6 +712,16 @@
       "ACTIVE": "Activo",
       "DECOMMISSIONED": "Retirado"
     },
+    "muscleGroup": {
+      "CARDIO": "Cardio",
+      "CHEST": "Pecho",
+      "BACK": "Espalda",
+      "LEGS": "Piernas",
+      "SHOULDERS": "Hombros",
+      "ARMS": "Brazos",
+      "CORE": "Core / Abdomen",
+      "FULL_BODY": "Cuerpo completo"
+    },
     "dialog": {
       "addTitle": "Registrar Nuevo Equipo",
       "editTitle": "Editar Equipo",
@@ -731,6 +746,7 @@
         "brand": "Marca / Fabricante",
         "model": "Modelo",
         "zoneId": "Zona",
+        "muscleGroup": "Grupo muscular",
         "purchaseCurrency": "Moneda",
         "purchaseAmount": "Monto de compra",
         "status": "Estado",
@@ -773,6 +789,9 @@
     "subtitle": "Análisis detallado de uso, afluencia y rendimiento operativo",
     "exportCsv": "Exportar CSV",
     "generatePdf": "Generar PDF",
+    "pdfDownloading": "Generando PDF...",
+    "pdfReady": "Reporte PDF descargado",
+    "pdfError": "No se pudo descargar el reporte PDF",
     "filters": {
       "period": {
         "label": "Período",
@@ -786,7 +805,8 @@
       },
       "customRange": "Rango Personalizado",
       "dateStart": "Inicio",
-      "dateEnd": "Fin"
+      "dateEnd": "Fin",
+      "clearRange": "Limpiar rango"
     },
     "stats": {
       "totalHours": "Horas Totales de Uso",
@@ -899,10 +919,28 @@
     },
     "simulator": {
       "title": "Simulador de Retorno de Inversión (ROI)",
+      "equipment": "Máquina / Alcance",
+      "allGymOption": "Todo el gimnasio / Nueva inversión",
       "machineCost": "Costo de la Máquina ($)",
       "unmetDemand": "Demanda Insatisfecha (usuarios/mes)",
       "revenuePerUser": "Ingreso por Usuario ($)",
-      "calculate": "Calcular ROI"
+      "calculate": "Calcular ROI",
+      "thresholdBadge": "Umbral baja demanda: < {{hours}}h",
+      "roiIndexLabel": "Índice ROI",
+      "paybackLabel": "Recuperación estimada",
+      "demandStatusLabel": "Estado de demanda",
+      "evaluateTitle": "Evaluar franja de baja demanda:",
+      "slotPlaceholder": "Franja (ej. 20:00 - 22:00)",
+      "hoursPlaceholder": "Horas de uso (opc.)",
+      "evaluateBtn": "Evaluar demanda",
+      "savedSuccess": "Proyección de ROI calculada y guardada.",
+      "savedError": "No se pudo calcular la proyección de ROI.",
+      "demandEvaluated": "Demanda evaluada contra el umbral del sistema.",
+      "demandError": "No se pudo evaluar la franja de baja demanda.",
+      "demandStatus": {
+        "NORMAL": "Demanda normal",
+        "LOW_DEMAND": "Baja demanda"
+      }
     },
     "recommendations": {
       "title": "Recomendaciones Financieras",
@@ -1276,6 +1314,11 @@
         "hours": "Horas",
         "roi": "ROI"
       },
+      "roi": {
+        "LOW": "Bajo",
+        "MEDIUM": "Medio",
+        "HIGH": "Alto"
+      },
       "empty": "No se encontraron equipos infrautilizados"
     },
     "maintenanceCenter": {
@@ -1445,6 +1488,19 @@
       "emailPlaceholder": "Email de notificación (opcional)",
       "saveBtn": "Guardar",
       "savedMessage": "Preferencias guardadas"
+    },
+    "staffAccounts": {
+      "title": "Cuentas de Administración (Staff)",
+      "subtitle": "Registra otro administrador para tu gimnasio. Los técnicos deben crearse desde el módulo Técnicos.",
+      "emailPlaceholder": "Correo corporativo del administrador",
+      "passwordPlaceholder": "Contraseña (8–72 caracteres)",
+      "createBtn": "Crear administrador",
+      "success": "Cuenta administrativa creada correctamente.",
+      "errors": {
+        "invalidEmail": "Ingresa un correo electrónico válido.",
+        "passwordLength": "La contraseña debe tener entre 8 y 72 caracteres.",
+        "failed": "No se pudo crear la cuenta administrativa."
+      }
     }
   },
   "whitelist": {
@@ -1529,11 +1585,25 @@
     },
     "add": {
       "button": "Agregar técnico",
-      "title": "Agregar técnico",
-      "subtitle": "Estará disponible para asignar en los tickets de mantenimiento",
+      "title": "Registrar cuenta de técnico",
+      "subtitle": "Crea sus credenciales de acceso (ROLE_TECHNICIAN) y añádelo a la plantilla de mantenimiento",
       "name": "Nombre completo",
-      "submit": "Agregar técnico",
-      "duplicate": "Ya existe un técnico con este nombre"
+      "firstName": "Nombre",
+      "firstNamePlaceholder": "Ej. Carlos",
+      "lastName": "Apellido",
+      "lastNamePlaceholder": "Ej. Ramírez",
+      "email": "Correo electrónico",
+      "emailPlaceholder": "tecnico@gimnasio.com",
+      "password": "Contraseña inicial",
+      "passwordPlaceholder": "Mínimo 8 caracteres",
+      "togglePassword": "Mostrar u ocultar contraseña",
+      "submit": "Crear cuenta técnica",
+      "duplicate": "Ya existe un técnico con este correo o nombre",
+      "errors": {
+        "nameRequired": "Ingresa nombre y apellido del técnico.",
+        "invalidEmail": "Ingresa un correo electrónico válido.",
+        "passwordLength": "La contraseña debe tener entre 8 y 72 caracteres."
+      }
     },
     "detail": {
       "urgent": "Urgentes / altos abiertos",
@@ -1566,6 +1636,46 @@
     "list": {
       "technician": "Técnico",
       "state": "Estado"
+    }
+  },
+  "technicianPortal": {
+    "title": "Mis Tickets Asignados",
+    "subtitle": "Gestiona tus órdenes de trabajo técnicas y registra los reportes de cierre",
+    "refresh": "Actualizar",
+    "loading": "Cargando tus tickets asignados...",
+    "empty": "No tienes tickets asignados en este estado.",
+    "noDescription": "Sin descripción detallada",
+    "tabs": {
+      "ALL": "Todos",
+      "OPEN": "Pendientes",
+      "IN_PROGRESS": "En progreso",
+      "RESOLVED": "Completados"
+    },
+    "fields": {
+      "ticketId": "Ticket",
+      "equipmentId": "Equipo",
+      "type": "Tipo"
+    },
+    "actions": {
+      "start": "Iniciar trabajo",
+      "complete": "Completar y registrar"
+    },
+    "modal": {
+      "title": "Registrar cierre de mantenimiento",
+      "notesLabel": "Notas de reparación / diagnóstico",
+      "notesPlaceholder": "Describe el trabajo realizado y piezas revisadas...",
+      "costLabel": "Costo de reparación ($)",
+      "submit": "Guardar y completar"
+    },
+    "messages": {
+      "started": "Ticket marcado en progreso.",
+      "completed": "Ticket completado y bitácora registrada."
+    },
+    "errors": {
+      "loadFailed": "No se pudieron cargar tus tickets asignados.",
+      "actionFailed": "No se pudo actualizar el estado del ticket.",
+      "notesRequired": "Ingresa las notas de reparación.",
+      "invalidCost": "Ingresa un costo válido mayor o igual a 0."
     }
   },
   "shared": {

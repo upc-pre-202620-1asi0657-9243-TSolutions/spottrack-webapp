@@ -11,9 +11,9 @@
         <mat-icon>download</mat-icon>
         {{ 'analytics.exportCsv' | translate }}
       </button>
-      <button class="btn-accent" (click)="generatePdf()">
+      <button class="btn-accent" (click)="generatePdf()" [disabled]="exportingPdf()">
         <mat-icon>picture_as_pdf</mat-icon>
-        {{ 'analytics.generatePdf' | translate }}
+        {{ (exportingPdf() ? 'analytics.pdfDownloading' : 'analytics.generatePdf') | translate }}
       </button>
     </div>
   </div>
@@ -23,7 +23,7 @@
 
     <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter-field">
       <mat-label>{{ 'analytics.filters.period.label' | translate }}</mat-label>
-      <mat-select [value]="selectedPeriod()" (valueChange)="selectedPeriod.set($event)">
+      <mat-select [value]="selectedPeriod()" (valueChange)="onPeriodChange($event)">
         <mat-option value="month">{{ 'analytics.filters.period.month' | translate }}</mat-option>
         <mat-option value="quarter">{{ 'analytics.filters.period.quarter' | translate }}</mat-option>
         <mat-option value="year">{{ 'analytics.filters.period.year' | translate }}</mat-option>
@@ -46,6 +46,11 @@
         <input matStartDate formControlName="start" [placeholder]="'analytics.filters.dateStart' | translate">
         <input matEndDate   formControlName="end"   [placeholder]="'analytics.filters.dateEnd'   | translate">
       </mat-date-range-input>
+      @if (hasCustomRange()) {
+        <button mat-icon-button matIconSuffix type="button" (click)="clearCustomRange()" [attr.aria-label]="'analytics.filters.clearRange' | translate">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
       <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
       <mat-date-range-picker #picker></mat-date-range-picker>
     </mat-form-field>

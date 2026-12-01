@@ -196,9 +196,24 @@
         <mat-icon class="fin-section-icon">calculate</mat-icon>
         <span class="chart-card__title">{{ 'financialImpact.simulator.title' | translate }}</span>
       </div>
+      <span class="roi-threshold-pill">
+        {{ 'financialImpact.simulator.thresholdBadge' | translate: { hours: lowDemandThresholdHours() } }}
+      </span>
     </div>
 
-    <div class="roi-sim-inputs">
+    <div class="roi-sim-inputs roi-sim-inputs--4">
+      <div class="roi-sim-field">
+        <label class="roi-sim-label">{{ 'financialImpact.simulator.equipment' | translate }}</label>
+        <select
+          class="roi-sim-input"
+          [ngModel]="selectedEquipmentId()"
+          (ngModelChange)="selectedEquipmentId.set($event)">
+          <option value="">{{ 'financialImpact.simulator.allGymOption' | translate }}</option>
+          @for (eq of equipmentOptions(); track eq.id) {
+            <option [value]="eq.id">{{ eq.name }}</option>
+          }
+        </select>
+      </div>
       <div class="roi-sim-field">
         <label class="roi-sim-label">{{ 'financialImpact.simulator.machineCost' | translate }}</label>
         <input class="roi-sim-input" type="number"
@@ -219,10 +234,65 @@
       </div>
     </div>
 
-    <button class="btn-accent btn-calc" (click)="calculateRoi()">
+    <button class="btn-accent btn-calc" [disabled]="roiCalculating()" (click)="calculateRoi()">
       <mat-icon>calculate</mat-icon>
       {{ 'financialImpact.simulator.calculate' | translate }}
     </button>
+
+    @if (lastSavedProjection(); as saved) {
+      <div class="roi-result-banner" [class.roi-result-banner--low]="saved.demandStatus === 'LOW_DEMAND'">
+        <span><strong>{{ 'financialImpact.simulator.roiIndexLabel' | translate }}:</strong> {{ saved.roiIndex | number:'1.1-1' }}%</span>
+        <span><strong>{{ 'financialImpact.simulator.paybackLabel' | translate }}:</strong> {{ saved.paybackMonths ?? '—' }} {{ 'financialImpact.stats.months' | translate }}</span>
+        <span><strong>{{ 'financialImpact.simulator.demandStatusLabel' | translate }}:</strong> {{ ('financialImpact.simulator.demandStatus.' + saved.demandStatus) | translate }}</span>
+      </div>
+    }
+
+    @if (roiProjections().length > 0) {
+      <div class="roi-eval-bar">
+        <span class="roi-sim-label">{{ 'financialImpact.simulator.evaluateTitle' | translate }}</span>
+        <input class="roi-sim-input roi-eval-input" type="text"
+               [ngModel]="lowDemandSlotInput()"
+               (ngModelChange)="lowDemandSlotInput.set($event)"
+               [placeholder]="'financialImpact.simulator.slotPlaceholder' | translate" />
+        <input class="roi-sim-input roi-eval-input" type="number" min="0"
+               [ngModel]="lowDemandHoursInput()"
+               (ngModelChange)="lowDemandHoursInput.set($event)"
+               [placeholder]="'financialImpact.simulator.hoursPlaceholder' | translate" />
+      </div>
+
+      <div class="fin-table-wrap">
+        <table class="fin-table">
+          <thead>
+            <tr>
+              <th>{{ 'financialImpact.lossTable.machine' | translate }}</th>
+              <th>{{ 'financialImpact.simulator.roiIndexLabel' | translate }}</th>
+              <th>{{ 'financialImpact.simulator.paybackLabel' | translate }}</th>
+              <th>{{ 'financialImpact.simulator.demandStatusLabel' | translate }}</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (proj of roiProjections(); track proj.id) {
+              <tr>
+                <td>{{ equipmentLabel(proj.equipmentId) }}</td>
+                <td>{{ proj.roiIndex | number:'1.1-1' }}%</td>
+                <td>{{ proj.paybackMonths ?? '—' }} {{ 'financialImpact.stats.months' | translate }}</td>
+                <td>
+                  <span class="demand-pill" [class.demand-pill--low]="proj.demandStatus === 'LOW_DEMAND'">
+                    {{ ('financialImpact.simulator.demandStatus.' + proj.demandStatus) | translate }}
+                  </span>
+                </td>
+                <td>
+                  <button type="button" class="btn-outline" [disabled]="roiCalculating()" (click)="evaluateLowDemand(proj.id)">
+                    {{ 'financialImpact.simulator.evaluateBtn' | translate }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
   </div>
 
   <!-- ── Financial Recommendations ─────────────────────────────────────────── -->

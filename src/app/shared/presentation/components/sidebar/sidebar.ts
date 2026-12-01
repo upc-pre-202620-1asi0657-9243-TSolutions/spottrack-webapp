@@ -9,6 +9,7 @@ import { MembershipStore } from '../../../../membership/application/membership.s
 import { MaintenanceStore } from '../../../../maintenance/application/maintenance.store';
 import { MonitoringStore } from '../../../../monitoring/application/monitoring.store';
 import { AlertsService } from '../../../../alerts/application/alerts.service';
+import { AuthStore } from '../../../../auth/application/auth.store';
 
 export type NavBadge = 'maintenance' | 'alerts' | 'iot';
 
@@ -67,6 +68,22 @@ const CLIENT_NAV: NavSection[] = [
   },
 ];
 
+const TECHNICIAN_NAV: NavSection[] = [
+  {
+    labelKey: 'nav.sections.operations',
+    items: [
+      { path: '/technician/tickets', icon: 'assignment', labelKey: 'nav.assignedTickets' },
+    ],
+  },
+  {
+    labelKey: 'nav.sections.account',
+    items: [
+      { path: '/alerts', icon: 'notifications', labelKey: 'nav.alerts', badge: 'alerts' },
+      { path: '/profile', icon: 'person', labelKey: 'nav.profile' },
+    ],
+  },
+];
+
 /** Motion sensors report connectivity through heartbeats; refresh the count on a slow cadence. */
 const SENSOR_REFRESH_MS = 30000;
 
@@ -84,14 +101,19 @@ export class Sidebar {
   private readonly maintenanceStore = inject(MaintenanceStore);
   private readonly monitoringStore  = inject(MonitoringStore);
   private readonly alertsService    = inject(AlertsService);
+  private readonly authStore        = inject(AuthStore);
 
   sections: NavSection[] = ADMIN_NAV;
   isAdmin = true;
 
   @Input()
-  set role(value: 'admin' | 'client') {
+  set role(value: 'admin' | 'client' | 'technician') {
     this.isAdmin = value === 'admin';
-    this.sections = this.isAdmin ? ADMIN_NAV : CLIENT_NAV;
+    this.sections = value === 'admin'
+      ? ADMIN_NAV
+      : value === 'technician'
+        ? TECHNICIAN_NAV
+        : CLIENT_NAV;
   }
 
   @Input() @HostBinding('class.open') open = false;
@@ -108,10 +130,10 @@ export class Sidebar {
   });
 
   // ── Live counts ───────────────────────────────────────────────────────────
-  readonly openTickets   = computed(() => this.maintenanceStore.pendingTickets().length);
+  readonly openTickets   = computed(() => this.isAdmin ? this.maintenanceStore.pendingTickets().length : 0);
   readonly unreadAlerts  = computed(() => this.alertsService.alerts().filter(a => !a.read).length);
-  readonly sensorsTotal  = computed(() => this.monitoringStore.motionSensors().length);
-  readonly sensorsOnline = computed(() => this.monitoringStore.motionSensors().filter(s => s.online).length);
+  readonly sensorsTotal  = computed(() => this.isAdmin ? this.monitoringStore.motionSensors().length : 0);
+  readonly sensorsOnline = computed(() => this.isAdmin ? this.monitoringStore.motionSensors().filter(s => s.online).length : 0);
   readonly sensorHealth  = computed<'ok' | 'partial' | 'down'>(() => {
     const total = this.sensorsTotal();
     const online = this.sensorsOnline();
@@ -121,8 +143,9 @@ export class Sidebar {
   private branchesLoadedFor: string | null = null;
 
   constructor() {
-    // The branch count belongs to the primary gym; load it once per gym (a gym may have none).
+    // Admin-only data: branches, membership, and sensor telemetry.
     effect(() => {
+      if (!this.authStore.isAdmin()) return;
       const gymId = this.gym()?.gymId;
       if (gymId && gymId !== this.branchesLoadedFor) {
         this.branchesLoadedFor = gymId;
@@ -130,9 +153,13 @@ export class Sidebar {
       }
     });
 
-    if (!this.membershipStore.myMembership()) this.membershipStore.loadMyMembership();
-    if (!this.monitoringStore.motionSensors().length) this.monitoringStore.loadMotionSensors();
-    const timer = setInterval(() => this.monitoringStore.refreshMotionSensors(), SENSOR_REFRESH_MS);
+    if (this.authStore.isAdmin()) {
+      if (!this.membershipStore.myMembership()) this.membershipStore.loadMyMembership();
+      if (!this.monitoringStore.motionSensors().length) this.monitoringStore.loadMotionSensors();
+    }
+    const timer = setInterval(() => {
+      if (this.authStore.isAdmin()) this.monitoringStore.refreshMotionSensors();
+    }, SENSOR_REFRESH_MS);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
   }
 

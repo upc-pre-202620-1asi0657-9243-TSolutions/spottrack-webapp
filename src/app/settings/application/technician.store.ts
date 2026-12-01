@@ -1,6 +1,7 @@
 import { DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
+import { RegisterTechnicianRequest } from '../infrastructure/technician-response';
 import { TechnicianApi } from '../infrastructure/technician-api';
 import { Technician } from '../domain/model/technician.entity';
 
@@ -40,14 +41,15 @@ export class TechnicianStore {
       });
   }
 
-  createTechnician(name: string): void {
+  createTechnician(request: RegisterTechnicianRequest): void {
     this.creatingSignal.set(true);
     this.errorSignal.set(null);
-    this.api.createTechnician(name)
+    this.api.createTechnician(request)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: resource => {
-          this.techniciansSignal.update(list => [...list, new Technician(resource)]);
+        next: account => {
+          const fullName = `${request.firstName.trim()} ${request.lastName.trim()}`.trim();
+          this.techniciansSignal.update(list => [...list, new Technician({ id: account.technicianId, name: fullName })]);
           this.creatingSignal.set(false);
         },
         error: err => {

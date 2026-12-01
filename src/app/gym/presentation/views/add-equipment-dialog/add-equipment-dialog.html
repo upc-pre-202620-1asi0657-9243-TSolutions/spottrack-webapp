@@ -90,6 +90,18 @@
         </div>
 
         <div class="ae-field">
+          <span class="ae-label">{{ 'equipment.dialog.fields.muscleGroup' | translate }} <span class="req">*</span></span>
+          <div class="ae-select">
+            <mat-icon>accessibility_new</mat-icon>
+            <mat-select formControlName="muscleGroup" class="form-select" panelClass="booking-select-panel" disableRipple>
+              @for (mg of muscleGroups; track mg) {
+                <mat-option [value]="mg">{{ ('equipment.muscleGroup.' + mg) | translate }}</mat-option>
+              }
+            </mat-select>
+          </div>
+        </div>
+
+        <div class="ae-field">
           <label for="eq-amount">{{ 'equipment.dialog.fields.purchaseAmount' | translate }} <span class="req">*</span></label>
           <div class="ae-money" [class.ae-input--error]="showError('purchaseAmount')">
             <select formControlName="purchaseCurrency" [attr.aria-label]="'equipment.dialog.fields.purchaseCurrency' | translate">

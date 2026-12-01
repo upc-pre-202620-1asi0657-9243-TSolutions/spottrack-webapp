@@ -50,8 +50,10 @@ export class Layout {
 
   sidebarOpen = false;
 
-  get currentRole(): 'admin' | 'client' {
-    return this.authStore.isClient() ? 'client' : 'admin';
+  get currentRole(): 'admin' | 'client' | 'technician' {
+    if (this.authStore.isClient()) return 'client';
+    if (this.authStore.isTechnician()) return 'technician';
+    return 'admin';
   }
 
   toggleSidebar() { this.sidebarOpen = !this.sidebarOpen; }

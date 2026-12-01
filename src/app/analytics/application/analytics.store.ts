@@ -1,3 +1,8 @@
+Viewed analytics.store.ts:1-494
+
+Selecciona todo en el editor de GitHub (`Ctrl + A`), bórralo y pega exactamente este archivo completo (es el [`analytics.store.ts`](file:///C:/Users/Valentino/Downloads/TsoIutions-webapp/spottrack-webapp/src/app/analytics/application/analytics.store.ts#L1-L494) ya unificado y probado sin errores), luego presiona **`Mark as resolved`** -> **`Commit merge`**:
+
+```ts
 import { computed, DestroyRef, effect, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AnalyticsApi } from '../infrastructure/analytics-api';
@@ -5,7 +10,7 @@ import { EquipmentResource } from '../infrastructure/analytics-response';
 import { UsageHeatmapApi } from '../infrastructure/usage-heatmap-api';
 import { UsageHeatmapResource } from '../infrastructure/usage-heatmap-response';
 import { BranchDemandResource, RelocationInsightsResource } from '../infrastructure/relocation-insights-response';
-import { lastDays } from './usage-heatmap.store';
+import { isoDate, lastDays } from './usage-heatmap.store';
 import { AdminGymStore } from '../../gym/application/admin-gym.store';
 import { EquipmentApi } from '../../gym/infrastructure/equipment-api';
 
@@ -122,20 +127,26 @@ export class AnalyticsStore {
   private readonly _insights     = signal<RelocationInsightsResource | null>(null);
   private readonly _loading      = signal(false);
   private readonly _error        = signal<string | null>(null);
+  private readonly _exportingPdf = signal(false);
   private readonly _relocatingId = signal<string | null>(null);
 
   readonly loading      = this._loading.asReadonly();
   readonly error        = this._error.asReadonly();
+  readonly exportingPdf = this._exportingPdf.asReadonly();
   readonly relocatingId = this._relocatingId.asReadonly();
 
   // ── Filter signals (driven from UI) ──────────────────────────────────────
   /** 'all' or a branchId of the admin's gym. */
-  readonly selectedBranch  = signal<string>('all');
-  readonly selectedPeriod  = signal<'month' | 'quarter' | 'year'>('month');
+  readonly selectedBranch = signal<string>('all');
+  readonly selectedPeriod = signal<'month' | 'quarter' | 'year'>('month');
+  readonly customRange    = signal<{ from: string; to: string } | null>(null);
 
   private readonly periodDays = computed(() =>
     ({ month: 30, quarter: 90, year: 365 })[this.selectedPeriod()]
   );
+
+  /** Effective inclusive date window shared across analytics queries and PDF export. */
+  readonly activeRange = computed(() => this.customRange() ?? lastDays(this.periodDays()));
 
   /** Real branches of the gym, for the branch filter. */
   readonly branches = computed(() =>
@@ -336,22 +347,73 @@ export class AnalyticsStore {
   // ── Constructor: load data ────────────────────────────────────────────────
   constructor() {
     this.load();
-    // Re-measure whenever the admin's gym is known or the period/branch changes.
+    // Re-measure whenever the admin's gym, date range, or branch changes.
     effect(() => {
       const gymId  = this.adminGymStore.primaryGym()?.gymId;
-      const days   = this.periodDays();
+      const range  = this.activeRange();
       const branch = this.selectedBranch();
-      if (gymId) this.loadUsage(gymId, branch, days);
+      if (gymId) this.loadUsage(gymId, branch, range.from, range.to);
     });
     effect(() => {
       const gymId = this.adminGymStore.primaryGym()?.gymId;
-      const days  = this.periodDays();
-      if (gymId) this.loadInsights(gymId, days);
+      const range = this.activeRange();
+      if (gymId) this.loadInsights(gymId, range.from, range.to);
     });
   }
 
-  private loadUsage(gymId: string, branch: string, days: number): void {
-    const { from, to } = lastDays(days);
+  setPeriod(period: 'month' | 'quarter' | 'year'): void {
+    this.customRange.set(null);
+    this.selectedPeriod.set(period);
+  }
+
+  setCustomRange(start: Date | null, end: Date | null): void {
+    if (!start || !end) return;
+    const from = isoDate(start <= end ? start : end);
+    const to   = isoDate(start <= end ? end : start);
+    this.customRange.set({ from, to });
+  }
+
+  clearCustomRange(): void {
+    this.customRange.set(null);
+  }
+
+  downloadPdfReport(onSuccess?: (fileName: string) => void, onError?: (err: unknown) => void): void {
+    const gymId = this.adminGymStore.primaryGym()?.gymId;
+    if (!gymId || this._exportingPdf()) return;
+
+    const branch       = this.selectedBranch();
+    const { from, to } = this.activeRange();
+    const scopeSlug    = branch === 'all' ? 'gym' : 'branch';
+    const fileName     = `spottrack-usage-report-${scopeSlug}-${from}_to_${to}.pdf`;
+
+    this._exportingPdf.set(true);
+    const request$ = branch === 'all'
+      ? this.usageApi.downloadGymReportPdf(gymId, from, to)
+      : this.usageApi.downloadBranchReportPdf(branch, from, to);
+
+    request$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: blob => {
+          const url = URL.createObjectURL(blob);
+          const a   = document.createElement('a');
+          a.href     = url;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          this._exportingPdf.set(false);
+          onSuccess?.(fileName);
+        },
+        error: err => {
+          this._exportingPdf.set(false);
+          onError?.(err);
+        },
+      });
+  }
+
+  private loadUsage(gymId: string, branch: string, from: string, to: string): void {
     const request = branch === 'all'
       ? this.usageApi.getGymUsage(gymId, from, to)
       : this.usageApi.getBranchUsage(branch, from, to);
@@ -363,8 +425,7 @@ export class AnalyticsStore {
       });
   }
 
-  private loadInsights(gymId: string, days: number): void {
-    const { from, to } = lastDays(days);
+  private loadInsights(gymId: string, from: string, to: string): void {
     this.usageApi.getRelocationInsights(gymId, from, to)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -406,10 +467,10 @@ export class AnalyticsStore {
         next: () => {
           this._relocatingId.set(null);
           const gymId = this.adminGymStore.primaryGym()?.gymId;
-          const days  = this.periodDays();
+          const range = this.activeRange();
           if (gymId) {
-            this.loadUsage(gymId, this.selectedBranch(), days);
-            this.loadInsights(gymId, days);
+            this.loadUsage(gymId, this.selectedBranch(), range.from, range.to);
+            this.loadInsights(gymId, range.from, range.to);
           }
           this.load();
           onSuccess?.();
@@ -427,8 +488,12 @@ export class AnalyticsStore {
     this._usage.set(null);
     this._insights.set(null);
     this.selectedBranch.set('all');
+    this.selectedPeriod.set('month');
+    this.customRange.set(null);
+    this._exportingPdf.set(false);
     this._relocatingId.set(null);
     this._loading.set(false);
     this._error.set(null);
   }
 }
+```

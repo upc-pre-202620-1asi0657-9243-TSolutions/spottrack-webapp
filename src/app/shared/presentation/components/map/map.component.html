@@ -708,14 +708,18 @@
                 : ('map.detail.status.OUT_OF_SERVICE' | translate) }}
             </p>
           </div>
-          @if (canWatch(selectedEquipment()!.eq.status)) {
-            <div class="detail-actions">
+          <div class="detail-actions">
+            @if (canWatch(selectedEquipment()!.eq.status)) {
               <button class="btn-action-cyan" (click)="toggleNotifyWhenFree()">
                 <mat-icon>{{ isWatching(selectedEquipment()!.eq.uuid) ? 'notifications_off' : 'notifications' }}</mat-icon>
                 {{ (isWatching(selectedEquipment()!.eq.uuid) ? 'map.detail.notifyOffBtn' : 'map.detail.notifyBackBtn') | translate }}
               </button>
-            </div>
-          }
+            }
+            <button class="btn-action-dark" (click)="openAlternatives()">
+              <mat-icon>autorenew</mat-icon>
+              {{ 'map.detail.alternativesBtn' | translate }}
+            </button>
+          </div>
         }
 
         @if (selectedEquipment()!.eq.status === 'AVAILABLE' && !isPending(selectedEquipment()!.eq.uuid)) {
@@ -743,22 +747,59 @@
           </button>
         </div>
         <p class="alt-subtitle">{{ 'map.alternatives.subtitle' | translate }}</p>
-        <div class="alt-list">
-          @for (alt of alternativeEquipment(); track alt.eq.uuid) {
-            <div class="alt-item">
-              <div class="alt-info">
-                <span class="alt-name">{{ alt.eq.name }}</span>
-                <span class="alt-group">{{ alt.category }}</span>
-              </div>
-              <div class="alt-status">
-                <span class="alt-free-dot"></span>
-                <span class="alt-free-txt">{{ 'map.alternatives.free' | translate }}</span>
-              </div>
-            </div>
+
+        <div class="alt-filter-chips">
+          <button
+            type="button"
+            class="alt-chip"
+            [class.alt-chip--active]="selectedMuscleGroup() === 'ALL'"
+            (click)="filterAlternativesByMuscleGroup('ALL')">
+            {{ 'map.alternatives.allGroups' | translate }}
+          </button>
+          @for (mg of muscleGroups; track mg) {
+            <button
+              type="button"
+              class="alt-chip"
+              [class.alt-chip--active]="selectedMuscleGroup() === mg"
+              (click)="filterAlternativesByMuscleGroup(mg)">
+              {{ ('equipment.muscleGroup.' + mg) | translate }}
+            </button>
           }
         </div>
+
+        @if (alternativesLoading()) {
+          <p class="alt-state">{{ 'map.alternatives.loading' | translate }}</p>
+        } @else if (alternativesError()) {
+          <p class="alt-state alt-state--error">{{ alternativesError()! | translate }}</p>
+        } @else if (alternativeEquipment().length === 0) {
+          <p class="alt-state">{{ 'map.alternatives.empty' | translate }}</p>
+        } @else {
+          <div class="alt-list">
+            @for (alt of alternativeEquipment(); track alt.equipmentId) {
+              <div
+                class="alt-item"
+                [class.alt-item--selected]="selectedAlternativeId() === alt.equipmentId"
+                (click)="selectAlternative(alt.equipmentId)">
+                <div class="alt-info">
+                  <span class="alt-name">{{ alt.equipmentName }}</span>
+                  <span class="alt-group">
+                    {{ ('equipment.muscleGroup.' + alt.muscleGroup) | translate }} · {{ alt.model }}
+                  </span>
+                </div>
+                <div class="alt-status">
+                  <span class="alt-free-dot"></span>
+                  <span class="alt-free-txt">{{ 'map.alternatives.free' | translate }}</span>
+                </div>
+              </div>
+            }
+          </div>
+        }
+
         <div class="alt-footer">
-          <button class="btn-action-yellow btn-full" (click)="reserveMachine()">
+          <button
+            class="btn-action-yellow btn-full"
+            [disabled]="alternativeEquipment().length === 0 || alternativesLoading()"
+            (click)="reserveAlternative()">
             {{ 'map.alternatives.reserveBtn' | translate }}
           </button>
         </div>

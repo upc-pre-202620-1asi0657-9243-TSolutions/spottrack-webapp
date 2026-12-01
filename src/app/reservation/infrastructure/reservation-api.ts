@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ReservationResource, ReservationRequestResource } from './reservation-response';
+import { MuscleGroup } from '../../gym/domain/model/equipment.entity';
+import { AlternativeEquipmentResource, ReservationResource, ReservationRequestResource } from './reservation-response';
 
 @Injectable({ providedIn: 'root' })
 export class ReservationApi {
@@ -35,6 +36,12 @@ export class ReservationApi {
 
   submitRequest(clientId: number, equipmentId: string): Observable<ReservationRequestResource> {
     return this.http.post<ReservationRequestResource>(this.reqBase, { clientId, equipmentId });
+  }
+
+  /** Suggests available machines in the same gym matching the requested muscle group (or default). */
+  getAlternatives(requestId: string, muscleGroup?: MuscleGroup | null): Observable<AlternativeEquipmentResource[]> {
+    const params = muscleGroup ? new HttpParams().set('muscleGroup', muscleGroup) : undefined;
+    return this.http.get<AlternativeEquipmentResource[]>(`${this.reqBase}/${requestId}/alternatives`, { params });
   }
 
   releaseEquipment(requestId: string): Observable<ReservationRequestResource> {

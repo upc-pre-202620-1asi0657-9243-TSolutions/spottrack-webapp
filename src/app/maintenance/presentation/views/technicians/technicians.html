@@ -248,14 +248,44 @@
       </div>
 
       <div class="modal-body">
-        <label class="field-label" for="tech-name">{{ 'technicians.add.name' | translate }} <span class="req">*</span></label>
-        <input id="tech-name" class="field-input" type="text" autocomplete="off" autofocus
-               [class.field-input--error]="nameError()"
-               [placeholder]="'settings.technicians.namePlaceholder' | translate"
-               [ngModel]="nameInput()" (ngModelChange)="nameInput.set($event); nameError.set(null)"
-               (keydown.enter)="addTechnician()" />
-        @if (nameError()) {
-          <span class="field-error">{{ nameError()! | translate }}</span>
+        <div class="modal-row">
+          <div class="modal-col">
+            <label class="field-label" for="tech-first-name">{{ 'technicians.add.firstName' | translate }} <span class="req">*</span></label>
+            <input id="tech-first-name" class="field-input" type="text" autocomplete="given-name" autofocus
+                   [class.field-input--error]="formError()"
+                   [placeholder]="'technicians.add.firstNamePlaceholder' | translate"
+                   [ngModel]="firstNameInput()" (ngModelChange)="firstNameInput.set($event); formError.set(null)" />
+          </div>
+          <div class="modal-col">
+            <label class="field-label" for="tech-last-name">{{ 'technicians.add.lastName' | translate }} <span class="req">*</span></label>
+            <input id="tech-last-name" class="field-input" type="text" autocomplete="family-name"
+                   [class.field-input--error]="formError()"
+                   [placeholder]="'technicians.add.lastNamePlaceholder' | translate"
+                   [ngModel]="lastNameInput()" (ngModelChange)="lastNameInput.set($event); formError.set(null)" />
+          </div>
+        </div>
+
+        <label class="field-label" for="tech-email">{{ 'technicians.add.email' | translate }} <span class="req">*</span></label>
+        <input id="tech-email" class="field-input" type="email" autocomplete="email"
+               [class.field-input--error]="formError()"
+               [placeholder]="'technicians.add.emailPlaceholder' | translate"
+               [ngModel]="emailInput()" (ngModelChange)="emailInput.set($event); formError.set(null)" />
+
+        <label class="field-label" for="tech-password">{{ 'technicians.add.password' | translate }} <span class="req">*</span></label>
+        <div class="field-pass-wrap">
+          <input id="tech-password" class="field-input" [type]="showPassword() ? 'text' : 'password'" autocomplete="new-password"
+                 [class.field-input--error]="formError()"
+                 [placeholder]="'technicians.add.passwordPlaceholder' | translate"
+                 [ngModel]="passwordInput()" (ngModelChange)="passwordInput.set($event); formError.set(null)"
+                 (keydown.enter)="addTechnician()" />
+          <button type="button" class="field-pass-toggle" (click)="showPassword.set(!showPassword())"
+                  [attr.aria-label]="'technicians.add.togglePassword' | translate">
+            <mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+        </div>
+
+        @if (formError()) {
+          <span class="field-error">{{ formError()! | translate }}</span>
         }
         @if (technicianStore.error()) {
           <span class="field-error">{{ technicianStore.error() }}</span>

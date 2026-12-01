@@ -1,10 +1,11 @@
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
+import { switchMap } from 'rxjs';
 import { AuthStore } from '../../auth/application/auth.store';
 import { EquipmentStore } from '../../gym/application/equipment.store';
-import { EquipmentStatus } from '../../gym/domain/model/equipment.entity';
+import { EquipmentStatus, MuscleGroup } from '../../gym/domain/model/equipment.entity';
 import { AlertsService } from '../../alerts/application/alerts.service';
 import { ReservationApi } from '../infrastructure/reservation-api';
-import { ReservationResource } from '../infrastructure/reservation-response';
+import { AlternativeEquipmentResource, ReservationResource } from '../infrastructure/reservation-response';
 
 /** A reservation that ran out while the client was on the page, kept until they dismiss it. */
 export interface ExpiredReservation {
@@ -30,13 +31,17 @@ export class ReservationStore {
   private readonly equipmentStore = inject(EquipmentStore);
   private readonly alertsService  = inject(AlertsService);
 
-  private readonly tracked           = signal<Map<string, TrackedReservation>>(new Map());
-  private readonly historySignal     = signal<ReservationResource[]>([]);
-  private readonly histLoadingSignal = signal(false);
-  private readonly errorSignal       = signal<string | null>(null);
-  private readonly creatingSignal    = signal(false);
-  private readonly nowMs             = signal(Date.now());
-  private readonly expiredSignal     = signal<ExpiredReservation[]>([]);
+  private readonly tracked             = signal<Map<string, TrackedReservation>>(new Map());
+  private readonly historySignal       = signal<ReservationResource[]>([]);
+  private readonly histLoadingSignal   = signal(false);
+  private readonly errorSignal         = signal<string | null>(null);
+  private readonly creatingSignal      = signal(false);
+  private readonly nowMs               = signal(Date.now());
+  private readonly expiredSignal       = signal<ExpiredReservation[]>([]);
+  private readonly alternativesSignal  = signal<AlternativeEquipmentResource[]>([]);
+  private readonly altLoadingSignal    = signal(false);
+  private readonly altErrorSignal      = signal<string | null>(null);
+  private readonly requestIdByEquip    = new Map<string, string>();
 
   private readonly endedIds = new Set<string>();
 
@@ -49,6 +54,9 @@ export class ReservationStore {
   readonly historyLoading       = this.histLoadingSignal.asReadonly();
   readonly reservationError     = this.errorSignal.asReadonly();
   readonly creating             = this.creatingSignal.asReadonly();
+  readonly alternatives         = this.alternativesSignal.asReadonly();
+  readonly alternativesLoading  = this.altLoadingSignal.asReadonly();
+  readonly alternativesError    = this.altErrorSignal.asReadonly();
   readonly hasActiveReservation = computed(() => this.activeReservations().length > 0);
 
   private readonly justExpired = computed(() =>
@@ -242,6 +250,43 @@ export class ReservationStore {
     let diff = toSecs(endTime) - toSecs(startTime);
     if (diff <= 0) diff += 24 * 3600;
     return Math.max(1, Math.ceil(diff / 60));
+  }
+
+  loadAlternatives(equipmentId: string, muscleGroup?: MuscleGroup | null): void {
+    const clientId = this.auth.currentUser()?.id ?? 0;
+    if (!clientId) return;
+
+    this.altLoadingSignal.set(true);
+    this.altErrorSignal.set(null);
+
+    const existingRequestId = this.requestIdByEquip.get(equipmentId);
+    const requestId$ = existingRequestId
+      ? this.api.getAlternatives(existingRequestId, muscleGroup)
+      : this.api.submitRequest(clientId, equipmentId).pipe(
+          switchMap(req => {
+            this.requestIdByEquip.set(equipmentId, req.id);
+            return this.api.getAlternatives(req.id, muscleGroup);
+          })
+        );
+
+    requestId$.subscribe({
+      next: list => {
+        this.alternativesSignal.set(list);
+        this.altLoadingSignal.set(false);
+      },
+      error: () => {
+        this.requestIdByEquip.delete(equipmentId);
+        this.alternativesSignal.set([]);
+        this.altErrorSignal.set('map.alternatives.loadError');
+        this.altLoadingSignal.set(false);
+      },
+    });
+  }
+
+  clearAlternatives(): void {
+    this.alternativesSignal.set([]);
+    this.altErrorSignal.set(null);
+    this.altLoadingSignal.set(false);
   }
 
   private removeTracked(machineId: string): void {

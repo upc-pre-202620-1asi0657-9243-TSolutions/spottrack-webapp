@@ -80,6 +80,7 @@ export class AuthStore {
   readonly isAuthenticated  = computed(() => this.tokenSignal() !== null);
   readonly isAdmin          = computed(() => this.userSignal()?.role === UserRole.ADMIN);
   readonly isClient         = computed(() => this.userSignal()?.role === UserRole.CLIENT);
+  readonly isTechnician     = computed(() => this.userSignal()?.role === UserRole.TECHNICIAN);
 
   readonly pendingBusinessData    = this.pendingBusinessDataSignal.asReadonly();
   readonly pendingBusinessLoading = this.pendingBusinessLoadingSignal.asReadonly();
@@ -99,18 +100,29 @@ export class AuthStore {
 
         this.api.getUser(res.id).subscribe({
           next: details => {
-            const raw     = details.roles?.[0] ?? details.role ?? '';
-            const roleStr = String(raw).toUpperCase();
-            const role    = roleStr.includes('ADMIN') ? UserRole.ADMIN : UserRole.CLIENT;
+            const rawRoles: string[] = Array.isArray(details.roles)
+              ? details.roles
+              : [details.role ?? ''];
+            const upperRoles = rawRoles.map(r => String(r).toUpperCase());
+            const role = upperRoles.some(r => r.includes('ADMIN'))
+              ? UserRole.ADMIN
+              : upperRoles.some(r => r.includes('TECHNICIAN'))
+                ? UserRole.TECHNICIAN
+                : UserRole.CLIENT;
             const user: User = { id: res.id, email: res.username, name: res.username, role };
             this.userSignal.set(user);
             localStorage.setItem(USER_KEY, JSON.stringify(user));
             if (role === UserRole.CLIENT) {
               this.activeGymStore.loadAssociations();
-            } else {
+            } else if (role === UserRole.ADMIN) {
               this.adminGymStore.load();
             }
-            this.router.navigate([role === UserRole.ADMIN ? '/dashboard' : '/map']);
+            const targetRoute = role === UserRole.ADMIN
+              ? '/dashboard'
+              : role === UserRole.TECHNICIAN
+                ? '/technician/tickets'
+                : '/map';
+            this.router.navigate([targetRoute]);
           },
           error: () => {
             // getUser failed — clear session and show error

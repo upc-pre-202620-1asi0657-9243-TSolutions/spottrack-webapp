@@ -1,4 +1,5 @@
-import { Component, computed, effect, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DecimalPipe } from '@angular/common';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -8,6 +9,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatInputModule } from '@angular/material/input';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
+import { MatButtonModule } from '@angular/material/button';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { AnalyticsStore, RelocationRec } from '../../application/analytics.store';
 import { AdminGymStore } from '../../../gym/application/admin-gym.store';
@@ -30,6 +32,7 @@ import { PaginatorComponent, paginate } from '../../../shared/presentation/compo
     MatInputModule,
     MatDatepickerModule,
     MatNativeDateModule,
+    MatButtonModule,
     MatSnackBarModule,
     ContextMenuDirective,
     PaginatorComponent,
@@ -43,6 +46,7 @@ export class AnalyticsComponent implements OnInit {
   readonly zoneStore             = inject(ZoneStore);
   private readonly snackBar      = inject(MatSnackBar);
   private readonly translate     = inject(TranslateService);
+  private readonly destroyRef    = inject(DestroyRef);
 
   constructor() {
     effect(() => {
@@ -53,18 +57,35 @@ export class AnalyticsComponent implements OnInit {
 
   ngOnInit(): void {
     this.store.load();
+    this.dateRange.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ start, end }) => {
+        if (start && end) this.store.setCustomRange(start, end);
+      });
   }
 
   // ── Filters ──────────────────────────────────────────────────────────────
   readonly selectedPeriod = this.store.selectedPeriod;
   readonly selectedBranch = this.store.selectedBranch;
   readonly branches       = this.store.branches;
+  readonly exportingPdf   = this.store.exportingPdf;
+  readonly hasCustomRange = computed(() => this.store.customRange() !== null);
   readonly showComparison = signal(false);
 
   readonly dateRange = new FormGroup({
     start: new FormControl<Date | null>(null),
     end:   new FormControl<Date | null>(null),
   });
+
+  onPeriodChange(period: 'month' | 'quarter' | 'year'): void {
+    this.dateRange.reset({}, { emitEvent: false });
+    this.store.setPeriod(period);
+  }
+
+  clearCustomRange(): void {
+    this.dateRange.reset({}, { emitEvent: false });
+    this.store.clearCustomRange();
+  }
 
   // ── Stats (computed signal — called as stats() in template) ──────────────
   readonly stats = this.store.stats;
@@ -191,7 +212,7 @@ export class AnalyticsComponent implements OnInit {
     ];
 
     const csv = rows.map(r => r.map(c => `"${c}"`).join(',')).join('\n');
-    const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
     const url  = URL.createObjectURL(blob);
     const a    = document.createElement('a');
     a.href = url;
@@ -203,7 +224,10 @@ export class AnalyticsComponent implements OnInit {
   }
 
   generatePdf(): void {
-    window.print();
+    this.store.downloadPdfReport(
+      () => this.snackBar.open(this.translate.instant('analytics.pdfReady'), 'OK', { duration: 3000 }),
+      () => this.snackBar.open(this.translate.instant('analytics.pdfError'), 'OK', { duration: 4000 }),
+    );
   }
 
   readonly chartMenu: ContextMenuItem[] = [

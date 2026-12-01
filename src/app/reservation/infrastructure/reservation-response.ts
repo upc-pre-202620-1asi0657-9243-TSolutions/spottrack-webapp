@@ -1,3 +1,5 @@
+import { MuscleGroup } from '../../gym/domain/model/equipment.entity';
+
 export interface ReservationResource {
   id:          string;
   clientId:    number;
@@ -15,4 +17,12 @@ export interface ReservationRequestResource {
   equipmentId: string;
   status:      string;
   requestedAt: string;
+}
+
+export interface AlternativeEquipmentResource {
+  equipmentId:   string;
+  equipmentName: string;
+  model:         string;
+  muscleGroup:   MuscleGroup;
+  zoneId:        string;
 }

@@ -1,13 +1,13 @@
 <div class="shell" [class.is-client]="currentRole === 'client'" [class.sidebar-open]="sidebarOpen">
 
-  @if (currentRole === 'admin') {
+  @if (currentRole === 'admin' || currentRole === 'technician') {
     <app-sidebar [role]="currentRole" [open]="sidebarOpen" (linkClicked)="closeSidebar()"></app-sidebar>
     <div class="sidebar-overlay" (click)="closeSidebar()"></div>
   }
 
   <div class="shell__body">
     <header class="shell__topbar">
-      @if (currentRole === 'admin') {
+      @if (currentRole === 'admin' || currentRole === 'technician') {
         <button class="topbar__hamburger" (click)="toggleSidebar()" aria-label="Toggle menu">
           <mat-icon>menu</mat-icon>
         </button>
