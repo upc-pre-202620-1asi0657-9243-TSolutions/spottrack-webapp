@@ -7,6 +7,19 @@ export enum EquipmentStatus {
   DECOMMISSIONED = 'DECOMMISSIONED',
 }
 
+export enum MuscleGroup {
+  CARDIO    = 'CARDIO',
+  CHEST     = 'CHEST',
+  BACK      = 'BACK',
+  LEGS      = 'LEGS',
+  SHOULDERS = 'SHOULDERS',
+  ARMS      = 'ARMS',
+  CORE      = 'CORE',
+  FULL_BODY = 'FULL_BODY',
+}
+
+export const MUSCLE_GROUPS = Object.values(MuscleGroup);
+
 export class Equipment {
   private _uuid: string;
   private _zoneId: string;
@@ -16,6 +29,7 @@ export class Equipment {
   private _purchaseAmount: number;
   private _purchaseCurrency: string;
   private _status: EquipmentStatus;
+  private _muscleGroup: MuscleGroup;
   private _maintenanceThreshold: string | null;
 
   constructor(props: {
@@ -27,6 +41,7 @@ export class Equipment {
     purchaseAmount: number;
     purchaseCurrency: string;
     status: EquipmentStatus;
+    muscleGroup?: MuscleGroup;
     maintenanceThreshold?: string | null;
   }) {
     this._uuid = props.uuid;
@@ -37,6 +52,7 @@ export class Equipment {
     this._purchaseAmount = props.purchaseAmount;
     this._purchaseCurrency = props.purchaseCurrency;
     this._status = props.status;
+    this._muscleGroup = props.muscleGroup ?? MuscleGroup.FULL_BODY;
     this._maintenanceThreshold = props.maintenanceThreshold ?? null;
   }
 
@@ -84,6 +100,12 @@ export class Equipment {
   }
   set status(v: EquipmentStatus) {
     this._status = v;
+  }
+  get muscleGroup(): MuscleGroup {
+    return this._muscleGroup;
+  }
+  set muscleGroup(v: MuscleGroup) {
+    this._muscleGroup = v;
   }
   get maintenanceThreshold(): string | null {
     return this._maintenanceThreshold;

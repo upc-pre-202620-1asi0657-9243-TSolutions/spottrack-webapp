@@ -1,3 +1,5 @@
+import { MuscleGroup } from '../domain/model/equipment.entity';
+
 export interface EquipmentResource {
   equipmentId:           string;
   equipmentName:         string;
@@ -7,6 +9,7 @@ export interface EquipmentResource {
   zoneId:                string;
   purchaseCurrency:      string;
   purchaseAmount:        number;
+  muscleGroup?:          MuscleGroup;
   maintenanceThreshold?: string;
 }
 
