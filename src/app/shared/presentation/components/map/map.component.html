@@ -100,21 +100,34 @@
         </div>
       }
 
-      <!-- ── FILTER TABS (MAP only) ──────────────────────────────── -->
-      @if (viewMode() === 'MAP') {
-        <div class="filter-bar">
+      <!-- ── TAG FILTER (MAP and HEATMAP; the all-branches overview ignores it) ── -->
+      @if (viewMode() !== 'ALL_BRANCHES') {
+        <div class="filter-bar tag-filter-bar">
           <button class="filter-chip" [class.active]="activeFilter() === 'ALL'"
+            [attr.aria-pressed]="activeFilter() === 'ALL'"
             (click)="setFilter('ALL'); $event.stopPropagation()">
             {{ 'map.filter.all' | translate }}
           </button>
           <button class="filter-chip" [class.active]="activeFilter() === 'CARDIO'"
+            [attr.aria-pressed]="activeFilter() === 'CARDIO'"
             (click)="setFilter('CARDIO'); $event.stopPropagation()">
             {{ 'map.filter.cardio' | translate }}
           </button>
           <button class="filter-chip" [class.active]="activeFilter() === 'STRENGTH'"
+            [attr.aria-pressed]="activeFilter() === 'STRENGTH'"
             (click)="setFilter('STRENGTH'); $event.stopPropagation()">
             {{ 'map.filter.strength' | translate }}
           </button>
+          <span class="filter-count" data-testid="machine-count">
+            {{ 'map.filter.count' | translate: { shown: machineCount().shown, total: machineCount().total } }}
+          </span>
+          @if (filterApplies()) {
+            <button class="filter-clear" data-testid="clear-filters"
+              (click)="clearFilter(); $event.stopPropagation()">
+              <mat-icon>filter_alt_off</mat-icon>
+              {{ 'map.filter.clear' | translate }}
+            </button>
+          }
         </div>
       }
 
@@ -170,6 +183,9 @@
                     @for (item of cardioEquipment; track item.eq.uuid) {
                       <div class="blueprint-pin"
                            [ngClass]="pinStatusClass(item.eq.uuid, item.eq.status)"
+                           [class.pin-filtered]="!isShown(item.eq.uuid)"
+                           [class.pin-highlight]="isHighlighted(item.eq.uuid)"
+                           [attr.aria-hidden]="!isShown(item.eq.uuid) || null"
                            (click)="openEquipmentDetail(item.eq.uuid, $event)">
                         <div class="pin-body">
                           <mat-icon class="pin-icon">{{ item.icon }}</mat-icon>
@@ -199,6 +215,9 @@
                       @for (item of freeWeightsEquipment; track item.eq.uuid) {
                         <div class="blueprint-pin"
                              [ngClass]="pinStatusClass(item.eq.uuid, item.eq.status)"
+                             [class.pin-filtered]="!isShown(item.eq.uuid)"
+                             [class.pin-highlight]="isHighlighted(item.eq.uuid)"
+                             [attr.aria-hidden]="!isShown(item.eq.uuid) || null"
                              (click)="openEquipmentDetail(item.eq.uuid, $event)">
                           <div class="pin-body">
                             <mat-icon class="pin-icon">{{ item.icon }}</mat-icon>
@@ -233,6 +252,9 @@
                       @for (item of upperBodyEquipment; track item.eq.uuid) {
                         <div class="blueprint-pin"
                              [ngClass]="pinStatusClass(item.eq.uuid, item.eq.status)"
+                             [class.pin-filtered]="!isShown(item.eq.uuid)"
+                             [class.pin-highlight]="isHighlighted(item.eq.uuid)"
+                             [attr.aria-hidden]="!isShown(item.eq.uuid) || null"
                              (click)="openEquipmentDetail(item.eq.uuid, $event)">
                           <div class="pin-body">
                             <mat-icon class="pin-icon">{{ item.icon }}</mat-icon>
@@ -255,6 +277,9 @@
                       @for (item of lowerBodyEquipment; track item.eq.uuid) {
                         <div class="blueprint-pin"
                              [ngClass]="pinStatusClass(item.eq.uuid, item.eq.status)"
+                             [class.pin-filtered]="!isShown(item.eq.uuid)"
+                             [class.pin-highlight]="isHighlighted(item.eq.uuid)"
+                             [attr.aria-hidden]="!isShown(item.eq.uuid) || null"
                              (click)="openEquipmentDetail(item.eq.uuid, $event)">
                           <div class="pin-body">
                             <mat-icon class="pin-icon">{{ item.icon }}</mat-icon>
@@ -374,6 +399,7 @@
               <!-- ─── Layer 3: Machine-specific hot spots ────────────────── -->
               @for (item of cardioEquipment; track item.eq.uuid; let i = $index) {
                 <div class="heat-blob-full"
+                     [class.heat-filtered]="!isShown(item.eq.uuid)"
                      [style.top]="blueprintHeatPos(i, cardioEquipment.length, 'CARDIO').top"
                      [style.left]="blueprintHeatPos(i, cardioEquipment.length, 'CARDIO').left"
                      [style.background]="heatGradient(item.eq.uuid)"
@@ -384,6 +410,7 @@
 
               @for (item of freeWeightsEquipment; track item.eq.uuid; let i = $index) {
                 <div class="heat-blob-full"
+                     [class.heat-filtered]="!isShown(item.eq.uuid)"
                      [style.top]="blueprintHeatPos(i, freeWeightsEquipment.length, 'FREE_WEIGHTS').top"
                      [style.left]="blueprintHeatPos(i, freeWeightsEquipment.length, 'FREE_WEIGHTS').left"
                      [style.background]="heatGradient(item.eq.uuid)"
@@ -394,6 +421,7 @@
 
               @for (item of upperBodyEquipment; track item.eq.uuid; let i = $index) {
                 <div class="heat-blob-full"
+                     [class.heat-filtered]="!isShown(item.eq.uuid)"
                      [style.top]="blueprintHeatPos(i, upperBodyEquipment.length, 'UPPER_BODY').top"
                      [style.left]="blueprintHeatPos(i, upperBodyEquipment.length, 'UPPER_BODY').left"
                      [style.background]="heatGradient(item.eq.uuid)"
@@ -404,6 +432,7 @@
 
               @for (item of lowerBodyEquipment; track item.eq.uuid; let i = $index) {
                 <div class="heat-blob-full"
+                     [class.heat-filtered]="!isShown(item.eq.uuid)"
                      [style.top]="blueprintHeatPos(i, lowerBodyEquipment.length, 'LOWER_BODY').top"
                      [style.left]="blueprintHeatPos(i, lowerBodyEquipment.length, 'LOWER_BODY').left"
                      [style.background]="heatGradient(item.eq.uuid)"
@@ -433,6 +462,9 @@
                   <div class="zone-equipment-grid">
                     @for (item of cardioEquipment; track item.eq.uuid) {
                       <div class="heat-ghost-pin"
+                           [class.pin-filtered]="!isShown(item.eq.uuid)"
+                           [class.pin-highlight]="isHighlighted(item.eq.uuid)"
+                           [attr.aria-hidden]="!isShown(item.eq.uuid) || null"
                            (click)="openEquipmentDetail(item.eq.uuid, $event)">
                         <div class="ghost-body"
                              [style.border-color]="heatBorderColor(item.eq.uuid)"
@@ -461,6 +493,9 @@
                     <div class="zone-equipment-grid">
                       @for (item of freeWeightsEquipment; track item.eq.uuid) {
                         <div class="heat-ghost-pin"
+                             [class.pin-filtered]="!isShown(item.eq.uuid)"
+                             [class.pin-highlight]="isHighlighted(item.eq.uuid)"
+                             [attr.aria-hidden]="!isShown(item.eq.uuid) || null"
                              (click)="openEquipmentDetail(item.eq.uuid, $event)">
                           <div class="ghost-body"
                                [style.border-color]="heatBorderColor(item.eq.uuid)"
@@ -487,6 +522,9 @@
                     <div class="zone-equipment-grid">
                       @for (item of upperBodyEquipment; track item.eq.uuid) {
                         <div class="heat-ghost-pin"
+                             [class.pin-filtered]="!isShown(item.eq.uuid)"
+                             [class.pin-highlight]="isHighlighted(item.eq.uuid)"
+                             [attr.aria-hidden]="!isShown(item.eq.uuid) || null"
                              (click)="openEquipmentDetail(item.eq.uuid, $event)">
                           <div class="ghost-body"
                                [style.border-color]="heatBorderColor(item.eq.uuid)"
@@ -506,6 +544,9 @@
                     <div class="zone-equipment-grid">
                       @for (item of lowerBodyEquipment; track item.eq.uuid) {
                         <div class="heat-ghost-pin"
+                             [class.pin-filtered]="!isShown(item.eq.uuid)"
+                             [class.pin-highlight]="isHighlighted(item.eq.uuid)"
+                             [attr.aria-hidden]="!isShown(item.eq.uuid) || null"
                              (click)="openEquipmentDetail(item.eq.uuid, $event)">
                           <div class="ghost-body"
                                [style.border-color]="heatBorderColor(item.eq.uuid)"

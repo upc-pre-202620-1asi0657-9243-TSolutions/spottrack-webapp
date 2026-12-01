@@ -164,7 +164,9 @@
     "filter": {
       "all": "Todos",
       "strength": "Fuerza",
-      "cardio": "Cardio"
+      "cardio": "Cardio",
+      "clear": "Limpiar filtros",
+      "count": "{{shown}} de {{total}} máquinas"
     },
     "legend": {
       "available": "Libre ({{count}})",
