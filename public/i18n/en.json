@@ -773,6 +773,9 @@
     "subtitle": "Detailed analysis of usage, traffic and operational performance",
     "exportCsv": "Export CSV",
     "generatePdf": "Generate PDF",
+    "pdfDownloading": "Generating PDF...",
+    "pdfReady": "PDF report downloaded",
+    "pdfError": "Could not download the PDF report",
     "filters": {
       "period": {
         "label": "Period",
@@ -786,7 +789,8 @@
       },
       "customRange": "Custom Range",
       "dateStart": "Start",
-      "dateEnd": "End"
+      "dateEnd": "End",
+      "clearRange": "Clear range"
     },
     "stats": {
       "totalHours": "Total Usage Hours",
