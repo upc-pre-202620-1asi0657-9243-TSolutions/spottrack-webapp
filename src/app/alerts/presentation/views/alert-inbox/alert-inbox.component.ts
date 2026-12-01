@@ -223,7 +223,7 @@ export class AlertInboxComponent {
   }
 
   resolveTitle(alert: AppAlert): string {
-    return alert.titleKey ? this.translate.instant(alert.titleKey) : (alert.title ?? '');
+    return alert.titleKey ? this.translate.instant(alert.titleKey, alert.titleParams) : (alert.title ?? '');
   }
 
   resolveDescription(alert: AppAlert): string {

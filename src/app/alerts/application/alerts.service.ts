@@ -12,6 +12,7 @@ export interface AppAlert {
   severity?: 'WARNING' | 'CRITICAL'; // present only for alerts sourced from the backend
   title?: string;           // plain text (for dynamically generated alerts)
   titleKey?: string;        // i18n key (for seeded/static alerts)
+  titleParams?: Record<string, string>; // interpolation values for titleKey
   description?: string;
   descriptionKey?: string;
   type: 'admin' | 'client' | 'system';
@@ -45,6 +46,7 @@ export class AlertsService {
   }
 
   private toAppAlert(r: AlertResource): AppAlert {
+    if (r.source === 'INVENTORY') return this.toLowStockAlert(r);
     const isWarning = r.severity === 'WARNING';
     return {
       id:          `BE-${r.id}`,
@@ -57,6 +59,24 @@ export class AlertsService {
       date:        new Date(r.createdAt),
       targetRoute: '/maintenance',
       targetQuery: { equipment: r.equipmentId },
+      read:        r.isResolved,
+    };
+  }
+
+  /** The backend writes `Low stock of "<part>" at "<branch>": N unit(s) left, minimum level M.` */
+  private toLowStockAlert(r: AlertResource): AppAlert {
+    const named = /^Low stock of "(.+)" at "(.+)":/.exec(r.message);
+    return {
+      id:          `BE-${r.id}`,
+      backendId:   r.id,
+      severity:    r.severity,
+      titleKey:    named ? 'alerts.backend.lowStock.title' : 'alerts.backend.lowStock.titleGeneric',
+      titleParams: named ? { part: named[1], branch: named[2] } : undefined,
+      description: r.message,
+      type:        'admin',
+      icon:        'inventory_2',
+      date:        new Date(r.createdAt),
+      targetRoute: '/maintenance/spare-parts',
       read:        r.isResolved,
     };
   }

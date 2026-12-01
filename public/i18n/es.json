@@ -388,6 +388,10 @@
       },
       "anomalyReported": {
         "title": "Anomalía reportada"
+      },
+      "lowStock": {
+        "title": "Stock bajo: {{part}} ({{branch}})",
+        "titleGeneric": "Stock bajo de un repuesto"
       }
     },
     "title": "Alertas",
@@ -1025,6 +1029,53 @@
         "step1": "El ticket aparece en la columna Pendiente del tablero de mantenimiento.",
         "step2": "Asigna un técnico para iniciarlo; pasa a En progreso.",
         "step3": "Complétalo con notas y el costo de la reparación para cerrarlo."
+      }
+    },
+    "spareParts": {
+      "action": "Inventario de repuestos",
+      "title": "Inventario de repuestos",
+      "subtitle": "Controla el stock de piezas clave por sede y recibe alertas de reabastecimiento.",
+      "back": "Volver a mantenimiento",
+      "branch": "Sede",
+      "noBranches": "No hay sedes",
+      "pickBranch": "Selecciona una sede para ver su inventario.",
+      "lowBanner": "{{count}} repuesto(s) en o por debajo del nivel mínimo.",
+      "listTitle": "Repuestos de la sede",
+      "loading": "Cargando…",
+      "empty": "Esta sede aún no tiene repuestos registrados.",
+      "stock": "Stock",
+      "minimum": "Nivel mínimo",
+      "statusLow": "Stock bajo",
+      "statusOk": "Stock suficiente",
+      "restock": "Reabastecer",
+      "adjust": "Ajustar",
+      "changeMinimum": "Cambiar mínimo",
+      "history": "Historial",
+      "historyTitle": "Movimientos",
+      "noMovements": "Sin movimientos.",
+      "action": {
+        "restock": "Reabastecer",
+        "adjust": "Ajustar stock",
+        "minimum": "Cambiar nivel mínimo"
+      },
+      "amount": {
+        "restock": "Unidades recibidas (mínimo 1)",
+        "adjust": "Corrección (positiva suma, negativa resta)",
+        "minimum": "Nuevo nivel mínimo"
+      },
+      "reason": "Motivo",
+      "adjustHint": "Los usos de los técnicos no se revierten: corrígelos aquí con un ajuste. Queda registrado con tu usuario y el motivo.",
+      "cancel": "Cancelar",
+      "confirm": "Confirmar",
+      "formTitle": "Registrar repuesto",
+      "name": "Nombre",
+      "initialStock": "Stock inicial",
+      "minimumHint": "La alerta de reabastecimiento se envía cuando el stock llega a este nivel o por debajo.",
+      "create": "Registrar repuesto",
+      "movement": {
+        "USAGE": "Uso",
+        "RESTOCK": "Reabastecimiento",
+        "ADJUSTMENT": "Ajuste"
       }
     },
     "blocks": {
@@ -1701,6 +1752,24 @@
       "notesPlaceholder": "Describe el trabajo realizado y piezas revisadas...",
       "costLabel": "Costo de reparación ($)",
       "submit": "Guardar y completar"
+    },
+    "parts": {
+      "title": "Piezas usadas",
+      "startFirst": "Inicia el trabajo para poder registrar las piezas usadas.",
+      "none": "Aún no registraste piezas en este ticket.",
+      "noStockLines": "La sede no tiene repuestos registrados.",
+      "unknownPart": "Repuesto",
+      "pick": "Selecciona una pieza",
+      "quantity": "Cantidad",
+      "register": "Registrar uso",
+      "errors": {
+        "pickPart": "Selecciona la pieza que usaste.",
+        "invalidQuantity": "La cantidad debe ser un entero mayor o igual a 1.",
+        "noStock": "No hay stock suficiente de esa pieza.",
+        "notAllowed": "No se puede registrar: el ticket no está en progreso o la pieza es de otra sede.",
+        "failed": "No se pudo registrar el uso de la pieza.",
+        "loadFailed": "No se pudieron cargar las piezas del ticket."
+      }
     },
     "messages": {
       "started": "Ticket marcado en progreso.",

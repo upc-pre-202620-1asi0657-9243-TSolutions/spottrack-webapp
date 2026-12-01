@@ -1,0 +1,155 @@
+<div class="sp-page">
+
+  <div class="sp-header">
+    <div>
+      <h1 class="sp-title">{{ 'maintenance.spareParts.title' | translate }}</h1>
+      <p class="sp-subtitle">{{ 'maintenance.spareParts.subtitle' | translate }}</p>
+    </div>
+    <a class="sp-back" [routerLink]="['/maintenance']">
+      <mat-icon>arrow_back</mat-icon>
+      {{ 'maintenance.spareParts.back' | translate }}
+    </a>
+  </div>
+
+  <div class="sp-field sp-branch">
+    <label class="sp-label" for="sp-branch">{{ 'maintenance.spareParts.branch' | translate }}</label>
+    <select id="sp-branch" class="sp-input" name="branch"
+            [ngModel]="branchId() ?? ''" (ngModelChange)="selectBranch($event)">
+      @if (!branches().length) {
+        <option value="">{{ 'maintenance.spareParts.noBranches' | translate }}</option>
+      }
+      @for (b of branches(); track b.branchId) {
+        <option [value]="b.branchId">{{ b.name }}</option>
+      }
+    </select>
+  </div>
+
+  @if (store.lowStockCount() > 0) {
+    <div class="sp-notice sp-notice--warning" role="status">
+      <mat-icon>inventory_2</mat-icon>
+      <span>{{ 'maintenance.spareParts.lowBanner' | translate: { count: store.lowStockCount() } }}</span>
+    </div>
+  }
+
+  @if (store.error(); as error) {
+    <div class="sp-notice sp-notice--danger" role="alert"><mat-icon>error</mat-icon><span>{{ error }}</span></div>
+  }
+
+  <div class="sp-grid">
+
+    <section class="sp-card">
+      <h2>{{ 'maintenance.spareParts.listTitle' | translate }}</h2>
+      @if (!branchId()) {
+        <p class="sp-muted">{{ 'maintenance.spareParts.pickBranch' | translate }}</p>
+      } @else if (store.loading()) {
+        <p class="sp-muted">{{ 'maintenance.spareParts.loading' | translate }}</p>
+      } @else if (!store.sortedParts().length) {
+        <p class="sp-muted">{{ 'maintenance.spareParts.empty' | translate }}</p>
+      } @else {
+        <ul class="sp-list">
+          @for (p of store.sortedParts(); track p.id) {
+            <li class="sp-item" [class.sp-item--low]="p.lowStock">
+              <div class="sp-item__main">
+                <strong>{{ p.name }}</strong>
+                <span class="sp-muted">
+                  {{ 'maintenance.spareParts.stock' | translate }}: <b class="sp-qty">{{ p.quantityOnHand }}</b>
+                  · {{ 'maintenance.spareParts.minimum' | translate }}: {{ p.minimumLevel }}
+                </span>
+              </div>
+              <span class="sp-status" [class.sp-status--low]="p.lowStock">
+                {{ (p.lowStock ? 'maintenance.spareParts.statusLow' : 'maintenance.spareParts.statusOk') | translate }}
+              </span>
+              <div class="sp-actions">
+                <button type="button" class="sp-link" (click)="openAction(p, 'restock')">{{ 'maintenance.spareParts.restock' | translate }}</button>
+                <button type="button" class="sp-link" (click)="openAction(p, 'adjust')">{{ 'maintenance.spareParts.adjust' | translate }}</button>
+                <button type="button" class="sp-link" (click)="openAction(p, 'minimum')">{{ 'maintenance.spareParts.changeMinimum' | translate }}</button>
+                <button type="button" class="sp-link" (click)="toggleHistory(p)">{{ 'maintenance.spareParts.history' | translate }}</button>
+              </div>
+
+              @if (target(); as t) {
+                @if (t.part.id === p.id) {
+                  <div class="sp-panel">
+                    <strong>{{ ('maintenance.spareParts.action.' + t.action) | translate }}</strong>
+                    <div class="sp-field">
+                      <label class="sp-label" for="sp-amount">{{ ('maintenance.spareParts.amount.' + t.action) | translate }}</label>
+                      <input id="sp-amount" class="sp-input" type="number" step="1" name="amount"
+                             [class.sp-input--error]="actionTouched() && !actionValid()"
+                             [ngModel]="amount()" (ngModelChange)="amount.set($event)" />
+                    </div>
+                    @if (t.action === 'adjust') {
+                      <div class="sp-field">
+                        <label class="sp-label" for="sp-reason">{{ 'maintenance.spareParts.reason' | translate }} <span class="req">*</span></label>
+                        <input id="sp-reason" class="sp-input" type="text" name="reason" maxlength="255"
+                               [class.sp-input--error]="actionTouched() && !reason().trim()"
+                               [ngModel]="reason()" (ngModelChange)="reason.set($event)" />
+                      </div>
+                      <p class="sp-hint">{{ 'maintenance.spareParts.adjustHint' | translate }}</p>
+                    }
+                    <div class="sp-panel__foot">
+                      <button type="button" class="sp-link sp-link--muted" (click)="cancelAction()">{{ 'maintenance.spareParts.cancel' | translate }}</button>
+                      <button type="button" class="sp-btn" [disabled]="store.saving()" (click)="confirmAction()">{{ 'maintenance.spareParts.confirm' | translate }}</button>
+                    </div>
+                  </div>
+                }
+              }
+
+              @if (store.historyFor() === p.id) {
+                <div class="sp-panel">
+                  <strong>{{ 'maintenance.spareParts.historyTitle' | translate }}</strong>
+                  @if (!store.movements().length) {
+                    <p class="sp-muted">{{ 'maintenance.spareParts.noMovements' | translate }}</p>
+                  } @else {
+                    <ul class="sp-moves">
+                      @for (m of store.movements(); track m.id) {
+                        <li>
+                          <span class="sp-move-type sp-move-type--{{ m.type.toLowerCase() }}">{{ ('maintenance.spareParts.movement.' + m.type) | translate }}</span>
+                          <b>{{ m.quantity > 0 ? '+' : '' }}{{ m.quantity }}</b>
+                          <span class="sp-muted">→ {{ m.quantityAfter }}</span>
+                          <span class="sp-muted">{{ m.occurredAt | date: 'd MMM HH:mm' }}</span>
+                          @if (m.reason) { <span class="sp-muted">{{ m.reason }}</span> }
+                          @if (m.ticketId) { <span class="sp-muted">#{{ m.ticketId.slice(0, 8) }}</span> }
+                        </li>
+                      }
+                    </ul>
+                  }
+                </div>
+              }
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <form class="sp-card" (ngSubmit)="create()" novalidate>
+      <h2>{{ 'maintenance.spareParts.formTitle' | translate }}</h2>
+      <div class="sp-field">
+        <label class="sp-label" for="sp-name">{{ 'maintenance.spareParts.name' | translate }} <span class="req">*</span></label>
+        <input id="sp-name" class="sp-input" type="text" name="name" [maxlength]="nameMax"
+               [class.sp-input--error]="createTouched() && !newName().trim()"
+               [ngModel]="newName()" (ngModelChange)="newName.set($event)" />
+      </div>
+      <div class="sp-row">
+        <div class="sp-field">
+          <label class="sp-label" for="sp-stock">{{ 'maintenance.spareParts.initialStock' | translate }}</label>
+          <input id="sp-stock" class="sp-input" type="number" min="0" step="1" name="stock"
+                 [class.sp-input--error]="createTouched() && !(newStock() >= 0)"
+                 [ngModel]="newStock()" (ngModelChange)="newStock.set($event)" />
+        </div>
+        <div class="sp-field">
+          <label class="sp-label" for="sp-min">{{ 'maintenance.spareParts.minimum' | translate }}</label>
+          <input id="sp-min" class="sp-input" type="number" min="0" step="1" name="minimum"
+                 [class.sp-input--error]="createTouched() && !(newMinimum() >= 0)"
+                 [ngModel]="newMinimum()" (ngModelChange)="newMinimum.set($event)" />
+        </div>
+      </div>
+      <p class="sp-hint"><mat-icon>info</mat-icon>{{ 'maintenance.spareParts.minimumHint' | translate }}</p>
+      <div class="sp-footer">
+        <button type="submit" class="sp-btn" [disabled]="store.saving() || !branchId()">
+          <mat-icon>add</mat-icon>
+          {{ 'maintenance.spareParts.create' | translate }}
+        </button>
+      </div>
+    </form>
+
+  </div>
+</div>

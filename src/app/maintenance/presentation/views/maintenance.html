@@ -7,6 +7,10 @@
       <p class="maint-subtitle">{{ 'maintenance.subtitle' | translate }}</p>
     </div>
     <div class="maint-header__actions">
+      <button class="btn-new btn-new--secondary" [routerLink]="['/maintenance/spare-parts']">
+        <mat-icon>inventory_2</mat-icon>
+        {{ 'maintenance.spareParts.action' | translate }}
+      </button>
       <button class="btn-new btn-new--secondary" [routerLink]="['/maintenance/blocks']">
         <mat-icon>event_busy</mat-icon>
         {{ 'maintenance.blocks.action' | translate }}

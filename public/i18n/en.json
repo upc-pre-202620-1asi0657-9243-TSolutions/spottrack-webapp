@@ -388,6 +388,10 @@
       },
       "anomalyReported": {
         "title": "Anomaly Reported"
+      },
+      "lowStock": {
+        "title": "Low stock: {{part}} ({{branch}})",
+        "titleGeneric": "Low spare part stock"
       }
     },
     "title": "Alerts",
@@ -1025,6 +1029,53 @@
         "step1": "The ticket lands in the Pending column of the maintenance board.",
         "step2": "Assign a technician to start it; it moves to In progress.",
         "step3": "Complete it with notes and the repair cost to close it."
+      }
+    },
+    "spareParts": {
+      "action": "Spare parts inventory",
+      "title": "Spare parts inventory",
+      "subtitle": "Control the stock of key parts per branch and get restock alerts.",
+      "back": "Back to maintenance",
+      "branch": "Branch",
+      "noBranches": "No branches",
+      "pickBranch": "Pick a branch to see its inventory.",
+      "lowBanner": "{{count}} spare part(s) at or below the minimum level.",
+      "listTitle": "Branch spare parts",
+      "loading": "Loading…",
+      "empty": "This branch has no spare parts yet.",
+      "stock": "Stock",
+      "minimum": "Minimum level",
+      "statusLow": "Low stock",
+      "statusOk": "In stock",
+      "restock": "Restock",
+      "adjust": "Adjust",
+      "changeMinimum": "Change minimum",
+      "history": "History",
+      "historyTitle": "Movements",
+      "noMovements": "No movements.",
+      "action": {
+        "restock": "Restock",
+        "adjust": "Adjust stock",
+        "minimum": "Change minimum level"
+      },
+      "amount": {
+        "restock": "Units received (at least 1)",
+        "adjust": "Correction (positive adds, negative removes)",
+        "minimum": "New minimum level"
+      },
+      "reason": "Reason",
+      "adjustHint": "Technician usages are not reversed: correct them here with an adjustment. It is recorded with your user and the reason.",
+      "cancel": "Cancel",
+      "confirm": "Confirm",
+      "formTitle": "Register a spare part",
+      "name": "Name",
+      "initialStock": "Initial stock",
+      "minimumHint": "The restock alert is sent when the stock reaches this level or goes below it.",
+      "create": "Register spare part",
+      "movement": {
+        "USAGE": "Usage",
+        "RESTOCK": "Restock",
+        "ADJUSTMENT": "Adjustment"
       }
     },
     "blocks": {
@@ -1701,6 +1752,24 @@
       "notesPlaceholder": "Describe the repair work and parts inspected...",
       "costLabel": "Repair cost ($)",
       "submit": "Save & complete"
+    },
+    "parts": {
+      "title": "Parts used",
+      "startFirst": "Start the work to register the parts you used.",
+      "none": "You have not registered parts on this ticket yet.",
+      "noStockLines": "The branch has no spare parts registered.",
+      "unknownPart": "Spare part",
+      "pick": "Pick a part",
+      "quantity": "Quantity",
+      "register": "Register usage",
+      "errors": {
+        "pickPart": "Pick the part you used.",
+        "invalidQuantity": "The quantity must be a whole number of at least 1.",
+        "noStock": "There is not enough stock of that part.",
+        "notAllowed": "Cannot register: the ticket is not in progress or the part belongs to another branch.",
+        "failed": "The part usage could not be registered.",
+        "loadFailed": "The ticket's parts could not be loaded."
+      }
     },
     "messages": {
       "started": "Ticket marked in progress.",

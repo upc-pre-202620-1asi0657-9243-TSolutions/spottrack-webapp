@@ -132,6 +132,58 @@
         @if (modalError()) {
           <span class="tt-error">{{ modalError()! | translate }}</span>
         }
+
+        <div class="tt-parts">
+          <strong>{{ 'technicianPortal.parts.title' | translate }}</strong>
+          @if (target.status !== TicketStatus.IN_PROGRESS) {
+            <p class="tt-parts__hint">{{ 'technicianPortal.parts.startFirst' | translate }}</p>
+          } @else {
+            @if (partsLoadFailed()) {
+              <span class="tt-error">{{ 'technicianPortal.parts.errors.loadFailed' | translate }}</span>
+            }
+            @if (usedParts().length) {
+              <ul class="tt-parts__used">
+                @for (u of usedParts(); track u.id) {
+                  <li>{{ partNameOf(u.sparePartId) || ('technicianPortal.parts.unknownPart' | translate) }} × {{ -u.quantity }}</li>
+                }
+              </ul>
+            } @else {
+              <p class="tt-parts__hint">{{ 'technicianPortal.parts.none' | translate }}</p>
+            }
+            @if (availableParts().length) {
+              <div class="tt-parts__row">
+                <select
+                  id="part-choice"
+                  [attr.aria-label]="'technicianPortal.parts.pick' | translate"
+                  [ngModel]="partChoice()"
+                  (ngModelChange)="partChoice.set($event); partError.set(null)">
+                  <option value="">{{ 'technicianPortal.parts.pick' | translate }}</option>
+                  @for (p of availableParts(); track p.id) {
+                    <option [value]="p.id" [disabled]="p.quantityOnHand < 1">
+                      {{ p.name }} ({{ p.quantityOnHand }})
+                    </option>
+                  }
+                </select>
+                <input
+                  id="part-quantity"
+                  type="number"
+                  min="1"
+                  step="1"
+                  [attr.aria-label]="'technicianPortal.parts.quantity' | translate"
+                  [ngModel]="partQuantity()"
+                  (ngModelChange)="partQuantity.set($event); partError.set(null)" />
+                <button type="button" class="tt-btn tt-btn--secondary" [disabled]="partBusy()" (click)="registerPart()">
+                  {{ 'technicianPortal.parts.register' | translate }}
+                </button>
+              </div>
+            } @else if (!partsLoadFailed()) {
+              <p class="tt-parts__hint">{{ 'technicianPortal.parts.noStockLines' | translate }}</p>
+            }
+            @if (partError()) {
+              <span class="tt-error">{{ partError()! | translate }}</span>
+            }
+          }
+        </div>
       </div>
 
       <div class="tt-modal__foot">
