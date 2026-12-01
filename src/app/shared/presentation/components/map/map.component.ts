@@ -8,8 +8,9 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { FormsModule } from '@angular/forms';
 import { ReservationStore } from '../../../../reservation/application/reservation.store';
+import { AlternativeEquipmentResource } from '../../../../reservation/infrastructure/reservation-response';
 import { EquipmentStore } from '../../../../gym/application/equipment.store';
-import { Equipment, EquipmentStatus } from '../../../../gym/domain/model/equipment.entity';
+import { Equipment, EquipmentStatus, MUSCLE_GROUPS, MuscleGroup } from '../../../../gym/domain/model/equipment.entity';
 import { BranchStore } from '../../../../gym/application/branch.store';
 import { ZoneStore } from '../../../../gym/application/zone.store';
 import { Zone } from '../../../../gym/domain/model/zone.entity';
@@ -68,10 +69,15 @@ export class MapComponent implements OnInit {
   readonly activeFilter          = signal<FilterTab>('ALL');
   readonly selectedMachineId     = signal<string | null>(null);
   readonly showAlternativesPanel = signal(false);
+  readonly muscleGroups          = MUSCLE_GROUPS;
+  readonly selectedMuscleGroup   = signal<MuscleGroup | 'ALL'>('ALL');
+  readonly selectedAlternativeId = signal<string | null>(null);
 
-  readonly branches    = this.branchStore.branches;
-  readonly dataLoading = computed(() => this.branchStore.loading() || this.zoneStore.loading());
-  readonly dataError   = computed(() => this.branchStore.error() ?? this.zoneStore.error() ?? null);
+  readonly branches            = this.branchStore.branches;
+  readonly alternativesLoading = this.reservationStore.alternativesLoading;
+  readonly alternativesError   = this.reservationStore.alternativesError;
+  readonly dataLoading         = computed(() => this.branchStore.loading() || this.zoneStore.loading());
+  readonly dataError           = computed(() => this.branchStore.error() ?? this.zoneStore.error() ?? null);
 
   constructor() {
     // Default selectedBranchId to the first branch once branches load.
@@ -241,16 +247,27 @@ export class MapComponent implements OnInit {
     return this.zoneLayout().flatMap(c => c.equipment).find(e => e.eq.uuid === uuid) ?? null;
   });
 
-  readonly alternativeEquipment = computed((): PositionedEquipment[] => {
+  readonly alternativeEquipment = computed((): AlternativeEquipmentResource[] => {
     const sel = this.selectedEquipment();
     if (!sel) return [];
+    if (this.authStore.isClient()) {
+      return this.reservationStore.alternatives();
+    }
+    const group = this.selectedMuscleGroup();
     return this.zoneLayout()
       .flatMap(c => c.equipment)
       .filter(e =>
         e.eq.status === EquipmentStatus.AVAILABLE &&
         e.eq.uuid !== sel.eq.uuid &&
-        e.category === sel.category
-      );
+        (group === 'ALL' || e.eq.muscleGroup === group)
+      )
+      .map(e => ({
+        equipmentId:   e.eq.uuid,
+        equipmentName: e.eq.name,
+        model:         e.eq.model,
+        muscleGroup:   e.eq.muscleGroup,
+        zoneId:        e.eq.zoneId,
+      }));
   });
 
   // ── Pending reservations ──────────────────────────────────────────────────
@@ -597,10 +614,41 @@ export class MapComponent implements OnInit {
     event.stopPropagation();
     this.selectedMachineId.set(uuid);
     this.showAlternativesPanel.set(false);
+    this.selectedAlternativeId.set(null);
+    this.reservationStore.clearAlternatives();
   }
 
-  closeMachineDetail():  void { this.selectedMachineId.set(null); this.showAlternativesPanel.set(false); }
-  openAlternatives():    void { this.showAlternativesPanel.set(true); }
+  closeMachineDetail(): void {
+    this.selectedMachineId.set(null);
+    this.showAlternativesPanel.set(false);
+    this.selectedAlternativeId.set(null);
+    this.reservationStore.clearAlternatives();
+  }
+
+  openAlternatives(): void {
+    const sel = this.selectedEquipment();
+    if (!sel) return;
+    const initialGroup = sel.eq.muscleGroup ?? MuscleGroup.FULL_BODY;
+    this.selectedMuscleGroup.set(initialGroup);
+    this.selectedAlternativeId.set(null);
+    this.showAlternativesPanel.set(true);
+    if (this.authStore.isClient()) {
+      this.reservationStore.loadAlternatives(sel.eq.uuid, initialGroup);
+    }
+  }
+
+  filterAlternativesByMuscleGroup(group: MuscleGroup | 'ALL'): void {
+    this.selectedMuscleGroup.set(group);
+    this.selectedAlternativeId.set(null);
+    const sel = this.selectedEquipment();
+    if (sel && this.authStore.isClient()) {
+      this.reservationStore.loadAlternatives(sel.eq.uuid, group === 'ALL' ? null : group);
+    }
+  }
+
+  selectAlternative(equipmentId: string): void {
+    this.selectedAlternativeId.set(equipmentId);
+  }
 
   selectBranch(branchId: string): void {
     this.selectedBranchId.set(branchId);
@@ -612,6 +660,13 @@ export class MapComponent implements OnInit {
     if (!eq) return;
     this.closeMachineDetail();
     this.reservationStore.createReservation(eq.eq.uuid, 15 * 60);
+  }
+
+  reserveAlternative(equipmentId?: string): void {
+    const targetId = equipmentId ?? this.selectedAlternativeId() ?? this.alternativeEquipment()[0]?.equipmentId;
+    if (!targetId) return;
+    this.closeMachineDetail();
+    this.reservationStore.createReservation(targetId, 15 * 60);
   }
 
   private notify(key: string): void {

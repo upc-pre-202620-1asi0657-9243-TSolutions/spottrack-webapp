@@ -12,7 +12,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatChipsModule } from '@angular/material/chips';
-import { EquipmentStatus } from '../../../domain/model/equipment.entity';
+import { EquipmentStatus, MuscleGroup } from '../../../domain/model/equipment.entity';
 import { EquipmentStore } from '../../../application/equipment.store';
 import { AdminGymStore } from '../../../application/admin-gym.store';
 import { ZoneStore } from '../../../application/zone.store';
@@ -29,6 +29,7 @@ export interface EquipmentRow {
   purchaseAmount:       number;
   purchaseCurrency:     string;
   status:               EquipmentStatus;
+  muscleGroup:          MuscleGroup;
   maintenanceThreshold: string | null;
 }
 
@@ -113,6 +114,7 @@ export class EquipmentManagementComponent {
         purchaseAmount:       e.purchaseAmount,
         purchaseCurrency:     e.purchaseCurrency,
         status:               e.status,
+        muscleGroup:          e.muscleGroup,
         maintenanceThreshold: e.maintenanceThreshold,
       } as EquipmentRow));
   });

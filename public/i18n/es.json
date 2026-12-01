@@ -237,9 +237,13 @@
     },
     "alternatives": {
       "title": "Máquinas Alternativas",
-      "subtitle": "Máquinas disponibles de la misma categoría",
+      "subtitle": "Equipos operativos disponibles filtrados por grupo muscular",
+      "allGroups": "Todos",
+      "loading": "Buscando alternativas disponibles...",
+      "empty": "No hay equipos operativos disponibles para este grupo muscular.",
+      "loadError": "No se pudieron obtener las alternativas.",
       "free": "Libre",
-      "reserveBtn": "Reservar"
+      "reserveBtn": "Reservar alternativa"
     },
     "muscleGroups": {
       "cardio": "Cardio",
@@ -707,6 +711,16 @@
       "ACTIVE": "Activo",
       "DECOMMISSIONED": "Retirado"
     },
+    "muscleGroup": {
+      "CARDIO": "Cardio",
+      "CHEST": "Pecho",
+      "BACK": "Espalda",
+      "LEGS": "Piernas",
+      "SHOULDERS": "Hombros",
+      "ARMS": "Brazos",
+      "CORE": "Core / Abdomen",
+      "FULL_BODY": "Cuerpo completo"
+    },
     "dialog": {
       "addTitle": "Registrar Nuevo Equipo",
       "editTitle": "Editar Equipo",
@@ -731,6 +745,7 @@
         "brand": "Marca / Fabricante",
         "model": "Modelo",
         "zoneId": "Zona",
+        "muscleGroup": "Grupo muscular",
         "purchaseCurrency": "Moneda",
         "purchaseAmount": "Monto de compra",
         "status": "Estado",

@@ -1,4 +1,4 @@
-import { Equipment, EquipmentStatus } from '../domain/model/equipment.entity';
+import { Equipment, EquipmentStatus, MuscleGroup } from '../domain/model/equipment.entity';
 import { EquipmentResource, EquipmentResponse } from './equipment-response';
 
 export class EquipmentAssembler {
@@ -16,20 +16,22 @@ export class EquipmentAssembler {
       purchaseAmount:       r.purchaseAmount ?? 0,
       purchaseCurrency:     r.purchaseCurrency ?? 'USD',
       status:               (r.status as EquipmentStatus) ?? EquipmentStatus.AVAILABLE,
+      muscleGroup:          r.muscleGroup ?? MuscleGroup.FULL_BODY,
       maintenanceThreshold: r.maintenanceThreshold ?? null,
     });
   }
 
   toResourceFromEntity(e: Equipment): EquipmentResource {
     return {
-      equipmentId:      e.uuid,
-      equipmentName:    e.name,
-      model:            e.model,
-      status:           e.status,
-      zoneId:           e.zoneId,
-      manufacturerId:   e.brand,
-      purchaseCurrency: e.purchaseCurrency,
-      purchaseAmount:   e.purchaseAmount,
+      equipmentId:          e.uuid,
+      equipmentName:        e.name,
+      model:                e.model,
+      status:               e.status,
+      zoneId:               e.zoneId,
+      manufacturerId:       e.brand,
+      purchaseCurrency:     e.purchaseCurrency,
+      purchaseAmount:       e.purchaseAmount,
+      muscleGroup:          e.muscleGroup,
       maintenanceThreshold: e.maintenanceThreshold ?? undefined,
     };
   }
