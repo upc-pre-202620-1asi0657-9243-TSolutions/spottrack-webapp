@@ -1,8 +1,10 @@
-import { Component, effect, inject } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { MatIconModule } from '@angular/material/icon';
 import { NotificationPreferencesStore } from '../../application/notification-preferences.store';
+import { AuthApiService } from '../../../auth/infrastructure/auth-api.service';
 
 @Component({
   selector: 'app-settings',
@@ -13,10 +15,17 @@ import { NotificationPreferencesStore } from '../../application/notification-pre
 })
 export class SettingsComponent {
   readonly notificationPreferencesStore = inject(NotificationPreferencesStore);
+  private readonly authApi              = inject(AuthApiService);
 
   notifyOnCritical = true;
   notifyOnWarning = true;
   notificationEmailInput = '';
+
+  staffEmailInput    = '';
+  staffPasswordInput = '';
+  readonly staffCreating = signal(false);
+  readonly staffError    = signal<string | null>(null);
+  readonly staffSuccess  = signal<string | null>(null);
 
   constructor() {
     // Seed the editable draft fields once the real preferences load.
@@ -33,5 +42,39 @@ export class SettingsComponent {
   saveNotificationPreferences(): void {
     const email = this.notificationEmailInput.trim();
     this.notificationPreferencesStore.save(this.notifyOnCritical, this.notifyOnWarning, email || null);
+  }
+
+  createStaffAccount(): void {
+    const username = this.staffEmailInput.trim();
+    const password = this.staffPasswordInput;
+
+    this.staffError.set(null);
+    this.staffSuccess.set(null);
+
+    if (!username || !/^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(username)) {
+      this.staffError.set('settings.staffAccounts.errors.invalidEmail');
+      return;
+    }
+    if (password.length < 8 || password.length > 72) {
+      this.staffError.set('settings.staffAccounts.errors.passwordLength');
+      return;
+    }
+
+    this.staffCreating.set(true);
+    this.authApi.signUpStaff({ username, password, roles: ['ROLE_ADMIN'] }).subscribe({
+      next: () => {
+        this.staffCreating.set(false);
+        this.staffEmailInput = '';
+        this.staffPasswordInput = '';
+        this.staffSuccess.set('settings.staffAccounts.success');
+      },
+      error: (err: unknown) => {
+        this.staffCreating.set(false);
+        const msg = err instanceof HttpErrorResponse
+          ? (err.error?.details ?? err.error?.message ?? 'settings.staffAccounts.errors.failed')
+          : 'settings.staffAccounts.errors.failed';
+        this.staffError.set(msg);
+      },
+    });
   }
 }
