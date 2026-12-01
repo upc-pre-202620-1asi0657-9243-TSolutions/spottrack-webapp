@@ -1,6 +1,7 @@
 export enum UserRole {
-  ADMIN  = 'ROLE_ADMIN',
-  CLIENT = 'ROLE_CLIENT',
+  ADMIN      = 'ROLE_ADMIN',
+  CLIENT     = 'ROLE_CLIENT',
+  TECHNICIAN = 'ROLE_TECHNICIAN',
 }
 
 export interface User {

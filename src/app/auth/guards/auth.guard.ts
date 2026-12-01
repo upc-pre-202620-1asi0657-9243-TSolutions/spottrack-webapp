@@ -17,6 +17,7 @@ export const authGuard: CanActivateFn = () => {
 // route group instead of triggering a redirect loop.
 export const adminGuard: CanMatchFn = () => inject(AuthStore).isAdmin();
 export const clientGuard: CanMatchFn = () => inject(AuthStore).isClient();
+export const technicianGuard: CanMatchFn = () => inject(AuthStore).isTechnician();
 
 // Redirects clients without an active gym to /gym/associate before they can
 // access any client screen. Handles the async case where loadAssociations()
