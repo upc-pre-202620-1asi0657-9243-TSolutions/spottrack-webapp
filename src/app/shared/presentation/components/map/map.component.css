@@ -1405,3 +1405,50 @@
   .live-text    { display: none; }
   .stat-lbl     { display: none; }
 }
+
+/* ── Tag filter ───────────────────────────────────────────────────────────
+   Filtered-out machines keep their box (visibility, not display) so the rest
+   of the floor plan does not reflow. */
+.tag-filter-bar { align-items: center; }
+
+.filter-count {
+  margin-left: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.3px;
+}
+
+.filter-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  border-radius: 18px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px dashed var(--border-strong);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.filter-clear mat-icon { font-size: 16px; width: 16px; height: 16px; }
+.filter-clear:hover { border-color: #f5c518; color: #f5c518; }
+
+.blueprint-pin.pin-filtered,
+.heat-ghost-pin.pin-filtered {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.heat-blob-full.heat-filtered { visibility: hidden; }
+
+.blueprint-pin.pin-highlight .pin-body,
+.heat-ghost-pin.pin-highlight .ghost-body {
+  outline: 2px solid #f5c518;
+  outline-offset: 3px;
+  border-radius: 50%;
+}
+.blueprint-pin.pin-highlight .pin-label,
+.heat-ghost-pin.pin-highlight .pin-label { font-weight: 700; }

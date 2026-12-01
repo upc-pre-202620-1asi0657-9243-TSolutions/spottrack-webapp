@@ -1,4 +1,4 @@
-import { Component, signal, computed, inject, effect, OnInit } from '@angular/core';
+import { Component, signal, computed, inject, effect, untracked, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
@@ -11,6 +11,7 @@ import { ReservationStore } from '../../../../reservation/application/reservatio
 import { AlternativeEquipmentResource } from '../../../../reservation/infrastructure/reservation-response';
 import { EquipmentStore } from '../../../../gym/application/equipment.store';
 import { Equipment, EquipmentStatus, MUSCLE_GROUPS, MuscleGroup } from '../../../../gym/domain/model/equipment.entity';
+import { EquipmentTagFilter, matchesTagFilter } from '../../../../gym/domain/model/equipment-tag';
 import { BranchStore } from '../../../../gym/application/branch.store';
 import { ZoneStore } from '../../../../gym/application/zone.store';
 import { Zone } from '../../../../gym/domain/model/zone.entity';
@@ -20,7 +21,7 @@ import { UsageHeatmapStore, UsageWindow } from '../../../../analytics/applicatio
 import { EquipmentWatchStore } from '../../../../notifications/application/equipment-watch.store';
 import { AuthStore } from '../../../../auth/application/auth.store';
 
-export type FilterTab = 'ALL' | 'STRENGTH' | 'CARDIO';
+export type FilterTab = EquipmentTagFilter;
 export type ViewMode  = 'MAP' | 'HEATMAP' | 'ALL_BRANCHES';
 
 interface PositionedEquipment {
@@ -99,6 +100,15 @@ export class MapComponent implements OnInit {
       this.reservationStore.clearError();
     });
 
+    // A machine the filter hides can no longer be interacted with, so its detail panel closes.
+    effect(() => {
+      const uuid = this.selectedMachineId();
+      if (!uuid) return;
+      if (this.filterApplies() && !this.shownUuids().has(uuid)) {
+        untracked(() => this.closeMachineDetail());
+      }
+    }, { allowSignalWrites: true });
+
     // Redraw heatmap colours whenever intensity or view mode changes.
     // The CSS approach is signal-reactive — no manual redraw needed.
     // (Kept as no-op to preserve structure in case canvas is re-added later.)
@@ -176,13 +186,37 @@ export class MapComponent implements OnInit {
     });
   });
 
-  get filteredZoneLayout(): ZoneColumn[] {
-    const f = this.activeFilter();
-    if (f === 'ALL') return this.zoneLayout();
-    return this.zoneLayout().map(col => ({
-      ...col,
-      equipment: col.equipment.filter(e => e.category === f),
-    }));
+  // ── Tag filter ────────────────────────────────────────────────────────────
+  //
+  // The filter never touches zoneLayout or the sub-zone lists: the floor plan is always
+  // built from the full inventory, and the filter only decides what is drawn, so every
+  // pin and heat blob keeps its position. Heat and occupancy figures also use all machines.
+
+  /** The filter is a Map/Heatmap feature; the all-branches overview ignores it. */
+  readonly filterApplies = computed(() =>
+    this.viewMode() !== 'ALL_BRANCHES' && this.activeFilter() !== 'ALL');
+
+  private readonly shownUuids = computed((): Set<string> => {
+    const applies = this.filterApplies();
+    const filter  = this.activeFilter();
+    const shown = new Set<string>();
+    for (const col of this.zoneLayout()) {
+      for (const e of col.equipment) {
+        if (!applies || matchesTagFilter(e.eq, filter)) shown.add(e.eq.uuid);
+      }
+    }
+    return shown;
+  });
+
+  readonly machineCount = computed(() => ({
+    shown: this.shownUuids().size,
+    total: this.zoneLayout().reduce((n, col) => n + col.equipment.length, 0),
+  }));
+
+  isShown(uuid: string): boolean { return this.shownUuids().has(uuid); }
+
+  isHighlighted(uuid: string): boolean {
+    return this.filterApplies() && this.shownUuids().has(uuid);
   }
 
   // ── Branch-level helpers for ALL_BRANCHES view ────────────────────────────
@@ -559,7 +593,7 @@ export class MapComponent implements OnInit {
   // ── Floor plan sub-zone distribution getters ──────────────────────────────
 
   get allPositionedEquipment(): PositionedEquipment[] {
-    return this.filteredZoneLayout.flatMap(col => col.equipment);
+    return this.zoneLayout().flatMap(col => col.equipment);
   }
 
   get cardioEquipment(): PositionedEquipment[] {
@@ -610,8 +644,11 @@ export class MapComponent implements OnInit {
 
   setFilter(f: FilterTab): void { this.activeFilter.set(f); }
 
+  clearFilter(): void { this.activeFilter.set('ALL'); }
+
   openEquipmentDetail(uuid: string, event: Event): void {
     event.stopPropagation();
+    if (!this.isShown(uuid)) return;
     this.selectedMachineId.set(uuid);
     this.showAlternativesPanel.set(false);
     this.selectedAlternativeId.set(null);
