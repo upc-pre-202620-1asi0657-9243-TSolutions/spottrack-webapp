@@ -499,7 +499,8 @@
       "addGym": "Add another gym"
     },
     "sensorsOnline": "{{online}} of {{total}} sensors online",
-    "technicians": "Technicians"
+    "technicians": "Technicians",
+    "assignedTickets": "My Tickets"
   },
   "monitoring": {
     "sensors": {
@@ -1428,6 +1429,19 @@
       "emailPlaceholder": "Notification email (optional)",
       "saveBtn": "Save",
       "savedMessage": "Preferences saved"
+    },
+    "staffAccounts": {
+      "title": "Staff Administrator Accounts",
+      "subtitle": "Create another administrator account for your gym. Technicians must be registered from the Technicians view.",
+      "emailPlaceholder": "Administrator email",
+      "passwordPlaceholder": "Password (8–72 characters)",
+      "createBtn": "Create admin",
+      "success": "Administrator account created successfully.",
+      "errors": {
+        "invalidEmail": "Enter a valid email address.",
+        "passwordLength": "Password must be between 8 and 72 characters.",
+        "failed": "Could not create the administrator account."
+      }
     }
   },
   "whitelist": {
@@ -1512,11 +1526,25 @@
     },
     "add": {
       "button": "Add technician",
-      "title": "Add technician",
-      "subtitle": "They'll be available to assign on maintenance tickets",
+      "title": "Register technician account",
+      "subtitle": "Create login credentials (ROLE_TECHNICIAN) and add them to the maintenance roster",
       "name": "Full name",
-      "submit": "Add technician",
-      "duplicate": "A technician with this name already exists"
+      "firstName": "First name",
+      "firstNamePlaceholder": "e.g. Carlos",
+      "lastName": "Last name",
+      "lastNamePlaceholder": "e.g. Ramirez",
+      "email": "Email",
+      "emailPlaceholder": "technician@gym.com",
+      "password": "Initial password",
+      "passwordPlaceholder": "Minimum 8 characters",
+      "togglePassword": "Toggle password visibility",
+      "submit": "Create technician account",
+      "duplicate": "A technician with this email or name already exists",
+      "errors": {
+        "nameRequired": "Enter the technician's first and last name.",
+        "invalidEmail": "Enter a valid email address.",
+        "passwordLength": "Password must be between 8 and 72 characters."
+      }
     },
     "detail": {
       "urgent": "Urgent / high open",
@@ -1549,6 +1577,46 @@
     "list": {
       "technician": "Technician",
       "state": "State"
+    }
+  },
+  "technicianPortal": {
+    "title": "My Assigned Tickets",
+    "subtitle": "Manage your assigned technical work orders and log completion details",
+    "refresh": "Refresh",
+    "loading": "Loading your assigned tickets...",
+    "empty": "You have no tickets assigned in this status.",
+    "noDescription": "No description provided",
+    "tabs": {
+      "ALL": "All",
+      "OPEN": "Pending",
+      "IN_PROGRESS": "In progress",
+      "RESOLVED": "Completed"
+    },
+    "fields": {
+      "ticketId": "Ticket",
+      "equipmentId": "Equipment",
+      "type": "Type"
+    },
+    "actions": {
+      "start": "Start work",
+      "complete": "Complete & log"
+    },
+    "modal": {
+      "title": "Register completion log",
+      "notesLabel": "Repair notes / diagnosis",
+      "notesPlaceholder": "Describe the repair work and parts inspected...",
+      "costLabel": "Repair cost ($)",
+      "submit": "Save & complete"
+    },
+    "messages": {
+      "started": "Ticket marked in progress.",
+      "completed": "Ticket completed and log recorded."
+    },
+    "errors": {
+      "loadFailed": "Could not load your assigned tickets.",
+      "actionFailed": "Could not update the ticket status.",
+      "notesRequired": "Enter repair notes.",
+      "invalidCost": "Enter a valid cost of 0 or greater."
     }
   },
   "shared": {
