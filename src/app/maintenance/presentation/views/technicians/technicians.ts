@@ -54,10 +54,14 @@ export class TechniciansComponent {
   readonly pageSize = signal(12);
 
   // ── Add technician dialog ─────────────────────────────────────────────────
-  readonly showAdd   = signal(false);
-  readonly nameInput = signal('');
-  readonly nameError = signal<string | null>(null);
-  private pendingCreate = false;
+  readonly showAdd       = signal(false);
+  readonly firstNameInput = signal('');
+  readonly lastNameInput  = signal('');
+  readonly emailInput     = signal('');
+  readonly passwordInput  = signal('');
+  readonly showPassword   = signal(false);
+  readonly formError      = signal<string | null>(null);
+  private pendingCreate   = false;
 
   readonly rows = computed<TechnicianRow[]>(() => {
     const tickets = this.maintenanceStore.tickets();
@@ -136,25 +140,38 @@ export class TechniciansComponent {
   }
 
   openAdd(): void {
-    this.nameInput.set('');
-    this.nameError.set(null);
+    this.firstNameInput.set('');
+    this.lastNameInput.set('');
+    this.emailInput.set('');
+    this.passwordInput.set('');
+    this.showPassword.set(false);
+    this.formError.set(null);
     this.showAdd.set(true);
   }
 
   closeAdd(): void { this.showAdd.set(false); }
 
   addTechnician(): void {
-    const name = this.nameInput().trim();
-    if (!name) {
-      this.nameError.set('settings.technicians.error.nameRequired');
+    const firstName = this.firstNameInput().trim();
+    const lastName  = this.lastNameInput().trim();
+    const email     = this.emailInput().trim();
+    const password  = this.passwordInput();
+
+    if (!firstName || !lastName) {
+      this.formError.set('technicians.add.errors.nameRequired');
       return;
     }
-    if (this.technicianStore.technicians().some(t => t.name.toLowerCase() === name.toLowerCase())) {
-      this.nameError.set('technicians.add.duplicate');
+    if (!email || !/^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email)) {
+      this.formError.set('technicians.add.errors.invalidEmail');
       return;
     }
+    if (password.length < 8 || password.length > 72) {
+      this.formError.set('technicians.add.errors.passwordLength');
+      return;
+    }
+
     this.pendingCreate = true;
-    this.technicianStore.createTechnician(name);
+    this.technicianStore.createTechnician({ firstName, lastName, email, password });
   }
 
   openTechnician(id: string): void { this.router.navigate(['/technicians', id]); }
