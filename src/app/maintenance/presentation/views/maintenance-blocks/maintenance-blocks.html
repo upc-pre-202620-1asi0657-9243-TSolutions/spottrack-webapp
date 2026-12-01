@@ -1,0 +1,143 @@
+<div class="mb-page">
+
+  <div class="mb-header">
+    <div>
+      <h1 class="mb-title">{{ 'maintenance.blocks.title' | translate }}</h1>
+      <p class="mb-subtitle">{{ 'maintenance.blocks.subtitle' | translate }}</p>
+    </div>
+    <a class="mb-back" [routerLink]="['/maintenance']">
+      <mat-icon>arrow_back</mat-icon>
+      {{ 'maintenance.blocks.back' | translate }}
+    </a>
+  </div>
+
+  <div class="mb-grid">
+
+    <form class="mb-card" (ngSubmit)="submit()" #f="ngForm" novalidate>
+      <h2>{{ 'maintenance.blocks.formTitle' | translate }}</h2>
+
+      <div class="mb-field">
+        <label class="mb-label" for="mb-equipment">{{ 'maintenance.form.equipment' | translate }} <span class="req">*</span></label>
+        <select id="mb-equipment" class="mb-input" name="equipment"
+                [class.mb-input--error]="touched() && !selected()"
+                [ngModel]="equipmentId() ?? ''" (ngModelChange)="selectMachine($event)">
+          <option value="">{{ 'maintenance.blocks.pickMachine' | translate }}</option>
+          @for (m of machines(); track m.uuid) {
+            <option [value]="m.uuid">{{ m.name }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="mb-row">
+        <div class="mb-field">
+          <label class="mb-label" for="mb-date">{{ 'maintenance.form.date' | translate }}</label>
+          <input id="mb-date" class="mb-input" type="date" name="date" [min]="today"
+                 [ngModel]="date()" (ngModelChange)="date.set($event)" />
+        </div>
+        <div class="mb-field">
+          <label class="mb-label" for="mb-start">{{ 'maintenance.blocks.start' | translate }}</label>
+          <input id="mb-start" class="mb-input" type="time" name="start"
+                 [class.mb-input--error]="touched() && !startTime()"
+                 [ngModel]="startTime()" (ngModelChange)="startTime.set($event)" />
+        </div>
+        <div class="mb-field">
+          <label class="mb-label" for="mb-end">{{ 'maintenance.blocks.end' | translate }}</label>
+          <input id="mb-end" class="mb-input" type="time" name="end"
+                 [class.mb-input--error]="touched() && (!endTime() || timesInvalid())"
+                 [ngModel]="endTime()" (ngModelChange)="endTime.set($event)" />
+        </div>
+      </div>
+      @if (timesInvalid()) {
+        <p class="mb-error">{{ 'maintenance.blocks.endAfterStart' | translate }}</p>
+      }
+
+      <div class="mb-field">
+        <label class="mb-label" for="mb-reason">{{ 'maintenance.blocks.reason' | translate }}</label>
+        <textarea id="mb-reason" class="mb-input" name="reason" rows="3" [maxlength]="reasonMax"
+                  [ngModel]="reason()" (ngModelChange)="reason.set($event)"></textarea>
+      </div>
+
+      <p class="mb-hint">
+        <mat-icon>info</mat-icon>
+        {{ 'maintenance.blocks.occupiedNote' | translate }}
+      </p>
+
+      @if (store.rejection(); as rejection) {
+        <div class="mb-notice mb-notice--danger" role="alert">
+          <mat-icon>groups</mat-icon>
+          <div>
+            <strong>{{ 'maintenance.blocks.peakTitle' | translate }}</strong>
+            <span>{{ 'maintenance.blocks.peakMessage' | translate }}</span>
+            <span class="mb-source">
+              {{ (rejection.demandSource === 'HISTORY' ? 'maintenance.blocks.sourceHistory' : 'maintenance.blocks.sourceFallback') | translate }}
+              ·
+              @for (slot of rejection.peakSlots; track $index) {
+                {{ peakHourLabel(slot.hour) }}{{ $last ? '' : ', ' }}
+              }
+            </span>
+          </div>
+        </div>
+        @if (rejection.alternatives.length) {
+          <div class="mb-alternatives">
+            <span>{{ 'maintenance.blocks.alternatives' | translate }}</span>
+            @for (alt of rejection.alternatives; track alt.start) {
+              <button type="button" class="mb-chip" [disabled]="store.saving()" (click)="apply(alt)">
+                {{ at(alt.start) | date: 'EEE d MMM' }} · {{ at(alt.start) | date: 'HH:mm' }}–{{ at(alt.end) | date: 'HH:mm' }}
+              </button>
+            }
+          </div>
+        } @else {
+          <p class="mb-error">{{ 'maintenance.blocks.noAlternatives' | translate }}</p>
+        }
+      }
+
+      @if (store.error(); as error) {
+        <div class="mb-notice mb-notice--danger" role="alert"><mat-icon>error</mat-icon><span>{{ error }}</span></div>
+      }
+
+      @if (store.created(); as created) {
+        <div class="mb-notice mb-notice--success" role="status">
+          <mat-icon>check_circle</mat-icon>
+          <span>
+            {{ 'maintenance.blocks.created' | translate }}
+            {{ at(created.start) | date: 'EEE d MMM HH:mm' }}–{{ at(created.end) | date: 'HH:mm' }}
+          </span>
+        </div>
+      }
+
+      <div class="mb-footer">
+        <button type="submit" class="mb-btn" [disabled]="store.saving()">
+          <mat-icon>event_busy</mat-icon>
+          {{ 'maintenance.blocks.submit' | translate }}
+        </button>
+      </div>
+    </form>
+
+    <section class="mb-card">
+      <h2>{{ 'maintenance.blocks.listTitle' | translate }}</h2>
+      @if (!equipmentId()) {
+        <p class="mb-muted">{{ 'maintenance.blocks.listPick' | translate }}</p>
+      } @else if (store.loading()) {
+        <p class="mb-muted">{{ 'maintenance.blocks.loading' | translate }}</p>
+      } @else if (!store.sortedBlocks().length) {
+        <p class="mb-muted">{{ 'maintenance.blocks.empty' | translate }}</p>
+      } @else {
+        <ul class="mb-list">
+          @for (b of store.sortedBlocks(); track b.id) {
+            <li class="mb-item">
+              <div>
+                <strong>{{ at(b.start) | date: 'EEE d MMM' }} · {{ at(b.start) | date: 'HH:mm' }}–{{ at(b.end) | date: 'HH:mm' }}</strong>
+                @if (b.reason) { <span class="mb-muted">{{ b.reason }}</span> }
+              </div>
+              <span class="mb-status mb-status--{{ b.status.toLowerCase() }}">{{ statusKey(b.status) | translate }}</span>
+              @if (canCancel(b)) {
+                <button type="button" class="mb-link" (click)="cancel(b)">{{ 'maintenance.blocks.cancel' | translate }}</button>
+              }
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+  </div>
+</div>

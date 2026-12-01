@@ -31,6 +31,8 @@ $blue:     var(--info);
   justify-content: space-between;
 }
 
+.maint-header__actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
 .maint-title   { margin: 0; font-size: 1.875rem; font-weight: 700; color: $heading; }
 .maint-subtitle { margin: 4px 0 0; color: $muted; font-size: 1rem; }
 
@@ -51,6 +53,13 @@ $blue:     var(--info);
   mat-icon { font-size: 16px; width: 16px; height: 16px; }
   &:hover { background: var(--accent-hover); }
   &:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+  &--secondary {
+    background: transparent;
+    border: 1px solid $border;
+    color: $text;
+    &:hover { background: transparent; border-color: $accent; }
+  }
 }
 
 // ── New-ticket form card ──────────────────────────────────────────────────────

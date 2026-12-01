@@ -107,6 +107,11 @@ export const routes: Routes = [
                   import('./maintenance/presentation/views/new-ticket/new-ticket').then(m => m.NewTicketComponent),
               },
               {
+                path: 'maintenance/blocks',
+                loadComponent: () =>
+                  import('./maintenance/presentation/views/maintenance-blocks/maintenance-blocks').then(m => m.MaintenanceBlocksComponent),
+              },
+              {
                 path: 'technicians',
                 loadComponent: () =>
                   import('./maintenance/presentation/views/technicians/technicians').then(m => m.TechniciansComponent),
