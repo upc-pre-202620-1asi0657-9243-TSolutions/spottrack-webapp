@@ -25,6 +25,22 @@ export class UsageHeatmapApi {
       { params: this.range(from, to) });
   }
 
+  /** Downloads the backend-generated PDF usage report for the entire gym within the given date range. */
+  downloadGymReportPdf(gymId: string, from: string, to: string): Observable<Blob> {
+    return this.http.get(`${this.base}/gyms/${gymId}/report.pdf`, {
+      params: this.range(from, to),
+      responseType: 'blob',
+    });
+  }
+
+  /** Downloads the backend-generated PDF usage report scoped to a single branch within the given date range. */
+  downloadBranchReportPdf(branchId: string, from: string, to: string): Observable<Blob> {
+    return this.http.get(`${this.base}/branches/${branchId}/report.pdf`, {
+      params: this.range(from, to),
+      responseType: 'blob',
+    });
+  }
+
   private range(from: string, to: string): HttpParams {
     return new HttpParams().set('from', from).set('to', to);
   }

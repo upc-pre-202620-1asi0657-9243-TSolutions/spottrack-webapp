@@ -789,6 +789,9 @@
     "subtitle": "Análisis detallado de uso, afluencia y rendimiento operativo",
     "exportCsv": "Exportar CSV",
     "generatePdf": "Generar PDF",
+    "pdfDownloading": "Generando PDF...",
+    "pdfReady": "Reporte PDF descargado",
+    "pdfError": "No se pudo descargar el reporte PDF",
     "filters": {
       "period": {
         "label": "Período",
@@ -802,7 +805,8 @@
       },
       "customRange": "Rango Personalizado",
       "dateStart": "Inicio",
-      "dateEnd": "Fin"
+      "dateEnd": "Fin",
+      "clearRange": "Limpiar rango"
     },
     "stats": {
       "totalHours": "Horas Totales de Uso",
