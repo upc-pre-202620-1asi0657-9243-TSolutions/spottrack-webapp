@@ -2,7 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { DecimalPipe } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
-import { DashboardStore } from '../../application/dashboard.store';
+import { DashboardStore, UnderutilizedRoiLevel } from '../../application/dashboard.store';
 import { TicketType } from '../../../maintenance/domain/model/maintenance-ticket.entity';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ContextMenuDirective } from '../../../shared/presentation/directives/context-menu.directive';
@@ -51,8 +51,8 @@ export class DashboardComponent {
     return map[name] ?? name.split(' · ')[0];
   }
 
-  roiClass(roi: 'Bajo' | 'Medio' | 'Alto'): string {
-    return roi === 'Bajo' ? 'low' : roi === 'Medio' ? 'medium' : 'high';
+  roiClass(roi: UnderutilizedRoiLevel): string {
+    return roi === 'LOW' ? 'low' : roi === 'MEDIUM' ? 'medium' : 'high';
   }
 
   ticketDesc(type: TicketType): string {
