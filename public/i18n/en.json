@@ -819,7 +819,24 @@
       "subtitle": "Underutilized machines identified across branches — relocate to maximize asset ROI",
       "opportunities": "opportunities",
       "action": "Relocate",
-      "machineUse": "machine use"
+      "machineUse": "machine use",
+      "occupancy": "occupancy",
+      "machinesCount": "machines",
+      "empty": "No relocation opportunities were detected for the selected period.",
+      "noTargetZones": "The target branch does not have any zones configured yet.",
+      "success": "Equipment relocated successfully.",
+      "error": "Could not relocate the equipment.",
+      "classification": {
+        "LOW_DEMAND": "Low demand",
+        "BALANCED": "Balanced",
+        "SATURATED": "Saturated"
+      },
+      "modal": {
+        "title": "Confirm Relocation",
+        "zoneLabel": "Destination zone",
+        "cancel": "Cancel",
+        "confirm": "Confirm relocation"
+      }
     },
     "executive": {
       "title": "Executive Summary",
