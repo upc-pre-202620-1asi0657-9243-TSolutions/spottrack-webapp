@@ -6,7 +6,7 @@ import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { MatSelectModule } from '@angular/material/select';
 import { MatIconModule } from '@angular/material/icon';
-import { Equipment, EquipmentStatus } from '../../../domain/model/equipment.entity';
+import { Equipment, EquipmentStatus, MUSCLE_GROUPS, MuscleGroup } from '../../../domain/model/equipment.entity';
 import { EquipmentStore } from '../../../application/equipment.store';
 import { AdminGymStore } from '../../../application/admin-gym.store';
 import { BranchStore } from '../../../application/branch.store';
@@ -49,6 +49,7 @@ export class AddEquipmentDialogComponent {
 
   // Decommissioning has its own action in the equipment table.
   readonly equipmentStatuses = Object.values(EquipmentStatus).filter(s => s !== EquipmentStatus.DECOMMISSIONED);
+  readonly muscleGroups      = MUSCLE_GROUPS;
   readonly currencies        = CURRENCIES;
 
   private readonly editId     = this.route.snapshot.paramMap.get('id');
@@ -63,18 +64,19 @@ export class AddEquipmentDialogComponent {
     return e && {
       uuid: e.uuid, zoneId: e.zoneId, name: e.name, brand: e.brand, model: e.model,
       purchaseAmount: e.purchaseAmount, purchaseCurrency: e.purchaseCurrency,
-      status: e.status, maintenanceThreshold: e.maintenanceThreshold,
+      status: e.status, muscleGroup: e.muscleGroup, maintenanceThreshold: e.maintenanceThreshold,
     };
   });
 
   form = this.fb.nonNullable.group({
-    name:             ['', Validators.required],
-    brand:            ['', Validators.required],
-    model:            ['', Validators.required],
-    zoneId:           ['', Validators.required],
-    purchaseAmount:   [null as unknown as number, [Validators.required, Validators.min(0)]],
-    purchaseCurrency: ['USD', Validators.required],
-    status:           [EquipmentStatus.AVAILABLE, Validators.required],
+    name:                 ['', Validators.required],
+    brand:                ['', Validators.required],
+    model:                ['', Validators.required],
+    zoneId:               ['', Validators.required],
+    muscleGroup:          [MuscleGroup.FULL_BODY, Validators.required],
+    purchaseAmount:       [null as unknown as number, [Validators.required, Validators.min(0)]],
+    purchaseCurrency:     ['USD', Validators.required],
+    status:               [EquipmentStatus.AVAILABLE, Validators.required],
     maintenanceThreshold: [''],
   });
 
@@ -117,6 +119,7 @@ export class AddEquipmentDialogComponent {
       if (row && this.form.pristine) {
         this.form.reset({
           name: row.name, brand: row.brand, model: row.model, zoneId: row.zoneId,
+          muscleGroup: row.muscleGroup ?? MuscleGroup.FULL_BODY,
           purchaseAmount: row.purchaseAmount, purchaseCurrency: row.purchaseCurrency,
           status: row.status, maintenanceThreshold: row.maintenanceThreshold ?? '',
         });
@@ -172,6 +175,7 @@ export class AddEquipmentDialogComponent {
         brand:                val.brand,
         model:                val.model,
         zoneId:               val.zoneId,
+        muscleGroup:          val.muscleGroup,
         purchaseAmount:       val.purchaseAmount,
         purchaseCurrency:     val.purchaseCurrency,
         status:               val.status,
