@@ -7,7 +7,7 @@ import { membershipRoutes } from './membership/membership.routes';
 import { alertsRoutes } from './alerts/alerts.routes';
 import { routinesRoutes } from './routines/routines.routes';
 import { reservationRoutes } from './reservation/reservation.routes';
-import { authGuard, adminGuard, clientGuard, hasGymGuard, hasClientGymGuard } from './auth/guards/auth.guard';
+import { authGuard, adminGuard, clientGuard, technicianGuard, hasGymGuard, hasClientGymGuard } from './auth/guards/auth.guard';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
@@ -169,6 +169,22 @@ export const routes: Routes = [
                   ),
               },
             ],
+          },
+        ],
+      },
+
+      // ── Technician routes ───────────────────────────────────────────────────
+      {
+        path: '',
+        canMatch: [technicianGuard],
+        children: [
+          { path: '', redirectTo: 'technician/tickets', pathMatch: 'full' },
+          {
+            path: 'technician/tickets',
+            loadComponent: () =>
+              import('./maintenance/presentation/views/technician-tickets/technician-tickets').then(
+                m => m.TechnicianTicketsComponent
+              ),
           },
         ],
       },

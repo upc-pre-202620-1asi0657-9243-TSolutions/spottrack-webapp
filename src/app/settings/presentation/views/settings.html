@@ -51,4 +51,41 @@
     }
   </div>
 
+  <!-- Staff / Administrator accounts -->
+  <div class="set-card">
+    <div class="set-card__header">
+      <h2 class="set-card__title">{{ 'settings.staffAccounts.title' | translate }}</h2>
+      <p class="set-card__subtitle">{{ 'settings.staffAccounts.subtitle' | translate }}</p>
+    </div>
+
+    <div class="set-staff-grid">
+      <input
+        class="set-add-input"
+        type="email"
+        autocomplete="off"
+        [placeholder]="'settings.staffAccounts.emailPlaceholder' | translate"
+        [(ngModel)]="staffEmailInput"
+      />
+      <input
+        class="set-add-input"
+        type="password"
+        autocomplete="new-password"
+        [placeholder]="'settings.staffAccounts.passwordPlaceholder' | translate"
+        [(ngModel)]="staffPasswordInput"
+        (keydown.enter)="createStaffAccount()"
+      />
+      <button class="btn-add" [disabled]="staffCreating()" (click)="createStaffAccount()">
+        <mat-icon>person_add</mat-icon>
+        {{ 'settings.staffAccounts.createBtn' | translate }}
+      </button>
+    </div>
+
+    @if (staffError()) {
+      <span class="set-field-error">{{ staffError()! | translate }}</span>
+    }
+    @if (staffSuccess()) {
+      <span class="set-field-success">{{ staffSuccess()! | translate }}</span>
+    }
+  </div>
+
 </div>

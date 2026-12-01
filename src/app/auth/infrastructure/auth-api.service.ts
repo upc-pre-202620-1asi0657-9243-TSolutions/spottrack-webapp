@@ -3,9 +3,10 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
-export interface SignInRequest  { username: string; password: string; }
-export interface SignUpRequest  { username: string; password: string; }
-export interface AuthResponse   { id: number; username: string; token: string; roles?: string[]; role?: string; }
+export interface SignInRequest      { username: string; password: string; }
+export interface SignUpRequest      { username: string; password: string; }
+export interface SignUpStaffRequest { username: string; password: string; roles: string[]; }
+export interface AuthResponse       { id: number; username: string; token: string; roles?: string[]; role?: string; }
 
 export interface RegisterBusinessRequest {
   email:          string;
@@ -42,6 +43,11 @@ export class AuthApiService {
 
   signUp(body: SignUpRequest): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.base}/sign-up`, body);
+  }
+
+  /** Admin-only: creates a staff account (e.g. ROLE_ADMIN). Technician accounts must use POST /users/technicians. */
+  signUpStaff(body: SignUpStaffRequest): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(`${this.base}/sign-up-staff`, body);
   }
 
   registerBusiness(body: RegisterBusinessRequest): Observable<RegisterBusinessResponse> {

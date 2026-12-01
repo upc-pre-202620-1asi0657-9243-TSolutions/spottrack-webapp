@@ -142,9 +142,16 @@ $green:        var(--success);
   to   { transform: rotate(360deg); }
 }
 
+.set-staff-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 10px;
+}
+
 // ─── Responsive ──────────────────────────────────────────────────────────────
 @media (max-width: 700px) {
-  .set-page    { padding: 16px; gap: 16px; }
-  .set-add-row { flex-direction: column; }
-  .btn-add     { width: 100%; justify-content: center; }
+  .set-page       { padding: 16px; gap: 16px; }
+  .set-add-row    { flex-direction: column; }
+  .set-staff-grid { grid-template-columns: 1fr; }
+  .btn-add        { width: 100%; justify-content: center; }
 }
