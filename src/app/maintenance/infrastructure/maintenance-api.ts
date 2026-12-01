@@ -4,9 +4,7 @@ import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { BaseApi } from '../../shared/infrastructure/base-api';
 import { MaintenanceTicket, TicketPriority, TicketStatus, TicketType } from '../domain/model/maintenance-ticket.entity';
-import { MaintenanceSchedule } from '../domain/model/maintenance-schedule.entity';
 import { MaintenanceTicketApiEndpoint } from './maintenance-ticket-api-endpoint';
-import { MaintenanceScheduleApiEndpoint } from './maintenance-schedule-api-endpoint';
 import { MaintenanceTicketResource, MaintenanceLogResource } from './maintenance-response';
 import { MaintenanceTicketAssembler } from './maintenance-ticket-assembler';
 import { environment } from '../../../environments/environment';
@@ -22,14 +20,12 @@ export interface TicketChanges {
 @Injectable({ providedIn: 'root' })
 export class MaintenanceApi extends BaseApi {
   private readonly ticketEndpoint: MaintenanceTicketApiEndpoint;
-  private readonly scheduleEndpoint: MaintenanceScheduleApiEndpoint;
   private readonly ticketAssembler   = new MaintenanceTicketAssembler();
   private readonly ticketsUrl        = `${environment.apiBase}/maintenance/tickets`;
 
   constructor(private readonly http: HttpClient) {
     super();
     this.ticketEndpoint = new MaintenanceTicketApiEndpoint(http);
-    this.scheduleEndpoint = new MaintenanceScheduleApiEndpoint(http);
   }
 
   getTickets(): Observable<MaintenanceTicket[]> {
@@ -41,22 +37,6 @@ export class MaintenanceApi extends BaseApi {
     return this.http.get<MaintenanceTicketResource[]>(`${this.ticketsUrl}/assigned-to-me`).pipe(
       map(list => list.map(r => this.ticketAssembler.toEntityFromResource(r)))
     );
-  }
-
-  getSchedules(): Observable<MaintenanceSchedule[]> {
-    return this.scheduleEndpoint.getAll();
-  }
-  getScheduleById(id: number): Observable<MaintenanceSchedule> {
-    return this.scheduleEndpoint.getById(id);
-  }
-  createSchedule(schedule: MaintenanceSchedule): Observable<MaintenanceSchedule> {
-    return this.scheduleEndpoint.create(schedule);
-  }
-  updateSchedule(schedule: MaintenanceSchedule): Observable<MaintenanceSchedule> {
-    return this.scheduleEndpoint.update(schedule, schedule.id);
-  }
-  deleteSchedule(id: number): Observable<void> {
-    return this.scheduleEndpoint.delete(id);
   }
 
   createMaintenanceRequest(equipmentId: string, requestedBy: string, description: string): Observable<{ id: string }> {

@@ -297,35 +297,6 @@
       "completed_at": "2026-05-06T14:00:00Z"
     }
   ],
-  "maintenance_schedules": [
-    {
-      "id": 1,
-      "equipment_id": 3,
-      "scheduled_date": "2026-06-01",
-      "scheduled_time": "10:00",
-      "task_type": "LUBRICATION",
-      "notes": "Monthly lubrication cycle",
-      "status": "CONFIRMED"
-    },
-    {
-      "id": 2,
-      "equipment_id": 5,
-      "scheduled_date": "2026-06-03",
-      "scheduled_time": "11:00",
-      "task_type": "INSPECTION",
-      "notes": "Wear level check",
-      "status": "CONFIRMED"
-    },
-    {
-      "id": 3,
-      "equipment_id": 6,
-      "scheduled_date": "2026-06-10",
-      "scheduled_time": "14:00",
-      "task_type": "PREVENTIVE",
-      "notes": "",
-      "status": "PENDING"
-    }
-  ],
   "spare_parts": [
     {
       "id": 1,
