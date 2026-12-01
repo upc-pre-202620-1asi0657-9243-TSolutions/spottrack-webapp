@@ -69,6 +69,17 @@ export class EquipmentApi extends BaseApi {
     );
   }
 
+  /** Relocates a machine to a zone inside another branch of the same gym. */
+  relocateEquipment(uuid: string, zoneId: string): Observable<Equipment> {
+    return this.http.patch<EquipmentResource>(
+      `${environment.apiBase}/equipments/${uuid}/relocate`,
+      { zoneId }
+    ).pipe(
+      map(r => this.assembler.toEntityFromResource(r)),
+      catchError(() => throwError(() => new Error('Failed to relocate equipment')))
+    );
+  }
+
   defineMaintenanceThreshold(uuid: string, threshold: string): Observable<Equipment> {
     return this.http.patch<EquipmentResource>(
       `${environment.apiBase}/equipments/${uuid}/maintenance-threshold`,
