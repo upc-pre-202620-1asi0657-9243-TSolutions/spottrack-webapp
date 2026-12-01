@@ -237,9 +237,13 @@
     },
     "alternatives": {
       "title": "Alternative Machines",
-      "subtitle": "Available machines in the same category",
+      "subtitle": "Available operational equipment filtered by muscle group",
+      "allGroups": "All",
+      "loading": "Finding available alternatives...",
+      "empty": "No operational equipment is available for this muscle group.",
+      "loadError": "Could not load alternative machines.",
       "free": "Free",
-      "reserveBtn": "Reserve"
+      "reserveBtn": "Reserve alternative"
     },
     "muscleGroups": {
       "cardio": "Cardio",
@@ -707,6 +711,16 @@
       "ACTIVE": "Active",
       "DECOMMISSIONED": "Decommissioned"
     },
+    "muscleGroup": {
+      "CARDIO": "Cardio",
+      "CHEST": "Chest",
+      "BACK": "Back",
+      "LEGS": "Legs",
+      "SHOULDERS": "Shoulders",
+      "ARMS": "Arms",
+      "CORE": "Core",
+      "FULL_BODY": "Full body"
+    },
     "dialog": {
       "addTitle": "Register New Equipment",
       "editTitle": "Edit Equipment",
@@ -731,6 +745,7 @@
         "brand": "Brand / Manufacturer",
         "model": "Model",
         "zoneId": "Zone",
+        "muscleGroup": "Muscle group",
         "purchaseCurrency": "Currency",
         "purchaseAmount": "Purchase amount",
         "status": "Status",
