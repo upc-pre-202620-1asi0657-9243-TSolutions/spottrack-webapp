@@ -898,10 +898,28 @@
     },
     "simulator": {
       "title": "Simulador de Retorno de Inversión (ROI)",
+      "equipment": "Máquina / Alcance",
+      "allGymOption": "Todo el gimnasio / Nueva inversión",
       "machineCost": "Costo de la Máquina ($)",
       "unmetDemand": "Demanda Insatisfecha (usuarios/mes)",
       "revenuePerUser": "Ingreso por Usuario ($)",
-      "calculate": "Calcular ROI"
+      "calculate": "Calcular ROI",
+      "thresholdBadge": "Umbral baja demanda: < {{hours}}h",
+      "roiIndexLabel": "Índice ROI",
+      "paybackLabel": "Recuperación estimada",
+      "demandStatusLabel": "Estado de demanda",
+      "evaluateTitle": "Evaluar franja de baja demanda:",
+      "slotPlaceholder": "Franja (ej. 20:00 - 22:00)",
+      "hoursPlaceholder": "Horas de uso (opc.)",
+      "evaluateBtn": "Evaluar demanda",
+      "savedSuccess": "Proyección de ROI calculada y guardada.",
+      "savedError": "No se pudo calcular la proyección de ROI.",
+      "demandEvaluated": "Demanda evaluada contra el umbral del sistema.",
+      "demandError": "No se pudo evaluar la franja de baja demanda.",
+      "demandStatus": {
+        "NORMAL": "Demanda normal",
+        "LOW_DEMAND": "Baja demanda"
+      }
     },
     "recommendations": {
       "title": "Recomendaciones Financieras",
@@ -1274,6 +1292,11 @@
         "location": "Ubicación",
         "hours": "Horas",
         "roi": "ROI"
+      },
+      "roi": {
+        "LOW": "Bajo",
+        "MEDIUM": "Medio",
+        "HIGH": "Alto"
       },
       "empty": "No se encontraron equipos infrautilizados"
     },

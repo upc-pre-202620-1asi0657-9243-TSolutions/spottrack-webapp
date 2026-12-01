@@ -898,10 +898,28 @@
     },
     "simulator": {
       "title": "Return on Investment (ROI) Simulator",
+      "equipment": "Equipment / Scope",
+      "allGymOption": "Entire gym / New investment",
       "machineCost": "Machine Cost ($)",
       "unmetDemand": "Unmet Demand (users/month)",
       "revenuePerUser": "Revenue per User ($)",
-      "calculate": "Calculate ROI"
+      "calculate": "Calculate ROI",
+      "thresholdBadge": "Low-demand threshold: < {{hours}}h",
+      "roiIndexLabel": "ROI Index",
+      "paybackLabel": "Estimated payback",
+      "demandStatusLabel": "Demand status",
+      "evaluateTitle": "Evaluate low-demand time slot:",
+      "slotPlaceholder": "Time slot (e.g. 20:00 - 22:00)",
+      "hoursPlaceholder": "Usage hours (opt.)",
+      "evaluateBtn": "Evaluate demand",
+      "savedSuccess": "ROI projection calculated and saved.",
+      "savedError": "Could not calculate the ROI projection.",
+      "demandEvaluated": "Demand evaluated against system threshold.",
+      "demandError": "Could not evaluate the low-demand slot.",
+      "demandStatus": {
+        "NORMAL": "Normal demand",
+        "LOW_DEMAND": "Low demand"
+      }
     },
     "recommendations": {
       "title": "Financial Recommendations",
@@ -1274,6 +1292,11 @@
         "location": "Location",
         "hours": "Hours",
         "roi": "ROI"
+      },
+      "roi": {
+        "LOW": "Low",
+        "MEDIUM": "Medium",
+        "HIGH": "High"
       },
       "empty": "No underutilized equipment found"
     },

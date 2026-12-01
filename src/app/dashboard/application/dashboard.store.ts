@@ -1,8 +1,10 @@
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { forkJoin } from 'rxjs';
+import { catchError, forkJoin, of } from 'rxjs';
 import { AnalyticsApi } from '../../analytics/infrastructure/analytics-api';
 import { AnalyticsStat } from '../../analytics/domain/model/analytics-stat.entity';
+import { FinancialImpactApi } from '../../analytics/infrastructure/financial-impact-api';
+import { ROIProjectionResource } from '../../analytics/infrastructure/financial-impact-response';
 import { EquipmentStore } from '../../gym/application/equipment.store';
 import { MaintenanceStore } from '../../maintenance/application/maintenance.store';
 import { ReservationApi } from '../../reservation/infrastructure/reservation-api';
@@ -13,22 +15,28 @@ export interface HourlyCapacityPoint {
   value: number;
 }
 
+export type UnderutilizedRoiLevel = 'LOW' | 'MEDIUM' | 'HIGH';
+
 @Injectable({ providedIn: 'root' })
 export class DashboardStore {
   private readonly api              = inject(AnalyticsApi);
+  private readonly financialApi     = inject(FinancialImpactApi);
   private readonly reservationApi   = inject(ReservationApi);
   private readonly destroyRef       = inject(DestroyRef);
   private readonly equipmentStore   = inject(EquipmentStore);
   private readonly maintenanceStore = inject(MaintenanceStore);
 
-  private readonly usageStatsSignal   = signal<AnalyticsStat[]>([]);
-  private readonly reservationsSignal = signal<ReservationResource[]>([]);
-  private readonly loadingSignal      = signal(false);
-  private readonly errorSignal        = signal<string | null>(null);
+  private readonly usageStatsSignal         = signal<AnalyticsStat[]>([]);
+  private readonly reservationsSignal       = signal<ReservationResource[]>([]);
+  private readonly roiProjectionsSignal     = signal<ROIProjectionResource[]>([]);
+  private readonly lowDemandThresholdSignal = signal(130);
+  private readonly loadingSignal            = signal(false);
+  private readonly errorSignal              = signal<string | null>(null);
 
-  readonly usageStats = this.usageStatsSignal.asReadonly();
-  readonly loading    = this.loadingSignal.asReadonly();
-  readonly error      = this.errorSignal.asReadonly();
+  readonly usageStats              = this.usageStatsSignal.asReadonly();
+  readonly lowDemandThresholdHours = this.lowDemandThresholdSignal.asReadonly();
+  readonly loading                 = this.loadingSignal.asReadonly();
+  readonly error                   = this.errorSignal.asReadonly();
 
   // ── Horas Pico de Capacidad — derived from real reservation start times ──
   /** Buckets reservations by hour-of-day (from startTime) and normalizes to 0-100% of the busiest hour. */
@@ -107,21 +115,35 @@ export class DashboardStore {
 
   // ── Equipos Subutilizados ─────────────────────────────────────────────────
   readonly underutilizedEquipment = computed(() => {
-    const stats = this.usageStats();
+    const stats          = this.usageStats();
+    const thresholdHours = this.lowDemandThresholdSignal();
+    const projections    = this.roiProjectionsSignal();
 
     return stats
-      .filter(s => s.totalUsageHours < 130)
+      .filter(s => s.totalUsageHours < thresholdHours)
       .sort((a, b) => a.totalUsageHours - b.totalUsageHours)
       .map(s => {
-        const roi: 'Bajo' | 'Medio' | 'Alto' =
-          s.totalUsageHours < 80  ? 'Bajo'  :
-          s.totalUsageHours < 110 ? 'Medio' : 'Alto';
+        const projection = projections.find(p => p.equipmentId === s.equipmentId);
+        let roi: UnderutilizedRoiLevel;
+        if (projection?.demandStatus === 'LOW_DEMAND') {
+          roi = 'LOW';
+        } else if (projection) {
+          roi = projection.roiIndex < 80 ? 'LOW' : projection.roiIndex < 110 ? 'MEDIUM' : 'HIGH';
+        } else {
+          roi = s.totalUsageHours < thresholdHours * 0.6
+            ? 'LOW'
+            : s.totalUsageHours < thresholdHours * 0.85
+              ? 'MEDIUM'
+              : 'HIGH';
+        }
+
         return {
           machineId: s.equipmentId.slice(0, 8),
           name:      s.equipmentName,
           location:  `Zona ${s.zoneId}`,
           hours:     `${Math.round(s.totalUsageHours * 10) / 10}h`,
           roi,
+          roiIndex:  projection?.roiIndex ?? null,
         };
       });
   });
@@ -147,14 +169,18 @@ export class DashboardStore {
   private load(): void {
     this.loadingSignal.set(true);
     forkJoin({
-      analytics:    this.api.getAnalyticsData(),
-      reservations: this.reservationApi.getAllReservationsAdmin(),
+      analytics:      this.api.getAnalyticsData(),
+      reservations:   this.reservationApi.getAllReservationsAdmin(),
+      roiProjections: this.financialApi.getRoiProjections().pipe(catchError(() => of([] as ROIProjectionResource[]))),
+      thresholds:     this.financialApi.getRoiThresholds().pipe(catchError(() => of({ lowDemandThresholdHours: 130 }))),
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: ({ analytics, reservations }) => {
+        next: ({ analytics, reservations, roiProjections, thresholds }) => {
           this.usageStatsSignal.set(analytics.stats);
           this.reservationsSignal.set(reservations);
+          this.roiProjectionsSignal.set(roiProjections);
+          this.lowDemandThresholdSignal.set(thresholds.lowDemandThresholdHours);
           this.loadingSignal.set(false);
         },
         error: err => {

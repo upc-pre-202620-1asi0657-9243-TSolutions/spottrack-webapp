@@ -2,9 +2,12 @@ import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FinancialImpactApi } from '../infrastructure/financial-impact-api';
 import {
+  DetectLowDemandSlotPayload,
   MaintenanceTicketResource,
   MaintenanceLogResource,
   MaintenanceQuoteResource,
+  ROIProjectionResource,
+  RequestRoiProjectionPayload,
 } from '../infrastructure/financial-impact-response';
 import { FinancialStat } from '../domain/model/financial-impact.entity';
 
@@ -31,15 +34,27 @@ export class FinancialImpactStore {
   private readonly api        = inject(FinancialImpactApi);
   private readonly destroyRef = inject(DestroyRef);
 
-  private readonly _financialStats     = signal<FinancialStat[]>([]);
-  private readonly _tickets            = signal<MaintenanceTicketResource[]>([]);
-  private readonly _logs               = signal<MaintenanceLogResource[]>([]);
-  private readonly _maintenanceQuotes  = signal<MaintenanceQuoteResource[]>([]);
-  private readonly _loading            = signal(false);
-  private readonly _error              = signal<string | null>(null);
+  private readonly _financialStats          = signal<FinancialStat[]>([]);
+  private readonly _tickets                 = signal<MaintenanceTicketResource[]>([]);
+  private readonly _logs                    = signal<MaintenanceLogResource[]>([]);
+  private readonly _maintenanceQuotes       = signal<MaintenanceQuoteResource[]>([]);
+  private readonly _roiProjections          = signal<ROIProjectionResource[]>([]);
+  private readonly _lowDemandThresholdHours = signal(130);
+  private readonly _roiCalculating          = signal(false);
+  private readonly _roiError                = signal<string | null>(null);
+  private readonly _loading                 = signal(false);
+  private readonly _error                   = signal<string | null>(null);
 
-  readonly loading = this._loading.asReadonly();
-  readonly error   = this._error.asReadonly();
+  readonly loading                 = this._loading.asReadonly();
+  readonly error                   = this._error.asReadonly();
+  readonly roiProjections          = this._roiProjections.asReadonly();
+  readonly lowDemandThresholdHours = this._lowDemandThresholdHours.asReadonly();
+  readonly roiCalculating          = this._roiCalculating.asReadonly();
+  readonly roiError                = this._roiError.asReadonly();
+
+  readonly equipmentOptions = computed(() =>
+    this._financialStats().map(s => ({ id: s.equipmentId, name: s.equipmentName }))
+  );
 
   /**
    * downtimeCost is a real backend-computed $ figure on ActivityReport, so
@@ -134,9 +149,15 @@ export class FinancialImpactStore {
     const lossInactivity   = this.totalMonthlyLoss();
     const maintenanceCost  = this.maintenanceTypes().reduce((s, t) => s + t.amount, 0);
     const potentialSavings = this.preventiveSavings().savings;
+    const paybacks         = this._roiProjections()
+      .map(p => p.paybackMonths)
+      .filter((m): m is number => m !== null && m > 0);
     const monthlyBenefit   = Math.max(1, Math.round((lossInactivity * 0.3 + maintenanceCost * 0.05)));
     const sysImplCost      = Math.round(maintenanceCost * 0.6);
-    const roiMonths        = Math.round((sysImplCost / monthlyBenefit) * 10) / 10;
+    const fallbackMonths   = Math.round((sysImplCost / monthlyBenefit) * 10) / 10;
+    const roiMonths        = paybacks.length > 0
+      ? Math.round((paybacks.reduce((s, m) => s + m, 0) / paybacks.length) * 10) / 10
+      : fallbackMonths;
     return { lossInactivity, maintenanceCost, potentialSavings, roiMonths };
   });
 
@@ -149,16 +170,72 @@ export class FinancialImpactStore {
     this.api.getFinancialImpactData()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: ({ stats, tickets, logs, quotes }) => {
+        next: ({ stats, tickets, logs, quotes, roiProjections, lowDemandThresholdHours }) => {
           this._financialStats.set(stats);
           this._tickets.set(tickets);
           this._logs.set(logs);
           this._maintenanceQuotes.set(quotes);
+          this._roiProjections.set(roiProjections);
+          this._lowDemandThresholdHours.set(lowDemandThresholdHours);
           this._loading.set(false);
         },
         error: (err: unknown) => {
           this._error.set(err instanceof Error ? err.message : 'Error al cargar datos financieros');
           this._loading.set(false);
+        },
+      });
+  }
+
+  requestRoiProjection(
+    payload: RequestRoiProjectionPayload,
+    onSuccess?: (projection: ROIProjectionResource) => void,
+    onError?: (err: unknown) => void,
+  ): void {
+    this._roiCalculating.set(true);
+    this._roiError.set(null);
+
+    this.api.requestRoiProjection(payload)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: saved => {
+          this._roiProjections.update(list => {
+            const exists = list.some(p => p.id === saved.id);
+            return exists ? list.map(p => p.id === saved.id ? saved : p) : [saved, ...list];
+          });
+          this._lowDemandThresholdHours.set(saved.lowDemandThresholdHours);
+          this._roiCalculating.set(false);
+          onSuccess?.(saved);
+        },
+        error: err => {
+          this._roiError.set(err instanceof Error ? err.message : 'Error computing ROI projection');
+          this._roiCalculating.set(false);
+          onError?.(err);
+        },
+      });
+  }
+
+  detectLowDemandSlot(
+    id: number,
+    payload: DetectLowDemandSlotPayload,
+    onSuccess?: (projection: ROIProjectionResource) => void,
+    onError?: (err: unknown) => void,
+  ): void {
+    this._roiCalculating.set(true);
+    this._roiError.set(null);
+
+    this.api.detectLowDemandSlot(id, payload)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: updated => {
+          this._roiProjections.update(list => list.map(p => p.id === updated.id ? updated : p));
+          this._lowDemandThresholdHours.set(updated.lowDemandThresholdHours);
+          this._roiCalculating.set(false);
+          onSuccess?.(updated);
+        },
+        error: err => {
+          this._roiError.set(err instanceof Error ? err.message : 'Error evaluating low demand slot');
+          this._roiCalculating.set(false);
+          onError?.(err);
         },
       });
   }
@@ -169,6 +246,10 @@ export class FinancialImpactStore {
     this._tickets.set([]);
     this._logs.set([]);
     this._maintenanceQuotes.set([]);
+    this._roiProjections.set([]);
+    this._lowDemandThresholdHours.set(130);
+    this._roiCalculating.set(false);
+    this._roiError.set(null);
     this._loading.set(false);
     this._error.set(null);
   }

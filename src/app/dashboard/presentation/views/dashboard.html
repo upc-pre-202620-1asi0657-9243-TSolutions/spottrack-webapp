@@ -166,7 +166,7 @@
                 <td>{{ row.hours }}</td>
                 <td>
                   <span class="roi-badge roi-badge--{{ roiClass(row.roi) }}">
-                    {{ row.roi }}
+                    {{ ('dashboardAdmin.table.roi.' + row.roi) | translate }}
                   </span>
                 </td>
               </tr>

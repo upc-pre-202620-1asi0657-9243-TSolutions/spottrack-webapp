@@ -43,3 +43,36 @@ export interface MaintenanceQuoteResource {
 }
 
 export type MaintenanceQuoteResponse = MaintenanceQuoteResource[];
+
+export interface ROIProjectionResource {
+  id:                      number;
+  roiProjectionId:         number;
+  requestedDowntimeCost:   number;
+  requestedEarnings:       number;
+  roiIndex:                number;
+  demandStatus:            'NORMAL' | 'LOW_DEMAND' | string;
+  equipmentId:             string | null;
+  gymId:                   string | null;
+  estimatedCost:           number | null;
+  paybackMonths:           number | null;
+  lowDemandThresholdHours: number;
+}
+
+export interface ROIThresholdResource {
+  lowDemandThresholdHours: number;
+}
+
+export interface RequestRoiProjectionPayload {
+  expectedRoiPercentage?: number | null;
+  equipmentId?:           string | null;
+  gymId?:                 string | null;
+  machineCost?:           number | null;
+  unmetDemand?:           number | null;
+  revenuePerUser?:        number | null;
+}
+
+export interface DetectLowDemandSlotPayload {
+  timeSlot:       string;
+  estimatedUsers: number;
+  usageHours?:    number | null;
+}
