@@ -839,7 +839,24 @@
       "subtitle": "Máquinas infrautilizadas detectadas entre sedes — reubicarlas maximiza el ROI de activos",
       "opportunities": "oportunidades",
       "action": "Reubicar",
-      "machineUse": "de uso de la máquina"
+      "machineUse": "de uso de la máquina",
+      "occupancy": "ocupación",
+      "machinesCount": "equipos",
+      "empty": "No hay oportunidades de reubicación pendientes para el periodo seleccionado.",
+      "noTargetZones": "La sede destino no tiene zonas registradas todavía.",
+      "success": "Equipo reubicado correctamente.",
+      "error": "No se pudo reubicar el equipo.",
+      "classification": {
+        "LOW_DEMAND": "Baja demanda",
+        "BALANCED": "Equilibrada",
+        "SATURATED": "Saturada"
+      },
+      "modal": {
+        "title": "Confirmar Reubicación",
+        "zoneLabel": "Zona destino",
+        "cancel": "Cancelar",
+        "confirm": "Confirmar reubicación"
+      }
     },
     "executive": {
       "title": "Resumen Ejecutivo",

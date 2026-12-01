@@ -1,12 +1,18 @@
+Viewed analytics.store.ts:1-494
+
+Selecciona todo en el editor de GitHub (`Ctrl + A`), bórralo y pega exactamente este archivo completo (es el [`analytics.store.ts`](file:///C:/Users/Valentino/Downloads/TsoIutions-webapp/spottrack-webapp/src/app/analytics/application/analytics.store.ts#L1-L494) ya unificado y probado sin errores), luego presiona **`Mark as resolved`** -> **`Commit merge`**:
+
+```ts
 import { computed, DestroyRef, effect, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AnalyticsApi } from '../infrastructure/analytics-api';
 import { EquipmentResource } from '../infrastructure/analytics-response';
 import { UsageHeatmapApi } from '../infrastructure/usage-heatmap-api';
 import { UsageHeatmapResource } from '../infrastructure/usage-heatmap-response';
-import { RelocationInsightsResource } from '../infrastructure/relocation-insights-response';
+import { BranchDemandResource, RelocationInsightsResource } from '../infrastructure/relocation-insights-response';
 import { isoDate, lastDays } from './usage-heatmap.store';
 import { AdminGymStore } from '../../gym/application/admin-gym.store';
+import { EquipmentApi } from '../../gym/infrastructure/equipment-api';
 
 // ── Hourly occupancy point ────────────────────────────────────────────────────
 export interface HourlyPoint { hour: string; occupancy: number; /** Reached the stress threshold. */ peak: boolean; }
@@ -30,8 +36,10 @@ export interface DayHourRow { day: string; cells: DayHourCell[]; }
 export interface RelocationRec {
   equipmentId:          string;
   machine:              string;
+  fromBranchId:         string;
   fromBranch:           string;
   fromOccupancy:        number;
+  toBranchId:           string;
   toBranch:             string;
   toOccupancy:          number;
   /** % of opening hours the machine itself was in use. */
@@ -108,21 +116,24 @@ export class AnalyticsStore {
   private readonly api           = inject(AnalyticsApi);
   private readonly usageApi      = inject(UsageHeatmapApi);
   private readonly adminGymStore = inject(AdminGymStore);
+  private readonly equipmentApi  = inject(EquipmentApi);
   private readonly destroyRef    = inject(DestroyRef);
 
   // ── Raw signals ───────────────────────────────────────────────────────────
   private readonly _equipments = signal<EquipmentResource[]>([]);
   /** Usage measured by the backend from real sensor sessions for the selected period and branch. */
-  private readonly _usage      = signal<UsageHeatmapResource | null>(null);
+  private readonly _usage        = signal<UsageHeatmapResource | null>(null);
   /** Branch demand and relocation suggestions for the selected period. */
-  private readonly _insights   = signal<RelocationInsightsResource | null>(null);
+  private readonly _insights     = signal<RelocationInsightsResource | null>(null);
   private readonly _loading      = signal(false);
   private readonly _error        = signal<string | null>(null);
   private readonly _exportingPdf = signal(false);
+  private readonly _relocatingId = signal<string | null>(null);
 
   readonly loading      = this._loading.asReadonly();
   readonly error        = this._error.asReadonly();
   readonly exportingPdf = this._exportingPdf.asReadonly();
+  readonly relocatingId = this._relocatingId.asReadonly();
 
   // ── Filter signals (driven from UI) ──────────────────────────────────────
   /** 'all' or a branchId of the admin's gym. */
@@ -280,6 +291,8 @@ export class AnalyticsStore {
   }
 
   // ── Relocation recommendations (backend: idle branch → saturated branch) ──
+  readonly branchDemand = computed<BranchDemandResource[]>(() => this._insights()?.branches ?? []);
+
   readonly relocationData = computed<RelocationRec[]>(() => {
     const branch      = this.selectedBranch();
     const suggestions = this._insights()?.suggestions ?? [];
@@ -288,8 +301,10 @@ export class AnalyticsStore {
       .map(s => ({
         equipmentId:        s.equipmentId,
         machine:            s.equipmentName,
+        fromBranchId:       s.fromBranchId,
         fromBranch:         s.fromBranchName,
         fromOccupancy:      s.fromBranchUtilizationRate,
+        toBranchId:         s.toBranchId,
         toBranch:           s.toBranchName,
         toOccupancy:        s.toBranchUtilizationRate,
         machineUtilization: s.equipmentUtilizationRate,
@@ -437,6 +452,36 @@ export class AnalyticsStore {
       });
   }
 
+  relocateEquipment(
+    equipmentId: string,
+    zoneId: string,
+    onSuccess?: () => void,
+    onError?: (err: unknown) => void,
+  ): void {
+    if (this._relocatingId()) return;
+    this._relocatingId.set(equipmentId);
+
+    this.equipmentApi.relocateEquipment(equipmentId, zoneId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this._relocatingId.set(null);
+          const gymId = this.adminGymStore.primaryGym()?.gymId;
+          const range = this.activeRange();
+          if (gymId) {
+            this.loadUsage(gymId, this.selectedBranch(), range.from, range.to);
+            this.loadInsights(gymId, range.from, range.to);
+          }
+          this.load();
+          onSuccess?.();
+        },
+        error: err => {
+          this._relocatingId.set(null);
+          onError?.(err);
+        },
+      });
+  }
+
   /** Called by AuthStore on logout to prevent stale analytics data from bleeding into the next session. */
   reset(): void {
     this._equipments.set([]);
@@ -446,7 +491,9 @@ export class AnalyticsStore {
     this.selectedPeriod.set('month');
     this.customRange.set(null);
     this._exportingPdf.set(false);
+    this._relocatingId.set(null);
     this._loading.set(false);
     this._error.set(null);
   }
 }
+```

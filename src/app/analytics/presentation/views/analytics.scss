@@ -1173,3 +1173,171 @@ $blue       : var(--info);
 
   mat-icon { font-size: 20px; width: 20px; height: 20px; }
 }
+
+// ── Branch demand summary & relocation confirmation modal ─────────────────────
+.branch-demand-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.branch-demand-chip {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: $bg-inner;
+  border: 1px solid $border;
+
+  &__name {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: $text;
+  }
+
+  &__meta {
+    font-size: 0.75rem;
+    color: $muted;
+  }
+
+  &__badge {
+    align-self: flex-start;
+    margin-top: 2px;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    background: var(--surface-3);
+    color: $muted;
+  }
+
+  &--low_demand .branch-demand-chip__badge {
+    background: var(--warning-soft);
+    color: $amber;
+  }
+
+  &--saturated .branch-demand-chip__badge {
+    background: var(--danger-soft);
+    color: $red;
+  }
+
+  &--balanced .branch-demand-chip__badge {
+    background: var(--success-soft);
+    color: $green;
+  }
+}
+
+.reloc-empty {
+  margin: 4px 0;
+  padding: 18px 16px;
+  border-radius: 8px;
+  background: $bg-inner;
+  border: 1px dashed $border;
+  color: $muted;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.reloc-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 1000;
+}
+
+.reloc-modal {
+  width: 100%;
+  max-width: 440px;
+  background: $bg-card;
+  border: 1px solid $border;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: $text;
+  }
+
+  &__subtitle {
+    margin: 4px 0 0;
+    font-size: 0.8125rem;
+    color: $muted;
+  }
+
+  &__close {
+    background: transparent;
+    border: none;
+    color: $muted;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 6px;
+
+    &:hover {
+      color: $text;
+      background: var(--surface-3);
+    }
+  }
+
+  &__reason {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: $bg-inner;
+    font-size: 0.8125rem;
+    color: $muted;
+    line-height: 1.45;
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    label {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: $text;
+    }
+  }
+
+  &__select {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid $border;
+    background: $bg-inner;
+    color: $text;
+    font-size: 0.875rem;
+  }
+
+  &__empty {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: $red;
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 4px;
+  }
+}
