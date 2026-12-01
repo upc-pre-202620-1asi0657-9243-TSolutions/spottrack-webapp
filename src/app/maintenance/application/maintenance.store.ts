@@ -1,4 +1,4 @@
-import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { computed, DestroyRef, effect, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { switchMap } from 'rxjs/operators';
@@ -6,6 +6,7 @@ import { MaintenanceApi, TicketChanges } from '../infrastructure/maintenance-api
 import { MaintenanceTicket, TicketStatus, TicketPriority, TicketType } from '../domain/model/maintenance-ticket.entity';
 import { MaintenanceSchedule, TaskType, ScheduleStatus } from '../domain/model/maintenance-schedule.entity';
 import { MaintenanceLogResource } from '../infrastructure/maintenance-response';
+import { AuthStore } from '../../auth/application/auth.store';
 
 const PEAK_RANGES: [number, number][] = [[6, 9], [18, 21]];
 export const OFF_PEAK_SUGGESTIONS     = ['10:00', '11:00', '14:00', '15:00'];
@@ -13,6 +14,7 @@ export const OFF_PEAK_SUGGESTIONS     = ['10:00', '11:00', '14:00', '15:00'];
 @Injectable({ providedIn: 'root' })
 export class MaintenanceStore {
   private readonly api        = inject(MaintenanceApi);
+  private readonly authStore  = inject(AuthStore);
   private readonly destroyRef = inject(DestroyRef);
 
   private readonly ticketsSignal   = signal<MaintenanceTicket[]>([]);
@@ -51,8 +53,13 @@ export class MaintenanceStore {
   private static readonly POLL_INTERVAL_MS = 15000;
 
   constructor() {
-    this.loadAll();
-    setInterval(() => this.refreshTickets(), MaintenanceStore.POLL_INTERVAL_MS);
+    effect(() => {
+      if (this.authStore.isAdmin()) this.loadAll();
+    });
+    const timer = setInterval(() => {
+      if (this.authStore.isAdmin()) this.refreshTickets();
+    }, MaintenanceStore.POLL_INTERVAL_MS);
+    this.destroyRef.onDestroy(() => clearInterval(timer));
   }
 
   isPeakHour(time: string): boolean {

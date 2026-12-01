@@ -36,6 +36,13 @@ export class MaintenanceApi extends BaseApi {
     return this.ticketEndpoint.getAll();
   }
 
+  /** Returns technical tickets assigned to the calling authenticated technician. */
+  getAssignedTickets(): Observable<MaintenanceTicket[]> {
+    return this.http.get<MaintenanceTicketResource[]>(`${this.ticketsUrl}/assigned-to-me`).pipe(
+      map(list => list.map(r => this.ticketAssembler.toEntityFromResource(r)))
+    );
+  }
+
   getSchedules(): Observable<MaintenanceSchedule[]> {
     return this.scheduleEndpoint.getAll();
   }

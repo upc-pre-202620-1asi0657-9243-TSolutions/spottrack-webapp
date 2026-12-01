@@ -1,0 +1,147 @@
+<div class="tt-page">
+
+  <div class="tt-header">
+    <div>
+      <h1 class="tt-title">{{ 'technicianPortal.title' | translate }}</h1>
+      <p class="tt-subtitle">{{ 'technicianPortal.subtitle' | translate }}</p>
+    </div>
+    <button type="button" class="btn-refresh" [disabled]="loading()" (click)="loadAssigned()">
+      <mat-icon [class.spin]="loading()">refresh</mat-icon>
+      {{ 'technicianPortal.refresh' | translate }}
+    </button>
+  </div>
+
+  <div class="tt-tabs">
+    @for (tab of tabs; track tab) {
+      <button
+        type="button"
+        class="tt-tab"
+        [class.tt-tab--active]="activeTab() === tab"
+        (click)="activeTab.set(tab)">
+        {{ ('technicianPortal.tabs.' + tab) | translate }}
+        <span class="tt-tab__count">{{ counts()[tab] }}</span>
+      </button>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="tt-state">
+      <mat-icon class="spin">autorenew</mat-icon>
+      <span>{{ 'technicianPortal.loading' | translate }}</span>
+    </div>
+  } @else if (error()) {
+    <div class="tt-state tt-state--error">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ error()! | translate }}</span>
+    </div>
+  } @else if (visibleTickets().length === 0) {
+    <div class="tt-state">
+      <mat-icon>assignment_turned_in</mat-icon>
+      <span>{{ 'technicianPortal.empty' | translate }}</span>
+    </div>
+  } @else {
+    <div class="tt-grid">
+      @for (ticket of visibleTickets(); track ticket.id) {
+        <article class="tt-card">
+          <div class="tt-card__top">
+            <span class="tt-badge tt-badge--{{ ticket.status.toLowerCase() }}">
+              {{ ('technicianPortal.tabs.' + ticket.status) | translate }}
+            </span>
+            <span class="tt-priority tt-priority--{{ ticket.priority.toLowerCase() }}">
+              {{ ticket.priority }}
+            </span>
+          </div>
+
+          <p class="tt-card__desc">{{ ticket.description || ('technicianPortal.noDescription' | translate) }}</p>
+
+          <dl class="tt-meta">
+            <div>
+              <dt>{{ 'technicianPortal.fields.ticketId' | translate }}</dt>
+              <dd>{{ ticket.id.slice(0, 8) }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'technicianPortal.fields.equipmentId' | translate }}</dt>
+              <dd>{{ ticket.equipmentId.slice(0, 8) }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'technicianPortal.fields.type' | translate }}</dt>
+              <dd>{{ ticket.type }}</dd>
+            </div>
+          </dl>
+
+          @if (ticket.status !== TicketStatus.RESOLVED) {
+            <div class="tt-card__actions">
+              @if (ticket.status === TicketStatus.OPEN) {
+                <button
+                  type="button"
+                  class="tt-btn tt-btn--secondary"
+                  [disabled]="busyId() === ticket.id"
+                  (click)="startWork(ticket)">
+                  <mat-icon>play_arrow</mat-icon>
+                  {{ 'technicianPortal.actions.start' | translate }}
+                </button>
+              }
+              <button
+                type="button"
+                class="tt-btn tt-btn--primary"
+                [disabled]="busyId() === ticket.id"
+                (click)="openCompleteDialog(ticket)">
+                <mat-icon>check_circle</mat-icon>
+                {{ 'technicianPortal.actions.complete' | translate }}
+              </button>
+            </div>
+          }
+        </article>
+      }
+    </div>
+  }
+
+</div>
+
+@if (completeTarget(); as target) {
+  <div class="tt-modal-backdrop" (click)="closeCompleteDialog()">
+    <div class="tt-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <div class="tt-modal__head">
+        <div>
+          <h2>{{ 'technicianPortal.modal.title' | translate }}</h2>
+          <p>{{ target.id.slice(0, 8) }} · {{ target.description }}</p>
+        </div>
+        <button type="button" class="tt-modal__close" (click)="closeCompleteDialog()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <div class="tt-modal__body">
+        <label for="log-notes">{{ 'technicianPortal.modal.notesLabel' | translate }} <span class="req">*</span></label>
+        <textarea
+          id="log-notes"
+          rows="3"
+          [placeholder]="'technicianPortal.modal.notesPlaceholder' | translate"
+          [ngModel]="notesInput()"
+          (ngModelChange)="notesInput.set($event); modalError.set(null)"></textarea>
+
+        <label for="log-cost">{{ 'technicianPortal.modal.costLabel' | translate }}</label>
+        <input
+          id="log-cost"
+          type="number"
+          min="0"
+          step="0.01"
+          [ngModel]="costInput()"
+          (ngModelChange)="costInput.set($event); modalError.set(null)" />
+
+        @if (modalError()) {
+          <span class="tt-error">{{ modalError()! | translate }}</span>
+        }
+      </div>
+
+      <div class="tt-modal__foot">
+        <button type="button" class="tt-btn tt-btn--secondary" (click)="closeCompleteDialog()">
+          {{ 'maintenance.form.cancel' | translate }}
+        </button>
+        <button type="button" class="tt-btn tt-btn--primary" [disabled]="busyId() === target.id" (click)="submitCompletion()">
+          {{ 'technicianPortal.modal.submit' | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
