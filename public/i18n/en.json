@@ -1025,6 +1025,39 @@
         "step3": "Complete it with notes and the repair cost to close it."
       }
     },
+    "blocks": {
+      "action": "Schedule preventive block",
+      "title": "Preventive blocks",
+      "subtitle": "Reserve a machine for preventive maintenance in off-peak hours only.",
+      "back": "Back to maintenance",
+      "formTitle": "Schedule a block",
+      "pickMachine": "Select a machine",
+      "start": "Start",
+      "end": "End",
+      "endAfterStart": "The end time must be after the start time.",
+      "reason": "Reason (optional)",
+      "occupiedNote": "If the machine is occupied or reserved at the start, it is blocked once it is free, always within the interval.",
+      "peakTitle": "Interval in peak hours",
+      "peakMessage": "Preventive maintenance cannot block a machine while the branch is busy. Pick one of the alternatives.",
+      "sourceHistory": "Based on recent demand. Peak hours:",
+      "sourceFallback": "Little history: the default peak ranges apply. Peak hours:",
+      "alternatives": "Off-peak alternatives:",
+      "noAlternatives": "There are no alternatives in the coming days. Try another duration.",
+      "created": "Block scheduled:",
+      "submit": "Schedule block",
+      "listTitle": "Machine blocks",
+      "listPick": "Select a machine to see its blocks.",
+      "loading": "Loading…",
+      "empty": "This machine has no blocks.",
+      "cancel": "Cancel",
+      "status": {
+        "SCHEDULED": "Scheduled",
+        "ACTIVE": "Active",
+        "COMPLETED": "Completed",
+        "CANCELLED": "Cancelled",
+        "EXPIRED": "Expired"
+      }
+    },
     "scheduler": {
       "peakWarning": "Peak demand hour",
       "peakWarningMsg": "This time slot has high gym traffic. Scheduling maintenance may disrupt members.",

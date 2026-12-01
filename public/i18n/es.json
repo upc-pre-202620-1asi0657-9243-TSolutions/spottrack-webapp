@@ -1025,6 +1025,39 @@
         "step3": "Complétalo con notas y el costo de la reparación para cerrarlo."
       }
     },
+    "blocks": {
+      "action": "Programar bloqueo preventivo",
+      "title": "Bloqueos preventivos",
+      "subtitle": "Reserva una máquina para mantenimiento preventivo solo en horarios valle.",
+      "back": "Volver a mantenimiento",
+      "formTitle": "Programar bloqueo",
+      "pickMachine": "Selecciona una máquina",
+      "start": "Inicio",
+      "end": "Fin",
+      "endAfterStart": "La hora de fin debe ser posterior a la de inicio.",
+      "reason": "Motivo (opcional)",
+      "occupiedNote": "Si la máquina está ocupada o reservada al inicio, se bloqueará cuando se desocupe, siempre dentro del intervalo.",
+      "peakTitle": "Intervalo en hora pico",
+      "peakMessage": "El mantenimiento preventivo no puede bloquear la máquina mientras la sede tiene alta demanda. Elige una de las alternativas.",
+      "sourceHistory": "Según la demanda de las últimas semanas. Horas pico:",
+      "sourceFallback": "Poco historial: se usan los rangos pico por defecto. Horas pico:",
+      "alternatives": "Alternativas en horario valle:",
+      "noAlternatives": "No hay alternativas en los próximos días. Prueba con otra duración.",
+      "created": "Bloqueo programado:",
+      "submit": "Programar bloqueo",
+      "listTitle": "Bloqueos de la máquina",
+      "listPick": "Selecciona una máquina para ver sus bloqueos.",
+      "loading": "Cargando…",
+      "empty": "Esta máquina no tiene bloqueos.",
+      "cancel": "Cancelar",
+      "status": {
+        "SCHEDULED": "Programado",
+        "ACTIVE": "Activo",
+        "COMPLETED": "Completado",
+        "CANCELLED": "Cancelado",
+        "EXPIRED": "Vencido"
+      }
+    },
     "scheduler": {
       "peakWarning": "Hora de alta demanda",
       "peakWarningMsg": "Esta franja tiene alto tráfico de miembros. Programar mantenimiento puede afectar la disponibilidad.",
