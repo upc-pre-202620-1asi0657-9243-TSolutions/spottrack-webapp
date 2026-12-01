@@ -1,8 +1,3 @@
-Viewed analytics.store.ts:1-494
-
-Selecciona todo en el editor de GitHub (`Ctrl + A`), bórralo y pega exactamente este archivo completo (es el [`analytics.store.ts`](file:///C:/Users/Valentino/Downloads/TsoIutions-webapp/spottrack-webapp/src/app/analytics/application/analytics.store.ts#L1-L494) ya unificado y probado sin errores), luego presiona **`Mark as resolved`** -> **`Commit merge`**:
-
-```ts
 import { computed, DestroyRef, effect, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AnalyticsApi } from '../infrastructure/analytics-api';
@@ -496,4 +491,3 @@ export class AnalyticsStore {
     this._error.set(null);
   }
 }
-```
