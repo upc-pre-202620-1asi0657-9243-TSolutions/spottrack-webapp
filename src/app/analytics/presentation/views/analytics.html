@@ -315,46 +315,68 @@
       <span class="badge-count">{{ relocationData.length }} {{ 'analytics.relocation.opportunities' | translate }}</span>
     </div>
 
-    <div class="reloc-list">
-      @for (r of pagedRelocations(); track r.equipmentId) {
-        <div class="reloc-row" [appContextMenu]="relocationMenu(r.machine)" [title]="r.reason">
-
-          <div class="reloc-machine">
-            <mat-icon class="reloc-machine__icon">fitness_center</mat-icon>
-            <span>{{ r.machine }}</span>
-            <span class="occ-value occ-value--low">{{ r.machineUtilization }}% {{ 'analytics.relocation.machineUse' | translate }}</span>
+    @if (branchDemand().length > 0) {
+      <div class="branch-demand-strip">
+        @for (b of branchDemand(); track b.branchId) {
+          <div class="branch-demand-chip branch-demand-chip--{{ b.classification.toLowerCase() }}">
+            <span class="branch-demand-chip__name">{{ b.name }}</span>
+            <span class="branch-demand-chip__meta">
+              {{ b.utilizationRate }}% · {{ b.equipmentCount }} {{ 'analytics.relocation.machinesCount' | translate }}
+            </span>
+            <span class="branch-demand-chip__badge">
+              {{ ('analytics.relocation.classification.' + b.classification) | translate }}
+            </span>
           </div>
+        }
+      </div>
+    }
 
-          <div class="reloc-branch">
-            <p class="reloc-branch__name">{{ r.fromBranch }}</p>
-            <div class="occ-bar">
-              <div class="occ-bar__fill occ-bar__fill--low" [style.width.%]="r.fromOccupancy"></div>
+    @if (relocationData.length === 0) {
+      <p class="reloc-empty">{{ 'analytics.relocation.empty' | translate }}</p>
+    } @else {
+      <div class="reloc-list">
+        @for (r of pagedRelocations(); track r.equipmentId) {
+          <div class="reloc-row" [appContextMenu]="relocationMenu(r.machine)" [title]="r.reason">
+
+            <div class="reloc-machine">
+              <mat-icon class="reloc-machine__icon">fitness_center</mat-icon>
+              <span>{{ r.machine }}</span>
+              <span class="occ-value occ-value--low">{{ r.machineUtilization }}% {{ 'analytics.relocation.machineUse' | translate }}</span>
             </div>
-            <span class="occ-value occ-value--low">{{ r.fromOccupancy }}% ocupación</span>
-          </div>
 
-          <div class="reloc-arrow">
-            <mat-icon>east</mat-icon>
-          </div>
-
-          <div class="reloc-branch">
-            <p class="reloc-branch__name">{{ r.toBranch }}</p>
-            <div class="occ-bar">
-              <div class="occ-bar__fill occ-bar__fill--high" [style.width.%]="r.toOccupancy"></div>
+            <div class="reloc-branch">
+              <p class="reloc-branch__name">{{ r.fromBranch }}</p>
+              <div class="occ-bar">
+                <div class="occ-bar__fill occ-bar__fill--low" [style.width.%]="r.fromOccupancy"></div>
+              </div>
+              <span class="occ-value occ-value--low">{{ r.fromOccupancy }}% {{ 'analytics.relocation.occupancy' | translate }}</span>
             </div>
-            <span class="occ-value occ-value--high">{{ r.toOccupancy }}% ocupación</span>
+
+            <div class="reloc-arrow">
+              <mat-icon>east</mat-icon>
+            </div>
+
+            <div class="reloc-branch">
+              <p class="reloc-branch__name">{{ r.toBranch }}</p>
+              <div class="occ-bar">
+                <div class="occ-bar__fill occ-bar__fill--high" [style.width.%]="r.toOccupancy"></div>
+              </div>
+              <span class="occ-value occ-value--high">{{ r.toOccupancy }}% {{ 'analytics.relocation.occupancy' | translate }}</span>
+            </div>
+
+            <button
+              class="btn-relocate"
+              type="button"
+              [disabled]="relocatingId() === r.equipmentId"
+              (click)="openRelocateDialog(r)">
+              {{ 'analytics.relocation.action' | translate }}
+              <mat-icon>arrow_forward</mat-icon>
+            </button>
+
           </div>
+        }
+      </div>
 
-          <button class="btn-relocate">
-            {{ 'analytics.relocation.action' | translate }}
-            <mat-icon>arrow_forward</mat-icon>
-          </button>
-
-        </div>
-      }
-    </div>
-
-    @if (relocationData.length > 0) {
       <app-paginator
         [total]="relocationData.length"
         [(page)]="relocationPage"
@@ -410,3 +432,52 @@
   </div>
 
 </div>
+
+<!-- ── Relocate equipment dialog ────────────────────────────────────────── -->
+@if (relocateTarget(); as target) {
+  <div class="reloc-modal-backdrop" (click)="closeRelocateDialog()">
+    <div class="reloc-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <div class="reloc-modal__header">
+        <div>
+          <h2 class="reloc-modal__title">{{ 'analytics.relocation.modal.title' | translate }}</h2>
+          <p class="reloc-modal__subtitle">{{ target.machine }} · {{ target.fromBranch }} → {{ target.toBranch }}</p>
+        </div>
+        <button type="button" class="reloc-modal__close" (click)="closeRelocateDialog()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <p class="reloc-modal__reason">{{ target.reason }}</p>
+
+      <div class="reloc-modal__field">
+        <label for="reloc-zone">{{ 'analytics.relocation.modal.zoneLabel' | translate }}</label>
+        @if (targetZones().length === 0) {
+          <p class="reloc-modal__empty">{{ 'analytics.relocation.noTargetZones' | translate }}</p>
+        } @else {
+          <select
+            id="reloc-zone"
+            class="reloc-modal__select"
+            [ngModel]="selectedTargetZoneId()"
+            (ngModelChange)="selectedTargetZoneId.set($event)">
+            @for (z of targetZones(); track z.zoneId) {
+              <option [value]="z.zoneId">{{ z.zoneName }}</option>
+            }
+          </select>
+        }
+      </div>
+
+      <div class="reloc-modal__footer">
+        <button type="button" class="btn-outline" (click)="closeRelocateDialog()">
+          {{ 'analytics.relocation.modal.cancel' | translate }}
+        </button>
+        <button
+          type="button"
+          class="btn-accent"
+          [disabled]="!selectedTargetZoneId() || relocatingId() === target.equipmentId"
+          (click)="confirmRelocate()">
+          {{ 'analytics.relocation.modal.confirm' | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

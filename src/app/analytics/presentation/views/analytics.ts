@@ -1,14 +1,17 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, effect, inject, OnInit, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { MatInputModule } from '@angular/material/input';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
-import { AnalyticsStore } from '../../application/analytics.store';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { AnalyticsStore, RelocationRec } from '../../application/analytics.store';
+import { AdminGymStore } from '../../../gym/application/admin-gym.store';
+import { ZoneStore } from '../../../gym/application/zone.store';
 import { ContextMenuDirective } from '../../../shared/presentation/directives/context-menu.directive';
 import { ContextMenuItem } from '../../../shared/application/context-menu.service';
 import { PaginatorComponent, paginate } from '../../../shared/presentation/components/paginator/paginator';
@@ -18,6 +21,7 @@ import { PaginatorComponent, paginate } from '../../../shared/presentation/compo
   standalone: true,
   imports: [
     DecimalPipe,
+    FormsModule,
     ReactiveFormsModule,
     TranslateModule,
     MatIconModule,
@@ -26,6 +30,7 @@ import { PaginatorComponent, paginate } from '../../../shared/presentation/compo
     MatInputModule,
     MatDatepickerModule,
     MatNativeDateModule,
+    MatSnackBarModule,
     ContextMenuDirective,
     PaginatorComponent,
   ],
@@ -33,7 +38,18 @@ import { PaginatorComponent, paginate } from '../../../shared/presentation/compo
   styleUrl:    './analytics.scss',
 })
 export class AnalyticsComponent implements OnInit {
-  private readonly store = inject(AnalyticsStore);
+  private readonly store         = inject(AnalyticsStore);
+  private readonly adminGymStore = inject(AdminGymStore);
+  readonly zoneStore             = inject(ZoneStore);
+  private readonly snackBar      = inject(MatSnackBar);
+  private readonly translate     = inject(TranslateService);
+
+  constructor() {
+    effect(() => {
+      const gymId = this.adminGymStore.primaryGym()?.gymId;
+      if (gymId) this.zoneStore.load(gymId);
+    });
+  }
 
   ngOnInit(): void {
     this.store.load();
@@ -89,7 +105,46 @@ export class AnalyticsComponent implements OnInit {
   }
 
   // ── Relocation recommendations ────────────────────────────────────────────
+  readonly branchDemand         = this.store.branchDemand;
+  readonly relocatingId         = this.store.relocatingId;
+  readonly relocateTarget       = signal<RelocationRec | null>(null);
+  readonly selectedTargetZoneId = signal<string>('');
+  readonly targetZones          = computed(() => {
+    const target = this.relocateTarget();
+    if (!target) return [];
+    return this.zoneStore.zones().filter(z => z.branchId === target.toBranchId);
+  });
+
   get relocationData() { return this.store.relocationData(); }
+
+  openRelocateDialog(rec: RelocationRec): void {
+    this.relocateTarget.set(rec);
+    const zones = this.zoneStore.zones().filter(z => z.branchId === rec.toBranchId);
+    this.selectedTargetZoneId.set(zones[0]?.zoneId ?? '');
+  }
+
+  closeRelocateDialog(): void {
+    this.relocateTarget.set(null);
+    this.selectedTargetZoneId.set('');
+  }
+
+  confirmRelocate(): void {
+    const target = this.relocateTarget();
+    const zoneId = this.selectedTargetZoneId();
+    if (!target || !zoneId) return;
+
+    this.store.relocateEquipment(
+      target.equipmentId,
+      zoneId,
+      () => {
+        this.closeRelocateDialog();
+        this.snackBar.open(this.translate.instant('analytics.relocation.success'), 'OK', { duration: 3500 });
+      },
+      () => {
+        this.snackBar.open(this.translate.instant('analytics.relocation.error'), 'OK', { duration: 4000 });
+      },
+    );
+  }
 
   // ── Executive summary ─────────────────────────────────────────────────────
   readonly executive = this.store.executiveSummary;
