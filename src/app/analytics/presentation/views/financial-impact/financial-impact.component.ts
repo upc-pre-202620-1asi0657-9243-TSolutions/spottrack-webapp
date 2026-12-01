@@ -1,8 +1,12 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DecimalPipe }    from '@angular/common';
-import { TranslateModule } from '@ngx-translate/core';
+import { FormsModule }    from '@angular/forms';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { MatIconModule }  from '@angular/material/icon';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { FinancialImpactStore } from '../../../application/financial-impact.store';
+import { ROIProjectionResource } from '../../../infrastructure/financial-impact-response';
+import { AdminGymStore } from '../../../../gym/application/admin-gym.store';
 import { ContextMenuDirective } from '../../../../shared/presentation/directives/context-menu.directive';
 import { ContextMenuItem } from '../../../../shared/application/context-menu.service';
 import { PaginatorComponent, paginate } from '../../../../shared/presentation/components/paginator/paginator';
@@ -21,8 +25,10 @@ const ROI_MONTHS = 8;
   standalone: true,
   imports: [
     DecimalPipe,
+    FormsModule,
     TranslateModule,
     MatIconModule,
+    MatSnackBarModule,
     ContextMenuDirective,
     PaginatorComponent,
   ],
@@ -31,7 +37,10 @@ const ROI_MONTHS = 8;
 })
 export class FinancialImpactComponent implements OnInit {
 
-  private readonly store = inject(FinancialImpactStore);
+  private readonly store         = inject(FinancialImpactStore);
+  private readonly adminGymStore = inject(AdminGymStore);
+  private readonly snackBar      = inject(MatSnackBar);
+  private readonly translate     = inject(TranslateService);
 
   ngOnInit(): void {
     this.store.load();
@@ -55,9 +64,18 @@ export class FinancialImpactComponent implements OnInit {
 
   maintenancePieGradient(): string { return this.store.financialPieGradient(); }
 
+  readonly equipmentOptions        = this.store.equipmentOptions;
+  readonly roiProjections          = this.store.roiProjections;
+  readonly lowDemandThresholdHours = this.store.lowDemandThresholdHours;
+  readonly roiCalculating          = this.store.roiCalculating;
+
+  readonly selectedEquipmentId   = signal<string>('');
   readonly pendingMachineCost    = signal(5000);
   readonly pendingUnmetDemand    = signal(120);
   readonly pendingRevenuePerUser = signal(45);
+  readonly lowDemandSlotInput    = signal('20:00 - 22:00');
+  readonly lowDemandHoursInput   = signal<number | null>(null);
+  readonly lastSavedProjection   = signal<ROIProjectionResource | null>(null);
 
   private readonly simMachineCost    = signal(5000);
   private readonly simUnmetDemand    = signal(120);
@@ -124,10 +142,54 @@ export class FinancialImpactComponent implements OnInit {
 
   formatMoney(value: number): string { return formatMoney(value); }
 
+  equipmentLabel(equipmentId: string | null): string {
+    if (!equipmentId) return '—';
+    return this.equipmentOptions().find(e => e.id === equipmentId)?.name ?? equipmentId.slice(0, 8);
+  }
+
   calculateRoi(): void {
-    this.simMachineCost.set(this.pendingMachineCost());
-    this.simUnmetDemand.set(this.pendingUnmetDemand());
-    this.simRevenuePerUser.set(this.pendingRevenuePerUser());
+    const machineCost    = this.pendingMachineCost();
+    const unmetDemand    = this.pendingUnmetDemand();
+    const revenuePerUser = this.pendingRevenuePerUser();
+
+    this.simMachineCost.set(machineCost);
+    this.simUnmetDemand.set(unmetDemand);
+    this.simRevenuePerUser.set(revenuePerUser);
+
+    this.store.requestRoiProjection(
+      {
+        equipmentId:    this.selectedEquipmentId() || null,
+        gymId:          this.adminGymStore.primaryGym()?.gymId ?? null,
+        machineCost,
+        unmetDemand,
+        revenuePerUser,
+      },
+      saved => {
+        this.lastSavedProjection.set(saved);
+        this.snackBar.open(this.translate.instant('financialImpact.simulator.savedSuccess'), 'OK', { duration: 3000 });
+      },
+      () => {
+        this.snackBar.open(this.translate.instant('financialImpact.simulator.savedError'), 'OK', { duration: 4000 });
+      },
+    );
+  }
+
+  evaluateLowDemand(projectionId: number): void {
+    this.store.detectLowDemandSlot(
+      projectionId,
+      {
+        timeSlot:       this.lowDemandSlotInput().trim() || '20:00 - 22:00',
+        estimatedUsers: this.pendingUnmetDemand(),
+        usageHours:     this.lowDemandHoursInput(),
+      },
+      updated => {
+        this.lastSavedProjection.set(updated);
+        this.snackBar.open(this.translate.instant('financialImpact.simulator.demandEvaluated'), 'OK', { duration: 3000 });
+      },
+      () => {
+        this.snackBar.open(this.translate.instant('financialImpact.simulator.demandError'), 'OK', { duration: 4000 });
+      },
+    );
   }
 
   exportCsv(): void {
