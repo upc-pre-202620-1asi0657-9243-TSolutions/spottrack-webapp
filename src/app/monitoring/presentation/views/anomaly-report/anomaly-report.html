@@ -48,7 +48,7 @@
           <div class="ar-state">
             <mat-icon class="spin">autorenew</mat-icon>
           </div>
-        } @else if (reservations().length === 0) {
+        } @else if (reportableReservations().length === 0) {
           <div class="ar-state">
             <mat-icon>event_busy</mat-icon>
             <p>{{ 'monitoring.anomalyReport.noReservations' | translate }}</p>

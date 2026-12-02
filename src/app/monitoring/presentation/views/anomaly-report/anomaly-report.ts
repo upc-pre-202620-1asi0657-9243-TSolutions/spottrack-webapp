@@ -75,8 +75,18 @@ export class AnomalyReportComponent implements OnInit {
   readonly submitted     = signal(false);
 
 
+  /**
+   * Reservations on machines this user can see. An admin only reports on their own gyms' machines;
+   * older backends also return other gyms' reservations, which would show up as bare ids.
+   */
+  readonly reportableReservations = computed(() => {
+    if (!this.isAdmin()) return this.reservations();
+    const known = new Set(this.equipment().map(e => e.uuid));
+    return this.reservations().filter(r => known.has(r.equipmentId));
+  });
+
   readonly sortedReservations = computed(() =>
-    [...this.reservations()].sort((a, b) => (b.startedAt ?? '').localeCompare(a.startedAt ?? ''))
+    [...this.reportableReservations()].sort((a, b) => (b.startedAt ?? '').localeCompare(a.startedAt ?? ''))
   );
 
   readonly visibleReservations = computed(() =>
