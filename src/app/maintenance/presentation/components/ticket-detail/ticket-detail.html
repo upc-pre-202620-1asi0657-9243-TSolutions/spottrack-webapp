@@ -173,7 +173,7 @@
                 <a class="prop-btn prop-btn--link" [title]="eq.name" [routerLink]="['/equipments', eq.uuid, 'edit']" (click)="closed.emit()">
                   <i class="dot dot--{{ eq.status.toLowerCase() }}"></i>
                   <span class="prop-btn__text">{{ eq.name }}</span>
-                  <span class="prop-btn__muted">{{ eq.brand }} · {{ eq.model }}</span>
+                  <span class="prop-btn__muted">{{ eq.brand ? eq.brand + ' · ' : '' }}{{ eq.model }}</span>
                 </a>
               } @else {
                 <span class="prop-static prop-static--muted">{{ ticket().equipmentId }}</span>

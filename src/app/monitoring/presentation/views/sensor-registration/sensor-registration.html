@@ -74,7 +74,7 @@
                 <span class="sr-machine__icon"><mat-icon>fitness_center</mat-icon></span>
                 <span class="sr-machine__body">
                   <span class="sr-machine__name">{{ m.name }}</span>
-                  <span class="sr-machine__meta">{{ m.brand }} · {{ m.model }}</span>
+                  <span class="sr-machine__meta">{{ m.brand ? m.brand + ' · ' : '' }}{{ m.model }}</span>
                 </span>
                 @if (sensorCount(m.uuid) > 0) {
                   <span class="sr-chip sr-chip--covered">

@@ -90,7 +90,7 @@
       <!-- Brand -->
       <ng-container matColumnDef="brand">
         <th mat-header-cell *matHeaderCellDef>{{ 'equipment.table.brand' | translate }}</th>
-        <td mat-cell *matCellDef="let row">{{ row.brand }}</td>
+        <td mat-cell *matCellDef="let row">{{ row.brand || '—' }}</td>
       </ng-container>
 
       <!-- Model -->

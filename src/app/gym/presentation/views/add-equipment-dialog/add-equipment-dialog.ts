@@ -117,6 +117,11 @@ export class AddEquipmentDialogComponent {
     effect(() => {
       const row = this.existing();
       if (row && this.form.pristine) {
+        // Seeded machines have no readable brand; editing other fields must not demand one.
+        if (!row.brand) {
+          this.form.controls.brand.clearValidators();
+          this.form.controls.brand.updateValueAndValidity();
+        }
         this.form.reset({
           name: row.name, brand: row.brand, model: row.model, zoneId: row.zoneId,
           muscleGroup: row.muscleGroup ?? MuscleGroup.FULL_BODY,

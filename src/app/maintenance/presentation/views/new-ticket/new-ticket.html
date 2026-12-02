@@ -41,7 +41,7 @@
               <span class="nt-machine__icon"><mat-icon>fitness_center</mat-icon></span>
               <div class="nt-machine__title">
                 <h3>{{ m.name }}</h3>
-                <p>{{ m.brand }} · {{ m.model }}</p>
+                <p>{{ m.brand ? m.brand + ' · ' : '' }}{{ m.model }}</p>
               </div>
               <span class="nt-badge">
                 <mat-icon>{{ statusIcon(m.status) }}</mat-icon>
@@ -98,7 +98,7 @@
                     <span class="nt-option-row__icon"><mat-icon>fitness_center</mat-icon></span>
                     <span class="nt-option-row__body">
                       <span class="nt-option-row__name">{{ m.name }}</span>
-                      <span class="nt-option-row__meta">{{ m.brand }} · {{ m.model }}</span>
+                      <span class="nt-option-row__meta">{{ m.brand ? m.brand + ' · ' : '' }}{{ m.model }}</span>
                     </span>
                     <span class="nt-dot-label">
                       <i></i>{{ 'equipment.status.' + m.status | translate }}
