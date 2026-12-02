@@ -1636,7 +1636,9 @@
       "limitReached": "Need more locations? You've reached the limit for your current plan.",
       "noActiveMembership": "No active membership. Regularize your account to manage branches.",
       "upgradePlanLink": "Upgrade plan →",
-      "manageMembershipLink": "Manage membership →"
+      "manageMembershipLink": "Manage membership →",
+      "nameRequired": "Enter the branch name.",
+      "addressRequired": "Enter the branch address."
     },
     "zones": {
       "manageBtn": "Manage Zones",
@@ -1648,7 +1650,9 @@
       "empty": "No zones in this branch yet.",
       "occupancy": "Max: {{ max }} people",
       "error": {
-        "createFailed": "Could not create the zone. Please try again."
+        "createFailed": "Could not create the zone. Please try again.",
+        "nameRequired": "Enter the zone name.",
+        "occupancyInvalid": "Maximum occupancy must be a whole number, 1 or more."
       }
     }
   },

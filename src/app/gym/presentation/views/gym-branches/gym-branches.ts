@@ -25,6 +25,10 @@ export class GymBranchesComponent {
   zoneNameInput      = '';
   zoneOccupancyInput: number | null = null;
 
+  /** Why the last add attempt was blocked, so the button never does nothing silently. */
+  readonly branchFormError = signal<string | null>(null);
+  readonly zoneFormError   = signal<string | null>(null);
+
   readonly gymId            = computed(() => this.adminGymStore.primaryGym()?.gymId ?? null);
   readonly expandedBranchId = signal<string | null>(null);
 
@@ -44,7 +48,12 @@ export class GymBranchesComponent {
     const id      = this.gymId();
     const name    = this.nameInput.trim();
     const address = this.addressInput.trim();
-    if (!id || !name || !address) return;
+    if (!name || !address) {
+      this.branchFormError.set(!name ? 'branches.error.nameRequired' : 'branches.error.addressRequired');
+      return;
+    }
+    if (!id) return;
+    this.branchFormError.set(null);
 
     this.branchStore.create(id, name, address);
     this.nameInput    = '';
@@ -52,6 +61,7 @@ export class GymBranchesComponent {
   }
 
   onInputChange(): void {
+    this.branchFormError.set(null);
     this.branchStore.clearCreateError();
   }
 
@@ -59,6 +69,7 @@ export class GymBranchesComponent {
     this.expandedBranchId.update(cur => cur === branchId ? null : branchId);
     this.zoneNameInput      = '';
     this.zoneOccupancyInput = null;
+    this.zoneFormError.set(null);
     this.zoneStore.clearCreateError();
   }
 
@@ -70,7 +81,16 @@ export class GymBranchesComponent {
     const gymId = this.gymId();
     const name  = this.zoneNameInput.trim();
     const occ   = this.zoneOccupancyInput;
-    if (!gymId || !name || occ == null || occ < 1) return;
+    if (!name) {
+      this.zoneFormError.set('branches.zones.error.nameRequired');
+      return;
+    }
+    if (occ == null || !Number.isInteger(occ) || occ < 1) {
+      this.zoneFormError.set('branches.zones.error.occupancyInvalid');
+      return;
+    }
+    if (!gymId) return;
+    this.zoneFormError.set(null);
 
     this.zoneStore.create(gymId, branchId, name, occ);
     this.zoneNameInput      = '';
@@ -78,6 +98,7 @@ export class GymBranchesComponent {
   }
 
   onZoneInputChange(): void {
+    this.zoneFormError.set(null);
     this.zoneStore.clearCreateError();
   }
 }

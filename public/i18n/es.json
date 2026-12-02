@@ -1636,7 +1636,9 @@
       "limitReached": "¿Necesitas más sedes? Alcanzaste el límite de tu plan actual.",
       "noActiveMembership": "Sin membresía activa. Regulariza tu cuenta para gestionar sedes.",
       "upgradePlanLink": "Mejorar plan →",
-      "manageMembershipLink": "Gestionar membresía →"
+      "manageMembershipLink": "Gestionar membresía →",
+      "nameRequired": "Ingresa el nombre de la sede.",
+      "addressRequired": "Ingresa la dirección de la sede."
     },
     "zones": {
       "manageBtn": "Gestionar Zonas",
@@ -1648,7 +1650,9 @@
       "empty": "Aún no hay zonas en esta sede.",
       "occupancy": "Máx: {{ max }} personas",
       "error": {
-        "createFailed": "No se pudo crear la zona. Inténtalo de nuevo."
+        "createFailed": "No se pudo crear la zona. Inténtalo de nuevo.",
+        "nameRequired": "Ingresa el nombre de la zona.",
+        "occupancyInvalid": "La ocupación máxima debe ser un número entero, 1 o más."
       }
     }
   },

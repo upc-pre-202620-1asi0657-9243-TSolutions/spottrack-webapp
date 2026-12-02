@@ -54,7 +54,9 @@
       </div>
 
       <!-- Create errors -->
-      @if (branchStore.createError() === 'branches.error.limitReached') {
+      @if (branchFormError()) {
+        <span class="br-field-error" role="alert">{{ branchFormError()! | translate }}</span>
+      } @else if (branchStore.createError() === 'branches.error.limitReached') {
         <div class="br-limit-error">
           <mat-icon>block</mat-icon>
           <span>{{ 'branches.error.limitReached' | translate }}</span>
@@ -162,7 +164,9 @@
                           {{ 'branches.zones.addBtn' | translate }}
                         </button>
                       </div>
-                      @if (zoneStore.createError()) {
+                      @if (zoneFormError()) {
+                        <span class="br-field-error" role="alert">{{ zoneFormError()! | translate }}</span>
+                      } @else if (zoneStore.createError()) {
                         <span class="br-field-error">{{ zoneStore.createError()! | translate }}</span>
                       }
                     </div>
