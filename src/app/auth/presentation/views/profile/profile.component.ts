@@ -181,8 +181,9 @@ export class ProfileComponent implements OnInit {
     !this.equipmentStore.loading() ? this.equipmentStore.equipmentCount() : null
   );
 
+  /** Clients who joined the gym; whitelisted DNIs nobody has used yet are not members. */
   readonly memberCount = computed(() =>
-    !this.whitelistStore.loading() ? this.whitelistStore.whitelist().length : null
+    !this.whitelistStore.loading() ? this.whitelistStore.whitelist().filter(e => e.joined).length : null
   );
 
   readonly sensorCount = computed(() =>
