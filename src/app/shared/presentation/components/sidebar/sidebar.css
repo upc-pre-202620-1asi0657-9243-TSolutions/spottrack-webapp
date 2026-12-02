@@ -180,6 +180,14 @@
   text-overflow: ellipsis;
 }
 
+.sidebar__lock {
+  margin-left: auto;
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+}
+
 .sidebar__count {
   min-width: 20px;
   padding: 1px 7px;

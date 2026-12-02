@@ -10,6 +10,7 @@ import { MaintenanceStore } from '../../../../maintenance/application/maintenanc
 import { MonitoringStore } from '../../../../monitoring/application/monitoring.store';
 import { AlertsService } from '../../../../alerts/application/alerts.service';
 import { AuthStore } from '../../../../auth/application/auth.store';
+import { tierIncludesAnalytics } from '../../../application/plan-features.data';
 
 export type NavBadge = 'maintenance' | 'alerts' | 'iot';
 
@@ -18,6 +19,8 @@ export interface NavItem {
   icon: string;
   labelKey: string;
   badge?: NavBadge;
+  /** Plan feature the page needs; the item shows a lock when the plan lacks it. */
+  requires?: 'analytics';
 }
 
 export interface NavSection {
@@ -42,8 +45,8 @@ const ADMIN_NAV: NavSection[] = [
   {
     labelKey: 'nav.sections.insights',
     items: [
-      { path: '/analytics', icon: 'bar_chart', labelKey: 'nav.analytics' },
-      { path: '/financial-impact', icon: 'attach_money', labelKey: 'nav.financial' },
+      { path: '/analytics', icon: 'bar_chart', labelKey: 'nav.analytics', requires: 'analytics' },
+      { path: '/financial-impact', icon: 'attach_money', labelKey: 'nav.financial', requires: 'analytics' },
     ],
   },
   {
@@ -124,6 +127,10 @@ export class Sidebar {
   readonly gym         = this.adminGymStore.primaryGym;
   readonly gymInitial  = computed(() => (this.gym()?.name ?? '?').trim().charAt(0).toUpperCase());
   readonly branchCount = computed(() => this.branchStore.branches().length);
+  readonly analyticsLocked = computed(() => {
+    const tier = this.membershipStore.myMembership()?.membershipTier;
+    return !!tier && !tierIncludesAnalytics(tier);
+  });
   readonly planTier    = computed(() => {
     const tier = this.membershipStore.myMembership()?.membershipTier;
     return tier ? tier.charAt(0) + tier.slice(1).toLowerCase() : null; // PLATINUM → Platinum

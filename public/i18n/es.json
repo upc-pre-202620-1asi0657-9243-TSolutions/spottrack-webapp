@@ -518,11 +518,13 @@
       "yourGyms": "Tus gimnasios",
       "manageBranches": "Sedes y zonas",
       "whitelist": "Lista de socios",
-      "addGym": "Agregar otro gimnasio"
+      "addGym": "Agregar otro gimnasio",
+      "branchesOne": "{{count}} sede"
     },
     "sensorsOnline": "{{online}} de {{total}} sensores en línea",
     "technicians": "Técnicos",
-    "assignedTickets": "Mis Tickets"
+    "assignedTickets": "Mis Tickets",
+    "lockedOnPlan": "Incluido desde el plan Mid"
   },
   "monitoring": {
     "sensors": {
@@ -1619,6 +1621,12 @@
       },
       "cancelConfirmTitle": "¿Cancelar la membresía?",
       "keepBtn": "Mantener membresía"
+    },
+    "locked": {
+      "analytics": {
+        "title": "Tu plan no incluye analítica",
+        "desc": "Reportes y Analítica e Impacto Financiero vienen con los planes Mid y Platinum. Mejora tu plan abajo para desbloquearlos."
+      }
     }
   },
   "branches": {

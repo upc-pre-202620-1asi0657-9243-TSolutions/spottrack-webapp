@@ -13,3 +13,11 @@ export const PLAN_LIMITS: Record<MembershipTier, { branches: number | null; equi
   MID:      { branches: 3, equipment: 60 },
   PLATINUM: { branches: null, equipment: null },
 };
+
+/** Usage analytics and financial impact come with MID and PLATINUM ('planAnalytics' / 'planFullAnalytics'). */
+export function tierIncludesAnalytics(tier: string | null | undefined): boolean {
+  const features = PLAN_FEATURES[(tier ?? '').toUpperCase() as MembershipTier];
+  // Unknown plan (not loaded, or a tier this build does not know): do not lock the admin out.
+  if (!features) return true;
+  return features.includes('planAnalytics') || features.includes('planFullAnalytics');
+}

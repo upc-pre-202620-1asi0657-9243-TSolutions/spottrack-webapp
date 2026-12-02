@@ -14,7 +14,7 @@
         <span class="gym-menu__text">
           <span class="gym-menu__name">{{ gym.name }}</span>
           <span class="gym-menu__meta">
-            {{ 'nav.gymMenu.branches' | translate: { count: branchCount() } }}
+            {{ (branchCount() === 1 ? 'nav.gymMenu.branchesOne' : 'nav.gymMenu.branches') | translate: { count: branchCount() } }}
             @if (planTier(); as tier) { · {{ tier }} }
           </span>
         </span>
@@ -62,6 +62,9 @@
           >
             <mat-icon class="sidebar__icon">{{ item.icon }}</mat-icon>
             <span class="sidebar__label">{{ item.labelKey | translate }}</span>
+            @if (item.requires === 'analytics' && analyticsLocked()) {
+              <mat-icon class="sidebar__lock" [title]="'nav.lockedOnPlan' | translate">lock</mat-icon>
+            }
 
             @if (item.badge === 'iot') {
               @if (sensorsTotal() > 0) {

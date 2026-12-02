@@ -518,11 +518,13 @@
       "yourGyms": "Your gyms",
       "manageBranches": "Branches & zones",
       "whitelist": "Member whitelist",
-      "addGym": "Add another gym"
+      "addGym": "Add another gym",
+      "branchesOne": "{{count}} branch"
     },
     "sensorsOnline": "{{online}} of {{total}} sensors online",
     "technicians": "Technicians",
-    "assignedTickets": "My Tickets"
+    "assignedTickets": "My Tickets",
+    "lockedOnPlan": "Included from the Mid plan"
   },
   "monitoring": {
     "sensors": {
@@ -1619,6 +1621,12 @@
       },
       "cancelConfirmTitle": "Cancel membership?",
       "keepBtn": "Keep membership"
+    },
+    "locked": {
+      "analytics": {
+        "title": "Analytics is not included in your plan",
+        "desc": "Reports & Analytics and Financial Impact come with the Mid and Platinum plans. Upgrade below to unlock them."
+      }
     }
   },
   "branches": {

@@ -1,4 +1,5 @@
 import { Component, computed, inject, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { LocalDatePipe } from '../../../../shared/presentation/pipes/local-date.pipe';
 import { ConfirmService } from '../../../../shared/application/confirm.service';
 import { MatIconModule } from '@angular/material/icon';
@@ -40,6 +41,8 @@ export class MembershipListComponent implements OnInit {
   private readonly equipmentStore = inject(EquipmentStore);
   private readonly translate      = inject(TranslateService);
   private readonly confirm        = inject(ConfirmService);
+  /** Set when a locked page (analytics on BASIC) sent the admin here. */
+  readonly lockedFeature = inject(ActivatedRoute).snapshot.queryParamMap.get('locked');
 
   readonly lifecycleLoading  = this.store.lifecycleLoading;
   readonly lifecycleError    = this.store.lifecycleError;

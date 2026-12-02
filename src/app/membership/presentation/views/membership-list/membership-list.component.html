@@ -5,6 +5,16 @@
     <p class="mb-header__subtitle">{{ 'membership.page.subtitle' | translate }}</p>
   </header>
 
+  @if (lockedFeature === 'analytics') {
+    <div class="mb-banner mb-banner--neutral" role="status">
+      <mat-icon>lock</mat-icon>
+      <div class="mb-banner__text">
+        <strong>{{ 'membership.locked.analytics.title' | translate }}</strong>
+        <p>{{ 'membership.locked.analytics.desc' | translate }}</p>
+      </div>
+    </div>
+  }
+
   @if (membershipLoading() && !membership()) {
     <div class="mb-loading">
       <mat-icon class="spin">autorenew</mat-icon>
