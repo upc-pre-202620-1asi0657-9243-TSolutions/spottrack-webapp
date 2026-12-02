@@ -134,7 +134,8 @@
             <button
               mat-icon-button
               class="action-btn action-btn--qr"
-              matTooltip="Ver QR de check-in"
+              [matTooltip]="'equipment.qr.tooltip' | translate"
+              [attr.aria-label]="'equipment.qr.tooltip' | translate"
               (click)="openQrModal(row)"
             >
               <mat-icon>qr_code</mat-icon>
@@ -187,17 +188,17 @@
 <!-- ── QR Code Modal ─────────────────────────────────────────────────────── -->
 @if (qrTarget()) {
   <div class="qr-backdrop" (click)="closeQrModal()">
-    <div class="qr-modal" (click)="$event.stopPropagation()">
+    <div class="qr-modal" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title" (click)="$event.stopPropagation()">
 
       <div class="qr-modal__header">
         <div class="qr-modal__title-wrap">
           <mat-icon class="qr-modal__icon">qr_code</mat-icon>
           <div>
-            <h3 class="qr-modal__title">QR de Check-in</h3>
+            <h3 class="qr-modal__title" id="qr-modal-title">{{ 'equipment.qr.title' | translate }}</h3>
             <p class="qr-modal__subtitle">{{ qrTarget()!.name }}</p>
           </div>
         </div>
-        <button mat-icon-button class="qr-modal__close" (click)="closeQrModal()">
+        <button mat-icon-button class="qr-modal__close" [attr.aria-label]="'equipment.qr.close' | translate" (click)="closeQrModal()">
           <mat-icon>close</mat-icon>
         </button>
       </div>
@@ -207,22 +208,22 @@
           <img
             class="qr-image"
             [src]="qrUrl(qrTarget()!.uuid)"
-            alt="QR de check-in"
+            [alt]="'equipment.qr.title' | translate"
           />
         </div>
         <p class="qr-uuid">{{ qrTarget()!.uuid }}</p>
-        <p class="qr-hint">Imprime o muestra este código en la máquina para que los clientes confirmen su presencia física.</p>
+        <p class="qr-hint">{{ 'equipment.qr.hint' | translate }}</p>
       </div>
 
       <div class="qr-modal__footer">
         <button class="btn-test-qr" (click)="generateTestQr()">
           <mat-icon>shuffle</mat-icon>
-          Generar QR de prueba
+          {{ 'equipment.qr.testButton' | translate }}
         </button>
         @if (testQrUuid()) {
           <div class="test-qr-wrap">
-            <p class="test-qr-label">QR aleatorio para probar el escáner:</p>
-            <img class="test-qr-image" [src]="qrUrl(testQrUuid()!)" alt="Test QR" />
+            <p class="test-qr-label">{{ 'equipment.qr.testLabel' | translate }}</p>
+            <img class="test-qr-image" [src]="qrUrl(testQrUuid()!)" [alt]="'equipment.qr.testLabel' | translate" />
             <p class="qr-uuid">{{ testQrUuid() }}</p>
           </div>
         }

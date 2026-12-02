@@ -798,6 +798,14 @@
     "decommissionConfirm": {
       "title": "¿Dar de baja el equipo?",
       "message": "{{name}} saldrá del piso y no se podrá reservar de nuevo. Esta acción no se puede deshacer."
+    },
+    "qr": {
+      "tooltip": "Ver QR de check-in",
+      "title": "QR de check-in",
+      "close": "Cerrar",
+      "hint": "Imprime o muestra este código en la máquina para que los clientes confirmen su presencia física.",
+      "testButton": "Generar QR de prueba",
+      "testLabel": "QR aleatorio para probar el escáner:"
     }
   },
   "analytics": {

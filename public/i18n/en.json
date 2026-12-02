@@ -798,6 +798,14 @@
     "decommissionConfirm": {
       "title": "Decommission equipment?",
       "message": "{{name}} will leave the floor and cannot be reserved again. This action cannot be undone."
+    },
+    "qr": {
+      "tooltip": "View check-in QR",
+      "title": "Check-in QR",
+      "close": "Close",
+      "hint": "Print or show this code on the machine so clients can confirm they are physically there.",
+      "testButton": "Generate test QR",
+      "testLabel": "Random QR to test the scanner:"
     }
   },
   "analytics": {

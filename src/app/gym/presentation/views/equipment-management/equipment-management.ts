@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, HostListener, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -137,6 +137,12 @@ export class EquipmentManagementComponent {
 
   openQrModal(row: EquipmentRow): void  { this.qrTarget.set(row); }
   closeQrModal(): void                  { this.qrTarget.set(null); this.testQrUuid.set(null); }
+
+  /** Esc closes the QR modal, like the backdrop and the close button. */
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.qrTarget()) this.closeQrModal();
+  }
 
   qrUrl(uuid: string): string {
     return `https://api.qrserver.com/v1/create-qr-code/?size=256x256&data=${encodeURIComponent(uuid)}&format=png&bgcolor=ffffff&color=000000&margin=10`;
