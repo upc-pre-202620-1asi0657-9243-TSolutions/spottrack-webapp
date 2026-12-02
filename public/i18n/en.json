@@ -1422,23 +1422,22 @@
     "charts": {
       "machineUsage": "Machine Usage",
       "noUsageData": "No usage data available",
-      "peakCapacityHours": "Peak Capacity Hours",
-      "noCapacityData": "No reservation data available yet"
+      "hourlyOccupancy": "Occupancy by Hour of the Day",
+      "noOccupancyData": "No sessions have been recorded during opening hours yet",
+      "peakHour": "Peak hour: {{hour}} ({{occupancy}}% of the machines in use)"
     },
     "table": {
-      "title": "Underutilized Equipment",
+      "title": "Barely Used Equipment",
       "headers": {
-        "machineId": "Machine ID",
         "location": "Location",
         "hours": "Hours",
-        "roi": "ROI"
+        "machine": "Machine",
+        "utilization": "Use of opening hours"
       },
-      "roi": {
-        "LOW": "Low",
-        "MEDIUM": "Medium",
-        "HIGH": "High"
-      },
-      "empty": "No underutilized equipment found"
+      "empty": "No machine was barely used in the period",
+      "subtitle": "In use less than {{rate}}% of opening hours",
+      "unused": "Unused",
+      "noLocation": "No location"
     },
     "maintenanceCenter": {
       "title": "Maintenance Center",
@@ -1447,7 +1446,19 @@
         "inProgress": "In Progress",
         "completed": "Completed"
       },
-      "empty": "No tickets"
+      "empty": "No tickets",
+      "preventive": "Preventive maintenance",
+      "corrective": "Corrective maintenance"
+    },
+    "window": "Usage of the last {{days}} days ({{from}} to {{to}})",
+    "state": {
+      "error": "Could not load the gym usage.",
+      "retry": "Retry"
+    },
+    "menu": {
+      "equipment": "Go to Equipment",
+      "maintenance": "Go to Maintenance",
+      "analytics": "Go to Analytics"
     }
   },
   "gym": {

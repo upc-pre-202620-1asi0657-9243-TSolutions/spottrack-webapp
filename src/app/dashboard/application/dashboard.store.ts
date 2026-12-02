@@ -1,76 +1,77 @@
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { catchError, forkJoin, of } from 'rxjs';
-import { AnalyticsApi } from '../../analytics/infrastructure/analytics-api';
-import { AnalyticsStat } from '../../analytics/domain/model/analytics-stat.entity';
-import { FinancialImpactApi } from '../../analytics/infrastructure/financial-impact-api';
-import { ROIProjectionResource } from '../../analytics/infrastructure/financial-impact-response';
+import { catchError, forkJoin, map, of, Subject, switchMap } from 'rxjs';
+import { UsageHeatmapApi } from '../../analytics/infrastructure/usage-heatmap-api';
+import { UsageHeatmapResource } from '../../analytics/infrastructure/usage-heatmap-response';
+import {
+  EquipmentPerformance, EquipmentPerformanceReport,
+} from '../../analytics/domain/model/equipment-performance.entity';
+import { DateRange, lastDays } from '../../analytics/application/gym-calendar';
 import { EquipmentStore } from '../../gym/application/equipment.store';
 import { MaintenanceStore } from '../../maintenance/application/maintenance.store';
-import { ReservationApi } from '../../reservation/infrastructure/reservation-api';
-import { ReservationResource } from '../../reservation/infrastructure/reservation-response';
 
-export interface HourlyCapacityPoint {
-  hour:  string;
-  value: number;
+export interface HourlyOccupancyPoint {
+  hour:      string;
+  /** % of the gym's machines in use during that hour of the day, averaged over the window. */
+  occupancy: number;
 }
 
-export type UnderutilizedRoiLevel = 'LOW' | 'MEDIUM' | 'HIGH';
+/** Days the dashboard looks back on; the same window feeds every usage figure on it. */
+export const DASHBOARD_WINDOW_DAYS = 30;
 
+type Outcome = { usage: UsageHeatmapResource; performance: EquipmentPerformanceReport } | { error: true };
+
+function hourLabel(hour: number): string {
+  return `${String(hour).padStart(2, '0')}:00`;
+}
+
+/**
+ * Admin home. Equipment counts and tickets come from their own stores; usage comes from the backend's
+ * analytics of real sensor sessions for the admin's gym over the last {@link DASHBOARD_WINDOW_DAYS} days.
+ */
 @Injectable({ providedIn: 'root' })
 export class DashboardStore {
-  private readonly api              = inject(AnalyticsApi);
-  private readonly financialApi     = inject(FinancialImpactApi);
-  private readonly reservationApi   = inject(ReservationApi);
+  private readonly usageApi         = inject(UsageHeatmapApi);
   private readonly destroyRef       = inject(DestroyRef);
   private readonly equipmentStore   = inject(EquipmentStore);
   private readonly maintenanceStore = inject(MaintenanceStore);
 
-  private readonly usageStatsSignal         = signal<AnalyticsStat[]>([]);
-  private readonly reservationsSignal       = signal<ReservationResource[]>([]);
-  private readonly roiProjectionsSignal     = signal<ROIProjectionResource[]>([]);
-  private readonly lowDemandThresholdSignal = signal(130);
-  private readonly loadingSignal            = signal(false);
-  private readonly errorSignal              = signal<string | null>(null);
+  private readonly usageSignal       = signal<UsageHeatmapResource | null>(null);
+  private readonly performanceSignal = signal<EquipmentPerformanceReport | null>(null);
+  private readonly loadingSignal     = signal(false);
+  private readonly errorSignal       = signal(false);
+  private readonly rangeSignal       = signal<DateRange | null>(null);
+  private readonly requests          = new Subject<{ gymId: string; range: DateRange }>();
+  private gymId: string | null = null;
 
-  readonly usageStats              = this.usageStatsSignal.asReadonly();
-  readonly lowDemandThresholdHours = this.lowDemandThresholdSignal.asReadonly();
-  readonly loading                 = this.loadingSignal.asReadonly();
-  readonly error                   = this.errorSignal.asReadonly();
+  readonly loading = this.loadingSignal.asReadonly();
+  readonly error   = this.errorSignal.asReadonly();
+  readonly range   = this.rangeSignal.asReadonly();
 
-  // ── Horas Pico de Capacidad — derived from real reservation start times ──
-  /** Buckets reservations by hour-of-day (from startTime) and normalizes to 0-100% of the busiest hour. */
-  readonly hourlyCapacityData = computed<HourlyCapacityPoint[]>(() => {
-    const reservations = this.reservationsSignal();
+  // ── Occupancy by hour of the day (real sensor sessions, capacity = machines × opening minutes) ──
+  /** One point per opening hour, so the x axis is linear. */
+  readonly hourlyOccupancy = computed<HourlyOccupancyPoint[]>(() =>
+    (this.usageSignal()?.hourly ?? []).map(h => ({ hour: hourLabel(h.hour), occupancy: h.occupancyRate }))
+  );
 
-    const counts: Record<number, number> = {};
-    for (const r of reservations) {
-      const hour = Number(r.startTime.split(':')[0]);
-      counts[hour] = (counts[hour] ?? 0) + 1;
-    }
+  readonly hasOccupancy = computed(() => this.hourlyOccupancy().some(p => p.occupancy > 0));
 
-    const maxCount = Math.max(...Object.values(counts), 1);
-
-    return Object.entries(counts)
-      .map(([h, c]) => ({
-        hour:  `${h}:00`,
-        value: Math.round((c / maxCount) * 100),
-      }))
-      .sort((a, b) => parseInt(a.hour) - parseInt(b.hour));
+  readonly peakHour = computed(() => {
+    const usage = this.usageSignal();
+    return usage?.peakHour == null ? null : { hour: hourLabel(usage.peakHour), occupancy: usage.peakOccupancyRate };
   });
-
-  static readonly MAX_USAGE_BARS = 10;
 
   private readonly SVG_W = 680;
   private readonly SVG_H = 160;
 
-  readonly linePoints = computed(() =>
-    this.hourlyCapacityData().map((d, i) => ({
-      x: (i / Math.max(this.hourlyCapacityData().length - 1, 1)) * this.SVG_W,
-      y: this.SVG_H - (d.value / 100) * this.SVG_H,
+  readonly linePoints = computed(() => {
+    const data = this.hourlyOccupancy();
+    return data.map((d, i) => ({
+      x: (i / Math.max(data.length - 1, 1)) * this.SVG_W,
+      y: this.SVG_H - (Math.min(d.occupancy, 100) / 100) * this.SVG_H,
       ...d,
-    }))
-  );
+    }));
+  });
 
   readonly polylinePoints = computed(() =>
     this.linePoints().map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')
@@ -92,63 +93,30 @@ export class DashboardStore {
   readonly outOfOrderCount  = computed(() => this.equipmentStore.outOfServiceCount());
   readonly totalTickets     = computed(() => this.maintenanceStore.totalTickets());
 
-  // ── Uso de Máquinas (bar chart from real activity-report data) ────────────
-  readonly machineUsageBars = computed(() => {
-    const stats = this.usageStats();
-    if (!stats.length) return [];
+  // ── Hours of use per machine (the busiest ones) ───────────────────────────
+  static readonly MAX_USAGE_BARS = 10;
 
-    // Only the busiest machines fit as bars; a big gym has hundreds.
-    const top = [...stats]
-      .sort((a, b) => b.totalUsageHours - a.totalUsageHours)
-      .slice(0, DashboardStore.MAX_USAGE_BARS);
-    const maxHours = Math.max(...top.map(s => s.totalUsageHours), 1);
-    return top.map(s => ({
-      name:  s.equipmentName,
-      hours: s.totalUsageHours,
-      pct:   (s.totalUsageHours / maxHours) * 100,
-    }));
-  });
-
-  readonly maxBarHours = computed(() =>
-    Math.max(...this.machineUsageBars().map(b => b.hours), 1)
+  readonly machineUsageBars = computed(() =>
+    [...(this.performanceSignal()?.equipment ?? [])]
+      .filter(e => e.usageHours > 0)
+      .sort((a, b) => b.usageHours - a.usageHours)
+      .slice(0, DashboardStore.MAX_USAGE_BARS)
+      .map(e => ({ id: e.equipmentId, name: e.name, location: e.location, hours: e.usageHours }))
   );
 
-  // ── Equipos Subutilizados ─────────────────────────────────────────────────
-  readonly underutilizedEquipment = computed(() => {
-    const stats          = this.usageStats();
-    const thresholdHours = this.lowDemandThresholdSignal();
-    const projections    = this.roiProjectionsSignal();
+  readonly maxBarHours = computed(() => Math.max(...this.machineUsageBars().map(b => b.hours), 1));
 
-    return stats
-      .filter(s => s.totalUsageHours < thresholdHours)
-      .sort((a, b) => a.totalUsageHours - b.totalUsageHours)
-      .map(s => {
-        const projection = projections.find(p => p.equipmentId === s.equipmentId);
-        let roi: UnderutilizedRoiLevel;
-        if (projection?.demandStatus === 'LOW_DEMAND') {
-          roi = 'LOW';
-        } else if (projection) {
-          roi = projection.roiIndex < 80 ? 'LOW' : projection.roiIndex < 110 ? 'MEDIUM' : 'HIGH';
-        } else {
-          roi = s.totalUsageHours < thresholdHours * 0.6
-            ? 'LOW'
-            : s.totalUsageHours < thresholdHours * 0.85
-              ? 'MEDIUM'
-              : 'HIGH';
-        }
+  // ── Underused equipment: below the backend's low-demand utilization rate ──
+  readonly underusedRate = computed(() => this.performanceSignal()?.underusedRate ?? null);
 
-        return {
-          machineId: s.equipmentId.slice(0, 8),
-          name:      s.equipmentName,
-          location:  `Zona ${s.zoneId}`,
-          hours:     `${Math.round(s.totalUsageHours * 10) / 10}h`,
-          roi,
-          roiIndex:  projection?.roiIndex ?? null,
-        };
-      });
-  });
+  readonly underutilizedEquipment = computed<EquipmentPerformance[]>(() =>
+    (this.performanceSignal()?.equipment ?? [])
+      .filter(e => e.classification === 'UNDERUSED')
+      .sort((a, b) => a.utilizationRate - b.utilizationRate || a.usageHours - b.usageHours
+        || a.name.localeCompare(b.name))
+  );
 
-  // ── Mantenimiento kanban ──────────────────────────────────────────────────
+  // ── Maintenance kanban ────────────────────────────────────────────────────
   readonly pendingTickets    = computed(() => this.maintenanceStore.pendingTickets());
   readonly inProgressTickets = computed(() => this.maintenanceStore.inProgressTickets());
   readonly resolvedTickets   = computed(() => this.maintenanceStore.resolvedTickets());
@@ -163,30 +131,47 @@ export class DashboardStore {
   }
 
   constructor() {
-    this.load();
+    this.requests.pipe(
+      switchMap(({ gymId, range }) => forkJoin({
+        usage:       this.usageApi.getGymUsage(gymId, range.from, range.to),
+        performance: this.usageApi.getEquipmentPerformance(gymId, range.from, range.to),
+      }).pipe(
+        map((value): Outcome => value),
+        catchError(() => of<Outcome>({ error: true })),
+      )),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe(outcome => {
+      if ('error' in outcome) {
+        this.errorSignal.set(true);
+      } else {
+        this.usageSignal.set(outcome.usage);
+        this.performanceSignal.set(outcome.performance);
+      }
+      this.loadingSignal.set(false);
+    });
   }
 
-  private load(): void {
+  /** Loads the usage of the gym; called by the dashboard view, never on construction. */
+  load(gymId: string): void {
+    if (this.gymId !== gymId) {
+      this.usageSignal.set(null);
+      this.performanceSignal.set(null);
+    }
+    this.gymId = gymId;
+    const range = lastDays(DASHBOARD_WINDOW_DAYS);
+    this.rangeSignal.set(range);
     this.loadingSignal.set(true);
-    forkJoin({
-      analytics:      this.api.getAnalyticsData(),
-      reservations:   this.reservationApi.getAllReservationsAdmin(),
-      roiProjections: this.financialApi.getRoiProjections().pipe(catchError(() => of([] as ROIProjectionResource[]))),
-      thresholds:     this.financialApi.getRoiThresholds().pipe(catchError(() => of({ lowDemandThresholdHours: 130 }))),
-    })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: ({ analytics, reservations, roiProjections, thresholds }) => {
-          this.usageStatsSignal.set(analytics.stats);
-          this.reservationsSignal.set(reservations);
-          this.roiProjectionsSignal.set(roiProjections);
-          this.lowDemandThresholdSignal.set(thresholds.lowDemandThresholdHours);
-          this.loadingSignal.set(false);
-        },
-        error: err => {
-          this.errorSignal.set(err instanceof Error ? err.message : 'Error');
-          this.loadingSignal.set(false);
-        },
-      });
+    this.errorSignal.set(false);
+    this.requests.next({ gymId, range });
+  }
+
+  /** Called on logout so the next session never sees this gym's figures. */
+  reset(): void {
+    this.gymId = null;
+    this.usageSignal.set(null);
+    this.performanceSignal.set(null);
+    this.rangeSignal.set(null);
+    this.loadingSignal.set(false);
+    this.errorSignal.set(false);
   }
 }

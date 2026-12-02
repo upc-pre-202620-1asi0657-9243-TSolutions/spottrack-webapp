@@ -1422,23 +1422,22 @@
     "charts": {
       "machineUsage": "Uso de Máquinas",
       "noUsageData": "Sin datos de uso disponibles",
-      "peakCapacityHours": "Horas Pico de Capacidad",
-      "noCapacityData": "Aún no hay datos de reservas disponibles"
+      "hourlyOccupancy": "Ocupación por Hora del Día",
+      "noOccupancyData": "Aún no hay sesiones registradas en horario de atención",
+      "peakHour": "Hora pico: {{hour}} ({{occupancy}}% de los equipos en uso)"
     },
     "table": {
-      "title": "Equipos Infrautilizados",
+      "title": "Equipos Poco Usados",
       "headers": {
-        "machineId": "ID Máquina",
         "location": "Ubicación",
         "hours": "Horas",
-        "roi": "ROI"
+        "machine": "Equipo",
+        "utilization": "Uso del horario"
       },
-      "roi": {
-        "LOW": "Bajo",
-        "MEDIUM": "Medio",
-        "HIGH": "Alto"
-      },
-      "empty": "No se encontraron equipos infrautilizados"
+      "empty": "Ningún equipo estuvo poco usado en el periodo",
+      "subtitle": "En uso menos del {{rate}}% del horario de atención",
+      "unused": "Sin uso",
+      "noLocation": "Sin ubicación"
     },
     "maintenanceCenter": {
       "title": "Centro de Mantenimiento",
@@ -1447,7 +1446,19 @@
         "inProgress": "En Progreso",
         "completed": "Completado"
       },
-      "empty": "Sin tickets"
+      "empty": "Sin tickets",
+      "preventive": "Mantenimiento preventivo",
+      "corrective": "Mantenimiento correctivo"
+    },
+    "window": "Uso de los últimos {{days}} días ({{from}} al {{to}})",
+    "state": {
+      "error": "No se pudo cargar el uso del gimnasio.",
+      "retry": "Reintentar"
+    },
+    "menu": {
+      "equipment": "Ir a Equipos",
+      "maintenance": "Ir a Mantenimiento",
+      "analytics": "Ir a Analíticas"
     }
   },
   "gym": {
