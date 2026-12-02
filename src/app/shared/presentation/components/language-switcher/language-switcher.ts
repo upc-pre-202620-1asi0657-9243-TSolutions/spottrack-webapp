@@ -1,8 +1,8 @@
-import { Component } from '@angular/core';
-import { TranslateService } from '@ngx-translate/core';
+import { Component, computed, inject } from '@angular/core';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatButtonModule } from '@angular/material/button';
 import { CommonModule } from '@angular/common';
+import { LanguageService } from '../../../application/language.service';
 
 export interface Language {
   code: string;
@@ -17,23 +17,22 @@ export interface Language {
   styleUrl: './language-switcher.css',
 })
 export class LanguageSwitcher {
+  private readonly languageService = inject(LanguageService);
+
   languages: Language[] = [
     { code: 'es', name: 'Español' },
     { code: 'en', name: 'English' },
   ];
 
-  currentLang: Language = this.languages[0];
+  /** Follows the shared language, so every switcher on screen shows the same choice. */
+  private readonly current = computed(() =>
+    this.languages.find(l => l.code === this.languageService.language()) ?? this.languages[1]);
 
-  constructor(private translate: TranslateService) {
-    const activeLangCode = this.translate.currentLang || this.translate.getDefaultLang() || 'en';
-    const foundLang = this.languages.find((l) => l.code === activeLangCode);
-    if (foundLang) {
-      this.currentLang = foundLang;
-    }
+  get currentLang(): Language {
+    return this.current();
   }
 
   useLanguage(language: Language) {
-    this.currentLang = language;
-    this.translate.use(language.code);
+    this.languageService.use(language.code);
   }
 }

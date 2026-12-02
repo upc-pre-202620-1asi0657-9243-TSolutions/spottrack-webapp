@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { TranslateService } from '@ngx-translate/core';
+import { LanguageService } from './shared/application/language.service';
 
 @Component({
   selector: 'app-root',
@@ -10,8 +10,6 @@ import { TranslateService } from '@ngx-translate/core';
 })
 export class App {
   constructor() {
-    const translate = inject(TranslateService);
-    translate.setDefaultLang('en');
-    translate.use('en');
+    inject(LanguageService).init();
   }
 }

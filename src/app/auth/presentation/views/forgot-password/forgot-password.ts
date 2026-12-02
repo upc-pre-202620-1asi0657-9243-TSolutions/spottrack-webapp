@@ -5,11 +5,12 @@ import { MatIconModule } from '@angular/material/icon';
 import { TranslateModule } from '@ngx-translate/core';
 import { PasswordStore } from '../../../application/password.store';
 import { ThemeToggle } from '../../../../shared/presentation/components/theme-toggle/theme-toggle';
+import { LanguageSwitcher } from '../../../../shared/presentation/components/language-switcher/language-switcher';
 
 @Component({
   selector: 'app-forgot-password',
   standalone: true,
-  imports: [FormsModule, RouterLink, MatIconModule, TranslateModule, ThemeToggle],
+  imports: [FormsModule, RouterLink, MatIconModule, TranslateModule, ThemeToggle, LanguageSwitcher],
   templateUrl: './forgot-password.html',
   styleUrl: './forgot-password.css',
 })
