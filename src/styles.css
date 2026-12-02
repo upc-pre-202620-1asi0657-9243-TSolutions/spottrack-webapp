@@ -20,7 +20,8 @@
   --text:           #1a1f36;
   --text-2:         #3c4257;
   --text-muted:     #697386;
-  --text-faint:     #a3acb9;
+  /* At least 3:1 on --bg and --surface: still readable for secondary text. */
+  --text-faint:     #7d8797;
 
   --accent:          #f5bc36;
   --accent-hover:    #e8ad22;

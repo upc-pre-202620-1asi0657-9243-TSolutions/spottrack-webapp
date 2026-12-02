@@ -146,12 +146,13 @@
 }
 .stat-pill mat-icon { font-size: 15px; width: 15px; height: 15px; }
 .stat-num { font-size: 15px; font-weight: 700; }
-.stat-lbl { color: inherit; opacity: 0.75; font-weight: 500; }
+.stat-lbl { color: inherit; font-weight: 500; }
 
-.stat-green  { background: rgba(76,175,80,0.1);  border-color: rgba(76,175,80,0.25);  color: #4caf50; }
-.stat-red    { background: rgba(244,67,54,0.1);  border-color: rgba(244,67,54,0.25);  color: #f44336; }
-.stat-yellow { background: rgba(245,197,24,0.1); border-color: rgba(245,197,24,0.25); color: #f5c518; }
-.stat-util   { background: rgba(33,150,243,0.1); border-color: rgba(33,150,243,0.25); color: #64b5f6; }
+/* Text uses the theme status tokens so it stays readable on light and dark surfaces. */
+.stat-green  { background: rgba(76,175,80,0.1);  border-color: rgba(76,175,80,0.25);  color: var(--success); }
+.stat-red    { background: rgba(244,67,54,0.1);  border-color: rgba(244,67,54,0.25);  color: var(--danger); }
+.stat-yellow { background: rgba(245,197,24,0.1); border-color: rgba(245,197,24,0.25); color: var(--warning); }
+.stat-util   { background: rgba(33,150,243,0.1); border-color: rgba(33,150,243,0.25); color: var(--info); }
 
 @keyframes pill-in {
   from { opacity: 0; transform: translateY(-6px); }
@@ -1154,7 +1155,7 @@
 .detail-status-row { font-size: 12px; color: var(--text-muted); margin: 0; }
 .status-available { color: #4caf50; font-weight: 600; }
 .status-in-use    { color: #f44336; font-weight: 600; }
-.status-reserved  { color: #f5c518; font-weight: 600; }
+.status-reserved  { color: var(--warning); font-weight: 600; }
 
 .detail-close {
   background: transparent;
