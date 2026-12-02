@@ -479,19 +479,23 @@
 
 /* ── Responsive ─────────────────────────────────────────────────────────── */
 @media (max-width: 1100px) {
-  .kpi-row      { grid-template-columns: repeat(2, 1fr); }
+  .kpi-row      { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .charts-row   { grid-template-columns: minmax(0, 1fr); }
   .bottom-row   { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 640px) {
-  .kpi-row    { grid-template-columns: 1fr 1fr; }
+  .kpi-row    { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dash-page  { padding: 16px; gap: 16px; }
 }
 
 @media (max-width: 480px) {
   .dash-page { padding: 12px; gap: 12px; }
-  .kpi-card { padding: 14px 16px; gap: 12px; }
+  .kpi-card { padding: 14px 16px; gap: 12px; min-width: 0; }
+  .kpi-card__body { min-width: 0; }
+  .kpi-card__label { overflow-wrap: anywhere; }
+  /* Hour labels two hours apart still touch on a phone: keep one in two of them. */
+  .line-chart__x span:nth-child(2n) { display: none; }
   .kpi-card__value { font-size: 1.4rem; }
   .chart-card { padding: 16px; min-height: 200px; }
   .kanban-board { grid-template-columns: 1fr; }
