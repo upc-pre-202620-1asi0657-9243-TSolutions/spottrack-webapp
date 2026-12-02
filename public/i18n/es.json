@@ -883,7 +883,8 @@
       "loading": "Cargando analíticas…",
       "error": "No se pudieron cargar las analíticas del gimnasio.",
       "retry": "Reintentar",
-      "rangeTooLong": "El rango elegido supera los {{days}} días que admite el reporte. Elige un rango más corto."
+      "rangeTooLong": "El rango elegido supera los {{days}} días que admite el reporte. Elige un rango más corto.",
+      "updatedAt": "Actualizado {{time}}"
     },
     "menu": {
       "copyMachine": "Copiar nombre de la máquina"

@@ -883,7 +883,8 @@
       "loading": "Loading analytics…",
       "error": "Could not load the gym analytics.",
       "retry": "Retry",
-      "rangeTooLong": "The selected range exceeds the {{days}} days the report accepts. Choose a shorter range."
+      "rangeTooLong": "The selected range exceeds the {{days}} days the report accepts. Choose a shorter range.",
+      "updatedAt": "Updated {{time}}"
     },
     "menu": {
       "copyMachine": "Copy machine name"

@@ -49,3 +49,10 @@ export function lastDays(days: number, now: Date = new Date()): DateRange {
   const to = gymToday(now);
   return { from: addDays(to, -(days - 1)), to };
 }
+
+/** Time of day on the gym's clock, as HH:mm. */
+export function gymTime(date: Date): string {
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone: GYM_TIME_ZONE, hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).format(date);
+}

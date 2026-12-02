@@ -40,6 +40,13 @@
       </mat-select>
     </mat-form-field>
 
+    @if (updatedAt(); as time) {
+      <span class="filters-updated" role="status">
+        <mat-icon aria-hidden="true">schedule</mat-icon>
+        {{ 'analytics.state.updatedAt' | translate: { time } }}
+      </span>
+    }
+
     <mat-form-field appearance="outline" subscriptSizing="dynamic" floatLabel="always" class="filter-field filter-field--date">
       <mat-label>{{ 'analytics.filters.customRange' | translate }}</mat-label>
       <mat-date-range-input [formGroup]="dateRange" [rangePicker]="picker" separator="→">
