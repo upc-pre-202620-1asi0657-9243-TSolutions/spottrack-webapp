@@ -16,6 +16,8 @@ export class MaintenanceTicketAssembler {
       // A pending ticket can already have its technician; only resolved ones move it to completedBy.
       assignee:      status !== TicketStatus.RESOLVED ? (r.technicianId ?? '') : '',
       completedBy:   status === TicketStatus.RESOLVED ? (r.technicianId ?? '') : '',
+      equipmentName: r.equipmentName ?? '',
+      branchName:    r.branchName ?? '',
     });
   }
 }

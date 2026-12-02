@@ -27,6 +27,8 @@ export class MaintenanceTicket {
   private _description:   string;
   private _assignee:      string;
   private _completedBy:   string;
+  private _equipmentName: string;
+  private _branchName:    string;
 
   constructor(props: {
     id:            string;
@@ -39,6 +41,9 @@ export class MaintenanceTicket {
     description:   string;
     assignee:      string;
     completedBy:   string;
+    /** Only filled on the technician's own tickets, which cannot read the equipment list. */
+    equipmentName?: string;
+    branchName?:    string;
   }) {
     this._id            = props.id;
     this._maintenanceId = props.maintenanceId;
@@ -50,6 +55,8 @@ export class MaintenanceTicket {
     this._description   = props.description;
     this._assignee       = props.assignee;
     this._completedBy   = props.completedBy;
+    this._equipmentName = props.equipmentName ?? '';
+    this._branchName    = props.branchName ?? '';
   }
 
   get id():            string          { return this._id; }
@@ -65,4 +72,6 @@ export class MaintenanceTicket {
   set assignee(v:      string)         { this._assignee = v; }
   get completedBy():   string          { return this._completedBy; }
   set completedBy(v:   string)         { this._completedBy = v; }
+  get equipmentName(): string          { return this._equipmentName; }
+  get branchName():    string          { return this._branchName; }
 }

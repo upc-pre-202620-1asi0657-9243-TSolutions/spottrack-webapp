@@ -48,7 +48,7 @@
               {{ ('technicianPortal.tabs.' + ticket.status) | translate }}
             </span>
             <span class="tt-priority tt-priority--{{ ticket.priority.toLowerCase() }}">
-              {{ ticket.priority }}
+              {{ ('maintenance.priority.' + ticket.priority) | translate }}
             </span>
           </div>
 
@@ -61,12 +61,18 @@
             </div>
             <div>
               <dt>{{ 'technicianPortal.fields.equipmentId' | translate }}</dt>
-              <dd>{{ ticket.equipmentId.slice(0, 8) }}</dd>
+              <dd [title]="ticket.equipmentId">{{ ticket.equipmentName || ticket.equipmentId.slice(0, 8) }}</dd>
             </div>
             <div>
               <dt>{{ 'technicianPortal.fields.type' | translate }}</dt>
-              <dd>{{ ticket.type }}</dd>
+              <dd>{{ ('maintenance.type.' + ticket.type) | translate }}</dd>
             </div>
+            @if (ticket.branchName) {
+              <div class="tt-meta__wide">
+                <dt>{{ 'technicianPortal.fields.branch' | translate }}</dt>
+                <dd>{{ ticket.branchName }}</dd>
+              </div>
+            }
           </dl>
 
           @if (ticket.status !== TicketStatus.RESOLVED) {

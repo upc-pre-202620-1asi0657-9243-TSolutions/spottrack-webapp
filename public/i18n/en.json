@@ -1805,7 +1805,8 @@
     "fields": {
       "ticketId": "Ticket",
       "equipmentId": "Equipment",
-      "type": "Type"
+      "type": "Type",
+      "branch": "Branch"
     },
     "actions": {
       "start": "Start work",

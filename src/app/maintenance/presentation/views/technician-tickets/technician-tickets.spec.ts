@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { of } from 'rxjs';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { TechnicianTicketsComponent } from './technician-tickets';
 import { MaintenanceApi } from '../../../infrastructure/maintenance-api';
 import {
@@ -102,5 +102,37 @@ describe('TechnicianTicketsComponent spare parts', () => {
 
     expect(c.partError()).toBe('technicianPortal.parts.errors.noStock');
     expect(c.partBusy()).toBe(false);
+  });
+});
+
+describe('TechnicianTicketsComponent ticket card', () => {
+  it('shows the machine name, branch and translated priority instead of raw ids and enums', async () => {
+    const named = new MaintenanceTicket({
+      id: 't-1', maintenanceId: 'm-1', equipmentId: '738cfb76-0000-0000-0000-000000000000', status: TicketStatus.OPEN,
+      priority: TicketPriority.HIGH, type: TicketType.PREVENTIVE, createdAt: '2026-12-01T10:00:00Z',
+      description: 'Belt slips', assignee: 'tech', completedBy: '', equipmentName: 'Cinta de Correr', branchName: 'Miraflores',
+    });
+    TestBed.configureTestingModule({
+      imports: [TechnicianTicketsComponent, TranslateModule.forRoot()],
+      providers: [
+        provideHttpClient(), provideHttpClientTesting(),
+        { provide: MaintenanceApi, useValue: { getAssignedTickets: () => of([named]) } },
+      ],
+    });
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', { maintenance: { priority: { HIGH: 'High' }, type: { PREVENTIVE: 'Preventive' } } });
+    translate.use('en');
+    const fixture = TestBed.createComponent(TechnicianTicketsComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Cinta de Correr');
+    expect(text).toContain('Miraflores');
+    expect(text).toContain('High');
+    expect(text).toContain('Preventive');
+    expect(text).not.toContain('738cfb76');
+    expect(text).not.toContain('PREVENTIVE');
   });
 });
