@@ -285,7 +285,7 @@
 // ── Technician cards ─────────────────────────────────────────────────────────
 .tc-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
   gap: 16px;
 }
 
@@ -696,5 +696,5 @@
   .tc-tab { flex: 1; justify-content: center; }
   .tc-sort { width: 100%; }
   .tc-sort select { flex: 1; }
-  .tc-grid { grid-template-columns: 1fr; }
+  .tc-grid { grid-template-columns: minmax(0, 1fr); }
 }

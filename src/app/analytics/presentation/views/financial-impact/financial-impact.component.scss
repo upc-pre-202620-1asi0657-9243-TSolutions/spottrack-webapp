@@ -35,11 +35,13 @@ $blue       : var(--info);
   margin: 0;
   font-size: 1.875rem;
   font-weight: 700;
+  line-height: 1.2;
   color: $text;
 }
 
 .page-subtitle {
-  margin: 4px 0 0;
+  margin: 6px 0 0;
+  line-height: 1.4;
   color: $muted;
   font-size: 1rem;
 }

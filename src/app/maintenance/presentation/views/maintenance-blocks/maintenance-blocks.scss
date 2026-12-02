@@ -16,16 +16,19 @@ $amber:   var(--warning);
 .mb-back { display: inline-flex; align-items: center; gap: 6px; color: $muted; text-decoration: none; &:hover { color: $text; } }
 
 .mb-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 20px; align-items: start;
-  @media (max-width: 960px) { grid-template-columns: 1fr; } }
+  @media (max-width: 960px) { grid-template-columns: minmax(0, 1fr); } }
 
 .mb-card { background: $bg-card; border: 1px solid $border; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm);
   padding: 20px 24px; display: flex; flex-direction: column; gap: 14px;
   h2 { font-size: 1rem; font-weight: 600; margin: 0; } }
 
-.mb-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.mb-field { display: flex; flex-direction: column; gap: 6px; }
+.mb-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+  // Date and time inputs have a wide built-in minimum: on a phone they get a full row each.
+  @media (max-width: 600px) { grid-template-columns: minmax(0, 1fr); } }
+.mb-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .mb-label { font-size: .8rem; color: $muted; .req { color: $red; } }
 .mb-input { background: var(--surface-2); color: $text; border: 1px solid $border; border-radius: 8px; padding: 8px 10px; font: inherit;
+  width: 100%; min-width: 0; box-sizing: border-box;
   &--error { border-color: $red; } }
 .mb-error { color: $red; font-size: .8rem; margin: 0; }
 .mb-hint { display: flex; gap: 8px; align-items: flex-start; color: $muted; font-size: .8rem; margin: 0; mat-icon { font-size: 18px; width: 18px; height: 18px; } }

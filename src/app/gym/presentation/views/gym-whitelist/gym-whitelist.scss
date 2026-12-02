@@ -233,6 +233,9 @@
 
 .wl-segmented {
   display: inline-flex;
+  // On a phone the four filters wrap onto two lines instead of leaving the card.
+  flex-wrap: wrap;
+  max-width: 100%;
   padding: 3px;
   gap: 2px;
   background: var(--surface-2);
@@ -275,6 +278,9 @@
 }
 
 .wl-table-wrap {
+  // Positioned, so the visually hidden column header stays inside the scroll area
+  // instead of widening the whole page.
+  position: relative;
   overflow-x: auto;
 }
 

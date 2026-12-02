@@ -83,6 +83,8 @@
 }
 
 .ae-side {
+  // Long ids and names in the preview break instead of widening the page.
+  overflow-wrap: anywhere;
   position: sticky;
   top: 20px;
   display: flex;
@@ -423,8 +425,8 @@
 
 // ── Responsive ───────────────────────────────────────────────────────────────
 @media (max-width: 900px) {
-  .ae-columns { grid-template-columns: 1fr; }
-  .ae-side { position: static; }
+  .ae-columns { grid-template-columns: minmax(0, 1fr); }
+  .ae-side { position: static; min-width: 0; }
 }
 
 @media (max-width: 600px) {

@@ -95,7 +95,8 @@
 ═══════════════════════════════════════════════════════════════════════════ */
 .charts-row {
   display: grid;
-  grid-template-columns: 1fr;
+  /* minmax(0, …): a wide chart scrolls inside its card instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
 }
 
@@ -109,6 +110,7 @@
   flex-direction: column;
   gap: 16px;
   min-height: 280px;
+  min-width: 0;
 }
 
 .chart-card__title {
@@ -220,7 +222,9 @@
   flex: 1;
   display: flex;
   align-items: flex-end;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
 }
 
 .bar-chart {
@@ -285,7 +289,7 @@
 ═══════════════════════════════════════════════════════════════════════════ */
 .bottom-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 20px;
   align-items: start;
 }
@@ -476,8 +480,8 @@
 /* ── Responsive ─────────────────────────────────────────────────────────── */
 @media (max-width: 1100px) {
   .kpi-row      { grid-template-columns: repeat(2, 1fr); }
-  .charts-row   { grid-template-columns: 1fr; }
-  .bottom-row   { grid-template-columns: 1fr; }
+  .charts-row   { grid-template-columns: minmax(0, 1fr); }
+  .bottom-row   { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 640px) {

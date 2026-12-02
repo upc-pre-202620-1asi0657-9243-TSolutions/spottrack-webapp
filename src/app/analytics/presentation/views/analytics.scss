@@ -35,11 +35,13 @@ $blue       : var(--info);
   margin: 0;
   font-size: 1.875rem;
   font-weight: 700;
+  line-height: 1.2;
   color: $text;
 }
 
 .page-subtitle {
-  margin: 4px 0 0;
+  margin: 6px 0 0;
+  line-height: 1.4;
   color: $muted;
   font-size: 1rem;
 }
@@ -287,7 +289,7 @@ $blue       : var(--info);
 // ── Charts row ────────────────────────────────────────────────────────────────
 .charts-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 16px;
 }
 
@@ -598,6 +600,19 @@ $blue       : var(--info);
   font-size: 0.7rem;
   color: $muted;
   padding: 0 2px;
+  white-space: nowrap;
+}
+
+// Every hour does not fit on a phone: keep one label in three (one in four on the narrowest screens)
+// so the axis never runs past the card.
+@media (max-width: 700px) {
+  .line-chart__x-axis span:nth-child(3n+2),
+  .line-chart__x-axis span:nth-child(3n) { display: none; }
+}
+
+@media (max-width: 420px) {
+  .line-chart__x-axis span { display: none; }
+  .line-chart__x-axis span:nth-child(4n+1) { display: inline; }
 }
 
 .line-chart__x-label--peak {
@@ -1086,7 +1101,7 @@ $blue       : var(--info);
 // ── Responsive ────────────────────────────────────────────────────────────────
 @media (max-width: 1100px) {
   .stat-grid  { grid-template-columns: repeat(2, 1fr); }
-  .charts-row { grid-template-columns: 1fr; }
+  .charts-row { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 900px) {

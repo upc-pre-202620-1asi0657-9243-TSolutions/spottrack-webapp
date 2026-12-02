@@ -124,7 +124,8 @@
         </div>
       } @else {
         <div class="bar-chart-wrap">
-          <div class="bar-chart">
+          <!-- Each machine keeps a readable column; on a phone the chart scrolls sideways. -->
+          <div class="bar-chart" [style.min-width.px]="store.machineUsageBars().length * 44">
             @for (bar of store.machineUsageBars(); track bar.id) {
               <div class="bar-col" [title]="bar.name + (bar.location ? ' · ' + bar.location : '') + ' · ' + (bar.hours | number:'1.0-1') + ' h'">
                 <span class="bar-col__hours">{{ bar.hours | number:'1.0-1' }}h</span>
