@@ -822,9 +822,6 @@
       "hideComparison": "Ocultar Comparativa",
       "prevMonth": "Periodo anterior",
       "usage": "Uso",
-      "capacity": "Capacidad",
-      "machineTypes": "Distribución por Tipo de Máquina",
-      "stressPeaks": "Picos de Estrés por Hora (Aforo > 90%)",
       "occupancy": "Ocupación",
       "stressPeak": "Pico de estrés (≥ 90%)",
       "peakSlots": "Franjas pico:",
@@ -832,11 +829,17 @@
       "noSessions": "No hay sesiones registradas en horario de atención para este periodo.",
       "dayHour": "Ocupación por Día y Hora (%)",
       "dayHourSubtitle": "Promedio de cada franja horaria por día de la semana. Las celdas en rojo superan el 90% de aforo.",
-      "outOfPeriod": "Sin datos en el periodo"
+      "outOfPeriod": "Sin datos en el periodo",
+      "zoneUsage": "Horas de Uso por Zona",
+      "zoneUsageSubtitle": "Participación de cada zona en las horas de uso medidas por los sensores.",
+      "noUsage": "No hay uso registrado en este periodo.",
+      "otherZones": "Otras zonas",
+      "noZone": "Sin zona",
+      "hourlyOccupancy": "Ocupación por Hora del Día (%)"
     },
     "relocation": {
       "title": "Recomendaciones de Reubicación",
-      "subtitle": "Máquinas infrautilizadas detectadas entre sedes — reubicarlas maximiza el ROI de activos",
+      "subtitle": "Máquinas poco usadas en sedes de baja demanda que podrían cubrir sedes saturadas",
       "opportunities": "oportunidades",
       "action": "Reubicar",
       "machineUse": "de uso de la máquina",
@@ -856,7 +859,8 @@
         "zoneLabel": "Zona destino",
         "cancel": "Cancelar",
         "confirm": "Confirmar reubicación"
-      }
+      },
+      "reason": "{{machine}} estuvo en uso el {{machineUse}}% del horario de atención en {{from}} (baja demanda, {{fromRate}}% en total), mientras {{to}} está al {{toRate}}% (saturada)."
     },
     "executive": {
       "title": "Resumen Ejecutivo",
@@ -874,6 +878,41 @@
         "title": "Equipos sin Uso",
         "description": "{{inactive}} de {{total}} equipos no registraron uso en el periodo. Revisa su ubicación o las recomendaciones de reubicación."
       }
+    },
+    "state": {
+      "loading": "Cargando analíticas…",
+      "error": "No se pudieron cargar las analíticas del gimnasio.",
+      "retry": "Reintentar",
+      "rangeTooLong": "El rango elegido supera los {{days}} días que admite el reporte. Elige un rango más corto."
+    },
+    "menu": {
+      "copyMachine": "Copiar nombre de la máquina"
+    },
+    "csv": {
+      "title": "SpotTrack – Analíticas de uso",
+      "generalStats": "ESTADÍSTICAS GENERALES",
+      "day": "Día",
+      "hour": "Hora",
+      "zone": "Zona",
+      "usageHours": "Uso (h)",
+      "previousHours": "Periodo anterior (h)",
+      "occupancyPct": "Ocupación (%)",
+      "machine": "Máquina",
+      "machineUsePct": "Uso de la máquina (%)",
+      "fromBranch": "Sede origen",
+      "fromOccupancyPct": "Ocupación origen (%)",
+      "toBranch": "Sede destino",
+      "toOccupancyPct": "Ocupación destino (%)",
+      "reason": "Motivo"
+    },
+    "weekdays": {
+      "MONDAY": "Lun",
+      "TUESDAY": "Mar",
+      "WEDNESDAY": "Mié",
+      "THURSDAY": "Jue",
+      "FRIDAY": "Vie",
+      "SATURDAY": "Sáb",
+      "SUNDAY": "Dom"
     }
   },
   "financialImpact": {

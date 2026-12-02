@@ -57,6 +57,24 @@
 
   </div>
 
+  @if (rangeTooLong()) {
+    <div class="state-banner state-banner--warning" role="alert">
+      <mat-icon>event_busy</mat-icon>
+      <span>{{ 'analytics.state.rangeTooLong' | translate: { days: maxRangeDays } }}</span>
+    </div>
+  } @else if (error()) {
+    <div class="state-banner state-banner--error" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ 'analytics.state.error' | translate }}</span>
+      <button class="btn-outline btn-outline--sm" type="button" (click)="retry()">{{ 'analytics.state.retry' | translate }}</button>
+    </div>
+  } @else if (loading()) {
+    <div class="state-banner" role="status">
+      <mat-icon class="state-banner__spin">sync</mat-icon>
+      <span>{{ 'analytics.state.loading' | translate }}</span>
+    </div>
+  }
+
   <!-- ── Stat cards ─────────────────────────────────────────────────────── -->
   <div class="stat-grid">
 
@@ -81,8 +99,11 @@
       <div class="stat-card__info">
         <p class="stat-card__label">{{ 'analytics.stats.occupancyRate' | translate }}</p>
         <p class="stat-card__value">{{ stats().occupancy }}%</p>
-        <p class="stat-card__change stat-card__change--green">
-          {{ stats().occupancyChange > 0 ? '+' : '' }}{{ stats().occupancyChange }} pp {{ 'analytics.stats.vsLastMonth' | translate }}
+        <p class="stat-card__change"
+           [class.stat-card__change--green]="stats().occupancyChange > 0"
+           [class.stat-card__change--red]="stats().occupancyChange < 0"
+           [class.stat-card__change--muted]="stats().occupancyChange === 0">
+          {{ signed(stats().occupancyChange) }} pp {{ 'analytics.stats.vsLastMonth' | translate }}
         </p>
       </div>
       <mat-icon class="stat-card__icon stat-card__icon--green">people</mat-icon>
@@ -139,11 +160,11 @@
               <div class="bar-group">
                 <div class="bar-group__bars">
                   @if (showComparison()) {
-                    <div class="bar bar--prev" [style.height]="barPct(d.prevUsage)" [title]="d.prevUsage + 'h'"></div>
+                    <div class="bar bar--prev" [style.height]="barPct(d.prevUsage)" [title]="d.prevUsage + ' h'"></div>
                   }
-                  <div class="bar bar--current" [style.height]="barPct(d.usage)" [title]="d.usage + 'h'"></div>
+                  <div class="bar bar--current" [style.height]="barPct(d.usage)" [title]="d.usage + ' h'"></div>
                 </div>
-                <span class="bar-label">{{ d.day }}</span>
+                <span class="bar-label">{{ ('analytics.weekdays.' + d.day) | translate }}</span>
               </div>
             }
           </div>
@@ -154,29 +175,35 @@
         <div class="bar-legend">
           <span class="legend-item"><span class="legend-dot legend-dot--prev"></span>{{ 'analytics.charts.prevMonth' | translate }}</span>
           <span class="legend-item"><span class="legend-dot legend-dot--current"></span>{{ 'analytics.charts.usage' | translate }}</span>
-          <span class="legend-item"><span class="legend-line"></span>{{ 'analytics.charts.capacity' | translate }}</span>
         </div>
       }
     </div>
 
-    <!-- Pie chart -->
+    <!-- Pie chart: hours of use per zone -->
     <div class="chart-card">
       <div class="chart-card__header">
-        <span class="chart-card__title">{{ 'analytics.charts.machineTypes' | translate }}</span>
-      </div>
-      <div class="pie-container">
-        <div class="pie-donut" [style.background]="'conic-gradient(' + pieGradient() + ')'">
-          <div class="pie-donut__hole"></div>
-        </div>
-        <div class="pie-legend">
-          @for (t of machineTypes; track t.label) {
-            <div class="pie-legend__item">
-              <span class="pie-legend__dot" [style.background]="t.color"></span>
-              <span class="pie-legend__label">{{ t.label }}: <strong>{{ t.pct }}%</strong></span>
-            </div>
-          }
+        <div>
+          <span class="chart-card__title">{{ 'analytics.charts.zoneUsage' | translate }}</span>
+          <p class="chart-card__subtitle">{{ 'analytics.charts.zoneUsageSubtitle' | translate }}</p>
         </div>
       </div>
+      @if (zoneShares().length === 0) {
+        <p class="peak-summary__empty">{{ 'analytics.charts.noUsage' | translate }}</p>
+      } @else {
+        <div class="pie-container">
+          <div class="pie-donut" [style.background]="'conic-gradient(' + pieGradient() + ')'">
+            <div class="pie-donut__hole"></div>
+          </div>
+          <div class="pie-legend">
+            @for (z of zoneShares(); track z.key) {
+              <div class="pie-legend__item">
+                <span class="pie-legend__dot" [style.background]="z.color"></span>
+                <span class="pie-legend__label">{{ zoneLabel(z.name, z.other) }}: <strong>{{ z.pct }}%</strong> · {{ z.hours | number:'1.0-1' }} h</span>
+              </div>
+            }
+          </div>
+        </div>
+      }
     </div>
 
   </div>
@@ -184,7 +211,7 @@
   <!-- ── Line chart ─────────────────────────────────────────────────────── -->
   <div class="chart-card chart-card--full">
     <div class="chart-card__header">
-      <span class="chart-card__title">{{ 'analytics.charts.stressPeaks' | translate }}</span>
+      <span class="chart-card__title">{{ 'analytics.charts.hourlyOccupancy' | translate }}</span>
     </div>
 
     <div class="line-chart-wrap">
@@ -273,13 +300,13 @@
             <span class="day-hour-grid__hour">{{ h.slice(0, 2) }}</span>
           }
           @for (row of dayHourGrid(); track row.day) {
-            <span class="day-hour-grid__day">{{ row.day }}</span>
+            <span class="day-hour-grid__day">{{ ('analytics.weekdays.' + row.day) | translate }}</span>
             @for (c of row.cells; track c.hour) {
               <span class="day-hour-cell"
                     [class.day-hour-cell--empty]="c.occupancy === null"
                     [class.day-hour-cell--peak]="c.peak"
                     [style.background]="c.peak ? null : cellBackground(c.occupancy)"
-                    [title]="row.day + ' ' + c.hour + ' · ' + (c.occupancy === null ? '—' : c.occupancy + '%')">
+                    [title]="(('analytics.weekdays.' + row.day) | translate) + ' ' + c.hour + ' · ' + (c.occupancy === null ? '—' : c.occupancy + '%')">
                 @if (c.peak) { {{ c.occupancy | number:'1.0-0' }} }
               </span>
             }
@@ -293,7 +320,7 @@
         } @else {
           <span class="peak-summary__label">{{ 'analytics.charts.peakSlots' | translate }}</span>
           @for (p of dayHourPeaks().slice(0, 6); track p.day + p.hour) {
-            <span class="peak-chip">{{ p.day }} {{ p.hour }} · {{ p.occupancy }}%</span>
+            <span class="peak-chip">{{ ('analytics.weekdays.' + p.day) | translate }} {{ p.hour }} · {{ p.occupancy }}%</span>
           }
           @if (dayHourPeaks().length > 6) {
             <span class="peak-summary__more">+{{ dayHourPeaks().length - 6 }}</span>
@@ -341,7 +368,7 @@
     } @else {
       <div class="reloc-list">
         @for (r of pagedRelocations(); track r.equipmentId) {
-          <div class="reloc-row" [appContextMenu]="relocationMenu(r.machine)" [title]="r.reason">
+          <div class="reloc-row" [appContextMenu]="relocationMenu(r.machine)" [title]="relocationReason(r)">
 
             <div class="reloc-machine">
               <mat-icon class="reloc-machine__icon">fitness_center</mat-icon>
@@ -452,7 +479,7 @@
         </button>
       </div>
 
-      <p class="reloc-modal__reason">{{ target.reason }}</p>
+      <p class="reloc-modal__reason">{{ relocationReason(target) }}</p>
 
       <div class="reloc-modal__field">
         <label for="reloc-zone">{{ 'analytics.relocation.modal.zoneLabel' | translate }}</label>

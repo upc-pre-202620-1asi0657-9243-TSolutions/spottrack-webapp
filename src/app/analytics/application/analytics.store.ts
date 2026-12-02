@@ -1,12 +1,12 @@
-import { computed, DestroyRef, effect, inject, Injectable, signal } from '@angular/core';
+import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { AnalyticsApi } from '../infrastructure/analytics-api';
-import { EquipmentResource } from '../infrastructure/analytics-response';
+import { catchError, map, Observable, of, Subject, switchMap } from 'rxjs';
 import { UsageHeatmapApi } from '../infrastructure/usage-heatmap-api';
-import { UsageHeatmapResource } from '../infrastructure/usage-heatmap-response';
+import { DailyUsageResource, UsageHeatmapResource } from '../infrastructure/usage-heatmap-response';
 import { BranchDemandResource, RelocationInsightsResource } from '../infrastructure/relocation-insights-response';
-import { isoDate, lastDays } from './usage-heatmap.store';
+import { DateRange, isoDate, isValidRange, lastDays } from './gym-calendar';
 import { AdminGymStore } from '../../gym/application/admin-gym.store';
+import { ZoneStore } from '../../gym/application/zone.store';
 import { EquipmentApi } from '../../gym/infrastructure/equipment-api';
 
 // ── Hourly occupancy point ────────────────────────────────────────────────────
@@ -16,7 +16,8 @@ export interface HourlyPoint { hour: string; occupancy: number; /** Reached the 
 export interface PeakSlot { range: string; maxOccupancy: number; }
 
 // ── Usage per weekday (hours), for the window and the one right before ───────
-export interface WeekDay { day: string; usage: number; prevUsage: number; }
+/** day is the backend's DayOfWeek (MONDAY…), translated by the view. */
+export interface WeekDay { day: DailyUsageResource['dayOfWeek']; usage: number; prevUsage: number; }
 
 // ── Occupancy grid: one row per weekday, one cell per opening hour ────────────
 export interface DayHourCell {
@@ -25,7 +26,7 @@ export interface DayHourCell {
   occupancy: number | null;
   peak:      boolean;
 }
-export interface DayHourRow { day: string; cells: DayHourCell[]; }
+export interface DayHourRow { day: DailyUsageResource['dayOfWeek']; cells: DayHourCell[]; }
 
 // ── Relocation recommendation (computed by the backend) ──────────────────────
 export interface RelocationRec {
@@ -39,12 +40,13 @@ export interface RelocationRec {
   toOccupancy:          number;
   /** % of opening hours the machine itself was in use. */
   machineUtilization:   number;
-  /** Backend explanation with the figures behind the suggestion. */
-  reason:               string;
+  /** Minutes the machine itself was in use. */
+  machineMinutes:       number;
 }
 
-// ── Machine-type pie segment ──────────────────────────────────────────────────
-export interface MachineTypeSegment { label: string; pct: number; color: string; }
+// ── Usage share per zone (pie) ────────────────────────────────────────────────
+/** name is the zone's name from the gym structure; null for machines without a zone or the "other zones" slice. */
+export interface ZoneShare { key: string; name: string | null; other: boolean; hours: number; pct: number; color: string; }
 
 // ── KPI stat card ─────────────────────────────────────────────────────────────
 export interface BranchStats {
@@ -73,20 +75,21 @@ export interface ExecutiveSummary {
 /** Hourly occupancy at or above this % counts as a stress peak (same line as the chart's 90% guide). */
 export const STRESS_OCCUPANCY = 90;
 
-const WEEKDAY_LABELS: Record<string, string> = {
-  MONDAY: 'Lun', TUESDAY: 'Mar', WEDNESDAY: 'Mié', THURSDAY: 'Jue',
-  FRIDAY: 'Vie', SATURDAY: 'Sáb', SUNDAY: 'Dom',
-};
+const WEEKDAYS: DailyUsageResource['dayOfWeek'][] =
+  ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
 
-const CARDIO_NAMES = /treadmill|bike|cycl|elliptic|row|cardio|cinta|remo|bicicleta|elíptic|escalador|stair/;
-const FREE_WEIGHT_NAMES = /rack|banco|bench|barra|barbell|mancuerna|dumbbell|kettlebell|disco|plate|peso libre/;
+/** Zones shown on their own in the usage pie; the rest are added up as "other zones". */
+const MAX_ZONE_SLICES = 5;
+const ZONE_COLORS = ['var(--accent)', 'var(--teal)', 'var(--success)', 'var(--warning)', 'var(--info)'];
+const OTHER_ZONES_COLOR = 'var(--text-faint)';
 
-/** Cardio and Fuerza use the same words as the gym map; free-weight gear (racks, benches, bars) is Pesas. */
-function machineCategory(name: string): 'Cardio' | 'Fuerza' | 'Pesas' {
-  const n = name.toLowerCase();
-  if (CARDIO_NAMES.test(n)) return 'Cardio';
-  if (FREE_WEIGHT_NAMES.test(n)) return 'Pesas';
-  return 'Fuerza';
+type Outcome<T> = { value: T } | { error: unknown };
+
+function settle<T>(request: Observable<T>): Observable<Outcome<T>> {
+  return request.pipe(
+    map((value): Outcome<T> => ({ value })),
+    catchError((error: unknown) => of<Outcome<T>>({ error })),
+  );
 }
 
 function hourLabel(hour: number): string {
@@ -108,27 +111,35 @@ function niceCeiling(value: number): number {
 @Injectable({ providedIn: 'root' })
 export class AnalyticsStore {
 
-  private readonly api           = inject(AnalyticsApi);
   private readonly usageApi      = inject(UsageHeatmapApi);
   private readonly adminGymStore = inject(AdminGymStore);
+  private readonly zoneStore     = inject(ZoneStore);
   private readonly equipmentApi  = inject(EquipmentApi);
   private readonly destroyRef    = inject(DestroyRef);
 
   // ── Raw signals ───────────────────────────────────────────────────────────
-  private readonly _equipments = signal<EquipmentResource[]>([]);
   /** Usage measured by the backend from real sensor sessions for the selected period and branch. */
-  private readonly _usage        = signal<UsageHeatmapResource | null>(null);
+  private readonly _usage           = signal<UsageHeatmapResource | null>(null);
   /** Branch demand and relocation suggestions for the selected period. */
-  private readonly _insights     = signal<RelocationInsightsResource | null>(null);
-  private readonly _loading      = signal(false);
-  private readonly _error        = signal<string | null>(null);
-  private readonly _exportingPdf = signal(false);
-  private readonly _relocatingId = signal<string | null>(null);
+  private readonly _insights        = signal<RelocationInsightsResource | null>(null);
+  private readonly _usageLoading    = signal(false);
+  private readonly _insightsLoading = signal(false);
+  private readonly _usageError      = signal(false);
+  private readonly _insightsError   = signal(false);
+  private readonly _exportingPdf    = signal(false);
+  private readonly _relocatingId    = signal<string | null>(null);
+  /** Gym the data on screen belongs to, so a switch of gym never shows the previous one's figures. */
+  private gymId: string | null = null;
 
-  readonly loading      = this._loading.asReadonly();
-  readonly error        = this._error.asReadonly();
+  private readonly usageRequests    = new Subject<{ gymId: string; branch: string; range: DateRange }>();
+  private readonly insightsRequests = new Subject<{ gymId: string; range: DateRange }>();
+
+  readonly loading      = computed(() => this._usageLoading() || this._insightsLoading());
+  /** A request failed; the view shows an error state instead of empty charts. */
+  readonly error        = computed(() => this._usageError() || this._insightsError());
   readonly exportingPdf = this._exportingPdf.asReadonly();
   readonly relocatingId = this._relocatingId.asReadonly();
+  readonly hasData      = computed(() => this._usage() !== null);
 
   // ── Filter signals (driven from UI) ──────────────────────────────────────
   /** 'all' or a branchId of the admin's gym. */
@@ -140,8 +151,11 @@ export class AnalyticsStore {
     ({ month: 30, quarter: 90, year: 365 })[this.selectedPeriod()]
   );
 
-  /** Effective inclusive date window shared across analytics queries and PDF export. */
+  /** Effective inclusive date window (gym calendar) shared across analytics queries and PDF export. */
   readonly activeRange = computed(() => this.customRange() ?? lastDays(this.periodDays()));
+
+  /** The custom range is longer than the backend accepts (366 days); nothing is requested. */
+  readonly rangeTooLong = computed(() => !isValidRange(this.activeRange()));
 
   /** Real branches of the gym, for the branch filter. */
   readonly branches = computed(() =>
@@ -175,7 +189,7 @@ export class AnalyticsStore {
   // ── Bar chart: usage per weekday, measured from sensor sessions ──────────
   readonly weeklyData = computed<WeekDay[]>(() =>
     (this._usage()?.daily ?? []).map(d => ({
-      day:       WEEKDAY_LABELS[d.dayOfWeek] ?? d.dayOfWeek,
+      day:       d.dayOfWeek,
       usage:     toHours(d.activeMinutes),
       prevUsage: toHours(d.previousActiveMinutes),
     }))
@@ -213,11 +227,11 @@ export class AnalyticsStore {
     const usage = this._usage();
     if (!usage) return [];
     const rates = new Map((usage.hourlyByDay ?? []).map(o => [`${o.dayOfWeek}-${o.hour}`, o.occupancyRate]));
-    return Object.entries(WEEKDAY_LABELS).map(([dayOfWeek, day]) => ({
+    return WEEKDAYS.map(day => ({
       day,
       cells: Array.from({ length: usage.closingHour - usage.openingHour }, (_, i) => {
         const hour      = usage.openingHour + i;
-        const occupancy = rates.get(`${dayOfWeek}-${hour}`) ?? null;
+        const occupancy = rates.get(`${day}-${hour}`) ?? null;
         return { hour: hourLabel(hour), occupancy, peak: occupancy !== null && occupancy >= STRESS_OCCUPANCY };
       }),
     }));
@@ -254,33 +268,39 @@ export class AnalyticsStore {
     return slots;
   });
 
-  // ── Pie chart: machine types breakdown ────────────────────────────────────
-  readonly machineTypes = computed<MachineTypeSegment[]>(() => {
-    const branch   = this.selectedBranch();
-    const allEquip = this._equipments();
-    // A branch heatmap lists exactly the equipment of that branch.
-    const inBranch = new Set((this._usage()?.equipment ?? []).map(e => e.equipmentId));
-    const equips   = branch === 'all' ? allEquip : allEquip.filter(e => inBranch.has(e.equipmentId));
+  // ── Pie chart: share of the hours of use per zone ─────────────────────────
+  /** Zone names come from the gym structure (ZoneStore); a heatmap only carries zone ids. */
+  readonly zoneShares = computed<ZoneShare[]>(() => {
+    const names = new Map(this.zoneStore.zones().map(z => [z.zoneId, z.zoneName]));
+    const minutes = new Map<string, number>();
+    for (const e of this._usage()?.equipment ?? []) {
+      const key = e.zoneId ?? '';
+      minutes.set(key, (minutes.get(key) ?? 0) + e.activeMinutes);
+    }
+    const total = [...minutes.values()].reduce((s, m) => s + m, 0);
+    if (total <= 0) return [];
 
-    // Grouped by name, like the gym map does: zone ids are UUIDs, so they can't tell types apart.
-    const counts = { Cardio: 0, Fuerza: 0, Pesas: 0 };
-    for (const e of equips) counts[machineCategory(e.equipmentName)]++;
-    const total = equips.length || 1;
-
-    return [
-      { label: 'Cardio', pct: Math.round((counts.Cardio / total) * 100), color: 'var(--accent)' },
-      { label: 'Fuerza', pct: Math.round((counts.Fuerza / total) * 100), color: 'var(--teal)' },
-      { label: 'Pesas',  pct: Math.round((counts.Pesas  / total) * 100), color: 'var(--success)' },
-    ];
+    const sorted = [...minutes.entries()].filter(([, m]) => m > 0).sort((a, b) => b[1] - a[1]);
+    const shown  = sorted.slice(0, MAX_ZONE_SLICES);
+    const rest   = sorted.slice(MAX_ZONE_SLICES).reduce((s, [, m]) => s + m, 0);
+    const slices: ZoneShare[] = shown.map(([key, m], i) => ({
+      key, name: key ? names.get(key) ?? null : null, other: false,
+      hours: toHours(m), pct: Math.round((m / total) * 100), color: ZONE_COLORS[i % ZONE_COLORS.length],
+    }));
+    if (rest > 0) {
+      slices.push({ key: 'other', name: null, other: true, hours: toHours(rest),
+                    pct: Math.round((rest / total) * 100), color: OTHER_ZONES_COLOR });
+    }
+    return slices;
   });
 
   pieGradient(): string {
+    const slices = this.zoneShares();
+    if (!slices.length) return 'var(--surface-3) 0% 100%';
     let cur = 0;
-    if (this.machineTypes().every(t => t.pct === 0)) return 'var(--surface-3) 0% 100%';
-    const types = this.machineTypes();
-    return types.map((t, i) => {
+    return slices.map((t, i) => {
       // Rounded percentages can sum to 99 or 101; the last slice always closes the circle.
-      const start = cur; cur = i === types.length - 1 ? 100 : cur + t.pct;
+      const start = cur; cur = i === slices.length - 1 ? 100 : cur + t.pct;
       return `${t.color} ${start}% ${cur}%`;
     }).join(', ');
   }
@@ -303,7 +323,7 @@ export class AnalyticsStore {
         toBranch:           s.toBranchName,
         toOccupancy:        s.toBranchUtilizationRate,
         machineUtilization: s.equipmentUtilizationRate,
-        reason:             s.reason,
+        machineMinutes:     s.equipmentUsageMinutes,
       }));
   });
 
@@ -339,21 +359,55 @@ export class AnalyticsStore {
 
   readonly threshold90Y = this.SVG_H - (STRESS_OCCUPANCY / 100) * this.SVG_H;
 
-  // ── Constructor: load data ────────────────────────────────────────────────
+  // ── Loading: nothing is requested until a view asks for it ───────────────
   constructor() {
-    this.load();
-    // Re-measure whenever the admin's gym, date range, or branch changes.
-    effect(() => {
-      const gymId  = this.adminGymStore.primaryGym()?.gymId;
-      const range  = this.activeRange();
-      const branch = this.selectedBranch();
-      if (gymId) this.loadUsage(gymId, branch, range.from, range.to);
+    // switchMap drops the answer of a request a newer one replaced (fast filter changes).
+    this.usageRequests.pipe(
+      switchMap(({ gymId, branch, range }) => settle(branch === 'all'
+        ? this.usageApi.getGymUsage(gymId, range.from, range.to)
+        : this.usageApi.getBranchUsage(branch, range.from, range.to))),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe(outcome => {
+      if ('value' in outcome) this._usage.set(outcome.value);
+      else { this._usage.set(null); this._usageError.set(true); }
+      this._usageLoading.set(false);
     });
-    effect(() => {
-      const gymId = this.adminGymStore.primaryGym()?.gymId;
-      const range = this.activeRange();
-      if (gymId) this.loadInsights(gymId, range.from, range.to);
+
+    this.insightsRequests.pipe(
+      switchMap(({ gymId, range }) => settle(this.usageApi.getRelocationInsights(gymId, range.from, range.to))),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe(outcome => {
+      if ('value' in outcome) this._insights.set(outcome.value);
+      else { this._insights.set(null); this._insightsError.set(true); }
+      this._insightsLoading.set(false);
     });
+  }
+
+  /** Measures the usage of the selected branch and period. */
+  loadUsage(gymId: string): void {
+    this.switchGym(gymId);
+    if (this.rangeTooLong()) return;
+    this._usageLoading.set(true);
+    this._usageError.set(false);
+    this.usageRequests.next({ gymId, branch: this.selectedBranch(), range: this.activeRange() });
+  }
+
+  /** Compares the branches of the gym over the selected period. */
+  loadInsights(gymId: string): void {
+    this.switchGym(gymId);
+    if (this.rangeTooLong()) return;
+    this._insightsLoading.set(true);
+    this._insightsError.set(false);
+    this.insightsRequests.next({ gymId, range: this.activeRange() });
+  }
+
+  private switchGym(gymId: string): void {
+    if (this.gymId === gymId) return;
+    // A branch picked for another gym means nothing here.
+    if (this.gymId !== null) this.selectedBranch.set('all');
+    this.gymId = gymId;
+    this._usage.set(null);
+    this._insights.set(null);
   }
 
   setPeriod(period: 'month' | 'quarter' | 'year'): void {
@@ -377,6 +431,7 @@ export class AnalyticsStore {
     if (!gymId || this._exportingPdf()) return;
 
     const branch       = this.selectedBranch();
+    if (this.rangeTooLong()) return;
     const { from, to } = this.activeRange();
     const scopeSlug    = branch === 'all' ? 'gym' : 'branch';
     const fileName     = `spottrack-usage-report-${scopeSlug}-${from}_to_${to}.pdf`;
@@ -408,45 +463,6 @@ export class AnalyticsStore {
       });
   }
 
-  private loadUsage(gymId: string, branch: string, from: string, to: string): void {
-    const request = branch === 'all'
-      ? this.usageApi.getGymUsage(gymId, from, to)
-      : this.usageApi.getBranchUsage(branch, from, to);
-    request
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next:  usage => this._usage.set(usage),
-        error: () => this._usage.set(null),
-      });
-  }
-
-  private loadInsights(gymId: string, from: string, to: string): void {
-    this.usageApi.getRelocationInsights(gymId, from, to)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next:  insights => this._insights.set(insights),
-        error: () => this._insights.set(null),
-      });
-  }
-
-  load(): void {
-    this._loading.set(true);
-    this._error.set(null);
-
-    this.api.getAnalyticsData()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: ({ equipments }) => {
-          this._equipments.set(equipments);
-          this._loading.set(false);
-        },
-        error: (err: unknown) => {
-          this._error.set(err instanceof Error ? err.message : 'Error al cargar analytics');
-          this._loading.set(false);
-        },
-      });
-  }
-
   relocateEquipment(
     equipmentId: string,
     zoneId: string,
@@ -462,12 +478,10 @@ export class AnalyticsStore {
         next: () => {
           this._relocatingId.set(null);
           const gymId = this.adminGymStore.primaryGym()?.gymId;
-          const range = this.activeRange();
           if (gymId) {
-            this.loadUsage(gymId, this.selectedBranch(), range.from, range.to);
-            this.loadInsights(gymId, range.from, range.to);
+            this.loadUsage(gymId);
+            this.loadInsights(gymId);
           }
-          this.load();
           onSuccess?.();
         },
         error: err => {
@@ -479,7 +493,7 @@ export class AnalyticsStore {
 
   /** Called by AuthStore on logout to prevent stale analytics data from bleeding into the next session. */
   reset(): void {
-    this._equipments.set([]);
+    this.gymId = null;
     this._usage.set(null);
     this._insights.set(null);
     this.selectedBranch.set('all');
@@ -487,7 +501,9 @@ export class AnalyticsStore {
     this.customRange.set(null);
     this._exportingPdf.set(false);
     this._relocatingId.set(null);
-    this._loading.set(false);
-    this._error.set(null);
+    this._usageLoading.set(false);
+    this._insightsLoading.set(false);
+    this._usageError.set(false);
+    this._insightsError.set(false);
   }
 }
