@@ -516,10 +516,8 @@
     "sensors": {
       "title": "Register Motion Sensor",
       "subtitle": "Attach a motion sensor to a machine so its usage is tracked automatically",
-      "cameraTitle": "Camera Sensor",
       "motionTitle": "Motion Sensor",
       "equipment": "Equipment",
-      "registerCamera": "Register Camera",
       "registerMotion": "Register sensor",
       "back": "Back to IoT monitoring",
       "success": "Motion sensor registered for {{machine}}.",
@@ -575,7 +573,6 @@
       "end": "End Session",
       "calculateTime": "Calculate Time",
       "calculatedTimeResult": "Current true activity",
-      "cameraMotion": "Camera — Motion Detection",
       "motionSensor": "Motion Sensor — Reading",
       "motionDetected": "Motion Detected",
       "noMotion": "No Motion"
@@ -643,23 +640,14 @@
       "registerSensors": "Register Sensors",
       "reportAnomaly": "Report Anomaly"
     },
-    "filter": {
-      "type": "Type",
-      "allTypes": "All Types",
-      "camera": "Camera",
-      "motion": "Motion"
-    },
     "stats": {
       "totalSensors": "Total Sensors",
-      "cameraSensors": "Camera Sensors",
-      "motionSensors": "Motion Sensors",
       "activeSessions": "Active Sessions",
       "connectedSensors": "Connected Sensors"
     },
     "table": {
       "title": "Sensor Status",
       "id": "Sensor ID",
-      "type": "Type",
       "equipment": "Equipment",
       "status": "Status",
       "connectivity": "Connectivity",

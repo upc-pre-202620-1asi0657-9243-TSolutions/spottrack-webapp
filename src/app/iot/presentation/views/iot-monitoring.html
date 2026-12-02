@@ -38,15 +38,8 @@
     <div class="stat-card stat-card--online">
       <mat-icon>sensors</mat-icon>
       <div class="stat-card__info">
-        <span class="stat-card__value">{{ totalSensorCount() }}</span>
-        <span class="stat-card__label">{{ 'iot.stats.totalSensors' | translate }}</span>
-      </div>
-    </div>
-    <div class="stat-card stat-card--offline">
-      <mat-icon>sensors</mat-icon>
-      <div class="stat-card__info">
         <span class="stat-card__value">{{ motionSensorCount() }}</span>
-        <span class="stat-card__label">{{ 'iot.stats.motionSensors' | translate }}</span>
+        <span class="stat-card__label">{{ 'iot.stats.totalSensors' | translate }}</span>
       </div>
     </div>
     <div class="stat-card" [ngClass]="connectedSensorsCardClass()">
@@ -65,7 +58,7 @@
     </div>
   </div>
 
-  <!-- Search + Filter -->
+  <!-- Search -->
   <div class="iot-filters">
     <div class="iot-search">
       <mat-icon class="iot-search__icon">search</mat-icon>
@@ -77,20 +70,12 @@
         (ngModelChange)="onSearchChange($event)"
       />
     </div>
-    <mat-form-field appearance="outline" class="iot-filter-select">
-      <mat-label>{{ 'iot.filter.type' | translate }}</mat-label>
-      <mat-select [ngModel]="typeFilter()" (ngModelChange)="onTypeFilterChange($event)">
-        <mat-option value="">{{ 'iot.filter.allTypes' | translate }}</mat-option>
-        <mat-option value="camera">{{ 'iot.filter.camera' | translate }}</mat-option>
-        <mat-option value="motion">{{ 'iot.filter.motion' | translate }}</mat-option>
-      </mat-select>
-    </mat-form-field>
   </div>
 
   <!-- Sensor Table -->
   <div class="iot-card">
     <div class="iot-card__header">
-      <h2 class="iot-card__title">{{ 'iot.table.title' | translate }} ({{ totalSensorCount() }})</h2>
+      <h2 class="iot-card__title">{{ 'iot.table.title' | translate }} ({{ motionSensorCount() }})</h2>
     </div>
 
     @if (isLoading()) {
@@ -104,14 +89,6 @@
       <ng-container matColumnDef="sensorId">
         <th mat-header-cell *matHeaderCellDef>{{ 'iot.table.id' | translate }}</th>
         <td mat-cell *matCellDef="let row"><span class="cell-id">{{ row.sensorId }}</span></td>
-      </ng-container>
-
-      <ng-container matColumnDef="type">
-        <th mat-header-cell *matHeaderCellDef>{{ 'iot.table.type' | translate }}</th>
-        <td mat-cell *matCellDef="let row" class="cell-secondary">
-          <mat-icon>{{ row.type === 'camera' ? 'videocam' : 'sensors' }}</mat-icon>
-          {{ 'iot.filter.' + row.type | translate }}
-        </td>
       </ng-container>
 
       <ng-container matColumnDef="equipment">
@@ -133,16 +110,14 @@
       <ng-container matColumnDef="connectivity">
         <th mat-header-cell *matHeaderCellDef>{{ 'iot.table.connectivity' | translate }}</th>
         <td mat-cell *matCellDef="let row">
-          @if (row.type === 'motion') {
-            <span class="badge" [ngClass]="row.online ? 'badge--online' : 'badge--offline'">
-              <mat-icon>{{ row.online ? 'wifi' : 'wifi_off' }}</mat-icon>
-              {{ (row.online ? 'iot.table.online' : 'iot.table.offline') | translate }}
-            </span>
-            <span class="cell-last-seen">
-              {{ 'iot.table.lastSeen' | translate }}:
-              {{ row.lastSeenAt ? (row.lastSeenAt | date:'HH:mm:ss') : ('iot.table.never' | translate) }}
-            </span>
-          }
+          <span class="badge" [ngClass]="row.online ? 'badge--online' : 'badge--offline'">
+            <mat-icon>{{ row.online ? 'wifi' : 'wifi_off' }}</mat-icon>
+            {{ (row.online ? 'iot.table.online' : 'iot.table.offline') | translate }}
+          </span>
+          <span class="cell-last-seen">
+            {{ 'iot.table.lastSeen' | translate }}:
+            {{ row.lastSeenAt ? (row.lastSeenAt | date:'HH:mm:ss') : ('iot.table.never' | translate) }}
+          </span>
         </td>
       </ng-container>
 
@@ -317,18 +292,6 @@
                 {{ 'monitoring.sessionTracking.calculatedTimeResult' | translate }}: <span class="mono">{{ calculated }}</span>
               </p>
             }
-          </div>
-
-          <div class="action-group">
-            <span class="action-group__label">{{ 'monitoring.sessionTracking.cameraMotion' | translate }}</span>
-            <div class="action-buttons">
-              <button type="button" class="btn-action btn-action--ok" [disabled]="sessionLoading()" (click)="captureCameraMotion(true)">
-                <mat-icon>videocam</mat-icon>{{ 'monitoring.sessionTracking.motionDetected' | translate }}
-              </button>
-              <button type="button" class="btn-action" [disabled]="sessionLoading()" (click)="captureCameraMotion(false)">
-                <mat-icon>videocam_off</mat-icon>{{ 'monitoring.sessionTracking.noMotion' | translate }}
-              </button>
-            </div>
           </div>
 
           <div class="action-group">

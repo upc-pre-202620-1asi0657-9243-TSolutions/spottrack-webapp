@@ -76,7 +76,7 @@
 // ── KPI Cards ────────────────────────────────────────────────────────────────
 .iot-stats {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 16px;
 }
 
@@ -160,10 +160,6 @@
   .iot-search {
     max-width: none;
   }
-
-  .iot-filter-select {
-    width: 100%;
-  }
 }
 
 @media (max-width: 480px) {
@@ -206,24 +202,6 @@
   padding: 10px 0;
 
   &::placeholder { color: var(--text-faint); }
-}
-
-.iot-filter-select {
-  min-width: 180px;
-
-  ::ng-deep {
-    .mdc-notched-outline__leading,
-    .mdc-notched-outline__notch,
-    .mdc-notched-outline__trailing { border-color: var(--border-strong) !important; }
-
-    &:hover .mdc-notched-outline__leading,
-    &:hover .mdc-notched-outline__notch,
-    &:hover .mdc-notched-outline__trailing { border-color: var(--accent) !important; }
-
-    .mdc-floating-label  { color: var(--text-muted); }
-    .mat-mdc-select-value { color: var(--text); }
-    .mat-mdc-select-arrow { color: var(--text-muted); }
-  }
 }
 
 // ── Sensor Table Card ────────────────────────────────────────────────────────

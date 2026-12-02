@@ -1,15 +1,5 @@
 import { BaseResource } from '../../shared/infrastructure/base-response';
 
-export interface CameraSensorResource extends BaseResource {
-  id:              number;
-  cameraSensorId:  string;
-  equipmentId:     string;
-  equipmentName:   string | null;
-  equipmentModel:  string | null;
-  equipmentStatus: string | null;
-  registeredAt:    string;
-}
-
 export interface MotionSensorResource extends BaseResource {
   id:                 number;
   motionSensorId:     string;
