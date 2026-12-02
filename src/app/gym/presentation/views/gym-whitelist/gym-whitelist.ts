@@ -6,6 +6,12 @@ import { AdminGymStore } from '../../../application/admin-gym.store';
 import { WhitelistStore } from '../../../application/whitelist.store';
 import { WhitelistEntryResource } from '../../../infrastructure/whitelist-api';
 import { PaginatorComponent, paginate } from '../../../../shared/presentation/components/paginator/paginator';
+import { ConfirmService } from '../../../../shared/application/confirm.service';
+
+/** Keeps only digits, at most 8: a DNI never has letters. */
+export function sanitizeDni(value: string): string {
+  return (value ?? '').replace(/\D+/g, '').slice(0, 8);
+}
 
 /** member: joined this gym · registered: has an account, hasn't joined · pending: nobody signed up with the DNI yet. */
 export type WhitelistStatus = 'member' | 'registered' | 'pending';
@@ -26,6 +32,7 @@ export interface WhitelistRow extends WhitelistEntryResource {
 export class GymWhitelistComponent {
   readonly adminGymStore  = inject(AdminGymStore);
   readonly whitelistStore = inject(WhitelistStore);
+  private readonly confirm = inject(ConfirmService);
 
   dniInput = '';
   readonly dniFormatError = signal<string | null>(null);
@@ -109,13 +116,25 @@ export class GymWhitelistComponent {
     this.whitelistStore.addDni(id, dni);
   }
 
-  removeDni(dni: string): void {
+  /** Removing a DNI also drops the client's access to the gym, so it is confirmed first. */
+  async removeDni(row: WhitelistRow): Promise<void> {
     const id = this.gymId();
     if (!id) return;
-    this.whitelistStore.removeDni(id, dni);
+    const confirmed = await this.confirm.ask({
+      titleKey:      'whitelist.removeConfirm.title',
+      messageKey:    row.status === 'member' ? 'whitelist.removeConfirm.memberMessage' : 'whitelist.removeConfirm.message',
+      messageParams: { dni: row.dni, name: row.fullName ?? '' },
+      confirmKey:    'whitelist.removeDni',
+      danger:        true,
+    });
+    if (confirmed) this.whitelistStore.removeDni(id, row.dni);
   }
 
-  onDniInputChange(): void {
+  onDniInputChange(value: string, field?: HTMLInputElement): void {
+    const digits = sanitizeDni(value);
+    this.dniInput = digits;
+    // Letters typed or pasted never stay in the field.
+    if (field && field.value !== digits) field.value = digits;
     this.dniFormatError.set(null);
     this.whitelistStore.clearAddError();
   }

@@ -60,10 +60,13 @@
           class="wl-input wl-input--dni"
           type="text"
           inputmode="numeric"
+          pattern="[0-9]*"
           maxlength="8"
+          autocomplete="off"
           [placeholder]="'whitelist.dniPlaceholder' | translate"
-          [(ngModel)]="dniInput"
-          (input)="onDniInputChange()"
+          [ngModel]="dniInput"
+          (ngModelChange)="onDniInputChange($event, dniField)"
+          #dniField
           (keydown.enter)="addDni()"
         />
         <button class="btn-add" (click)="addDni()">
@@ -166,7 +169,7 @@
                         class="btn-remove"
                         [title]="'whitelist.removeDni' | translate"
                         [attr.aria-label]="'whitelist.removeDni' | translate"
-                        (click)="removeDni(row.dni)">
+                        (click)="removeDni(row)">
                         <mat-icon>person_remove</mat-icon>
                       </button>
                     </td>

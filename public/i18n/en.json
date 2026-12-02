@@ -1699,6 +1699,11 @@
       "addFailed": "Could not add DNI. Please try again.",
       "duplicate": "This DNI is already in the whitelist.",
       "invalidFormat": "DNI must be exactly 8 digits."
+    },
+    "removeConfirm": {
+      "title": "Remove DNI from the whitelist?",
+      "message": "DNI {{dni}} will no longer be able to join your gym.",
+      "memberMessage": "{{name}} (DNI {{dni}}) will lose access to your gym immediately and will have to be whitelisted again to rejoin."
     }
   },
   "technicians": {
