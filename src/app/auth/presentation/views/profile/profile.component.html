@@ -144,7 +144,7 @@
               </span>
               <span class="pf-plan__meta">
                 {{ m.priceCurrency }} {{ m.priceAmount }}{{ 'auth.plans.perMonth' | translate }}
-                @if (m.endDate) { · {{ (m.cancelAtPeriodEnd ? 'membership.current.endsOn' : 'profile.admin.plan.renewal') | translate }} {{ m.endDate }} }
+                @if (m.endDate) { · {{ (m.cancelAtPeriodEnd ? 'membership.current.endsOn' : 'profile.admin.plan.renewal') | translate }} {{ m.endDate | localDate: 'longDate' }} }
               </span>
             </div>
           } @else {

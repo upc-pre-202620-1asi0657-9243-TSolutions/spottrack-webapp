@@ -36,7 +36,7 @@
         </p>
         <p class="mail-from__to">{{ 'alerts.mail.to' | translate }}</p>
       </div>
-      <time class="mail-from__date" [title]="alert().date | date: 'full'">{{ alert().date | date: 'EEE d/MM/y HH:mm' }}</time>
+      <time class="mail-from__date" [title]="alert().date | localDate: 'full'">{{ alert().date | localDate: 'EEE d MMM y, HH:mm' }}</time>
     </div>
 
     <!-- Body -->
@@ -47,7 +47,7 @@
       <table class="mail-details">
         <tr><th>{{ 'alerts.fields.severity' | translate }}</th>
             <td><span class="mail-dot"></span>{{ alert().severity ? ('alerts.severity.' + alert().severity | translate) : ('alerts.filter.info' | translate) }}</td></tr>
-        <tr><th>{{ 'alerts.fields.received' | translate }}</th><td>{{ alert().date | date: 'medium' }}</td></tr>
+        <tr><th>{{ 'alerts.fields.received' | translate }}</th><td>{{ alert().date | localDate: 'medium' }}</td></tr>
         <tr><th>{{ 'alerts.fields.source' | translate }}</th><td>{{ 'alerts.source.' + alert().type | translate }}</td></tr>
         <tr><th>{{ 'alerts.mail.reference' | translate }}</th><td class="mono">{{ alert().id }}</td></tr>
       </table>

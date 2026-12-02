@@ -20,13 +20,14 @@ import { ContextMenuItem } from '../../../../shared/application/context-menu.ser
 import { GymSwitcherComponent } from '../../components/gym-switcher/gym-switcher';
 import { Theme, ThemeService } from '../../../../shared/application/theme.service';
 import { changePasswordError } from '../../../domain/model/password-policy';
+import { LocalDatePipe } from '../../../../shared/presentation/pipes/local-date.pipe';
 
 @Component({
   selector: 'app-profile',
   standalone: true,
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.scss',
-  imports: [LanguageSwitcher, MatIconModule, TranslateModule, ContextMenuDirective, FormsModule, RouterLink, GymSwitcherComponent],
+  imports: [LanguageSwitcher, MatIconModule, TranslateModule, ContextMenuDirective, FormsModule, RouterLink, GymSwitcherComponent, LocalDatePipe],
 })
 export class ProfileComponent implements OnInit {
   private authStore      = inject(AuthStore);

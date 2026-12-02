@@ -1,5 +1,5 @@
 import { Component, computed, inject, OnInit } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { LocalDatePipe } from '../../../../shared/presentation/pipes/local-date.pipe';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { MembershipStore } from '../../../application/membership.store';
@@ -29,7 +29,7 @@ interface UsageMeter {
 @Component({
   selector: 'app-membership-list',
   standalone: true,
-  imports: [DatePipe, MatIconModule, TranslateModule],
+  imports: [LocalDatePipe, MatIconModule, TranslateModule],
   templateUrl: './membership-list.component.html',
   styleUrl:    './membership-list.component.css',
 })

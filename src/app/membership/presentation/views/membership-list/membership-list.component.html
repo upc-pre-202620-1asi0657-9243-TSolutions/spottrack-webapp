@@ -66,11 +66,11 @@
       <dl class="mb-facts">
         <div class="mb-fact">
           <dt>{{ (m.cancelAtPeriodEnd ? 'membership.current.endsOn' : 'membership.lifecycle.renewsOn') | translate }}</dt>
-          <dd>{{ m.endDate ? (m.endDate | date: 'longDate') : '—' }}</dd>
+          <dd>{{ m.endDate ? (m.endDate | localDate: 'longDate') : '—' }}</dd>
         </div>
         <div class="mb-fact">
           <dt>{{ 'membership.current.periodStart' | translate }}</dt>
-          <dd>{{ m.startDate | date: 'longDate' }}</dd>
+          <dd>{{ m.startDate | localDate: 'longDate' }}</dd>
         </div>
         @for (u of usage(); track u.labelKey) {
           <div class="mb-fact mb-fact--usage">
@@ -88,7 +88,7 @@
       @if (m.cancelAtPeriodEnd) {
         <div class="mb-notice mb-notice--warning">
           <mat-icon>event_busy</mat-icon>
-          <span>{{ 'membership.lifecycle.cancelAtPeriodEndNotice' | translate: { date: (m.endDate | date: 'longDate') } }}</span>
+          <span>{{ 'membership.lifecycle.cancelAtPeriodEndNotice' | translate: { date: (m.endDate | localDate: 'longDate') } }}</span>
           <button class="btn btn--secondary btn--sm" [disabled]="lifecycleLoading()" (click)="undoCancel()">
             <mat-icon>undo</mat-icon>
             {{ 'membership.lifecycle.undoCancelBtn' | translate }}

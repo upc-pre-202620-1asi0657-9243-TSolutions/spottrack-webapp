@@ -4,12 +4,13 @@ import { MatIconModule } from '@angular/material/icon';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { AppAlert } from '../../../application/alerts.service';
 import { alertTone } from '../../alert-tone';
+import { LocalDatePipe } from '../../../../shared/presentation/pipes/local-date.pipe';
 
 /** The full view of one alert: used by the inbox reading pane and the alert page. */
 @Component({
   selector: 'app-alert-reader',
   standalone: true,
-  imports: [CommonModule, MatIconModule, TranslateModule],
+  imports: [CommonModule, MatIconModule, TranslateModule, LocalDatePipe],
   templateUrl: './alert-reader.html',
   styleUrl: './alert-reader.scss',
 })
