@@ -5,6 +5,8 @@ export enum EquipmentStatus {
   ACTIVE = 'ACTIVE',
   OCCUPIED = 'OCCUPIED',
   DECOMMISSIONED = 'DECOMMISSIONED',
+  // Held by a client's express reservation until check-in (set by the backend only).
+  RESERVED = 'RESERVED',
 }
 
 export enum MuscleGroup {

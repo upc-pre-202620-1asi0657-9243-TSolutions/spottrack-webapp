@@ -267,6 +267,7 @@ $blue:         var(--info);
 .badge--status-maintenance    { border-color: $amber; color: $amber; background: var(--warning-soft); }
 .badge--status-out_of_service { border-color: $red;   color: $red;   background: var(--danger-soft); }
 .badge--status-decommissioned { border-color: $red;   color: $red;   background: var(--danger-soft); }
+.badge--status-reserved       { border-color: var(--info); color: var(--info); background: var(--info-soft); }
 
 // ─── Actions ─────────────────────────────────────────────────────────────────
 .actions-cell {

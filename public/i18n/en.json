@@ -710,7 +710,8 @@
       "OUT_OF_SERVICE": "Out of Service",
       "OCCUPIED": "Occupied",
       "ACTIVE": "Active",
-      "DECOMMISSIONED": "Decommissioned"
+      "DECOMMISSIONED": "Decommissioned",
+      "RESERVED": "Reserved"
     },
     "muscleGroup": {
       "CARDIO": "Cardio",

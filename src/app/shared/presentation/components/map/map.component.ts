@@ -325,6 +325,7 @@ export class MapComponent implements OnInit {
     switch (status) {
       case EquipmentStatus.OCCUPIED:
       case EquipmentStatus.ACTIVE:         return 'pin-in-use';
+      case EquipmentStatus.RESERVED:
       case EquipmentStatus.MAINTENANCE:    return 'pin-reserved';
       case EquipmentStatus.OUT_OF_SERVICE:
       case EquipmentStatus.DECOMMISSIONED: return 'pin-pending';
@@ -716,6 +717,7 @@ export class MapComponent implements OnInit {
   /** The notification bell is only offered to clients, on machines that can't be used right now. */
   canWatch(status: EquipmentStatus): boolean {
     return this.authStore.isClient() && (this.isInUse(status)
+      || status === EquipmentStatus.RESERVED
       || status === EquipmentStatus.MAINTENANCE || status === EquipmentStatus.OUT_OF_SERVICE);
   }
 

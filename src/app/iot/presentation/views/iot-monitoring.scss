@@ -376,6 +376,7 @@
 .badge--status-maintenance    { background: var(--warning-soft);  color: var(--warning); }
 .badge--status-out_of_service { background: var(--danger-soft);   color: var(--danger); }
 .badge--status-decommissioned { background: var(--danger-soft);   color: var(--danger); }
+.badge--status-reserved       { background: var(--info-soft);     color: var(--info); }
 
 .badge--online  { background: var(--success-soft); color: var(--success); }
 .badge--offline { background: var(--danger-soft);    color: var(--danger); }

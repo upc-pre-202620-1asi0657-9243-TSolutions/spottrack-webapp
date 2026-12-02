@@ -21,6 +21,7 @@ const STATUS_ICONS: Record<EquipmentStatus, string> = {
   [EquipmentStatus.MAINTENANCE]:    'build',
   [EquipmentStatus.OUT_OF_SERVICE]: 'cancel',
   [EquipmentStatus.DECOMMISSIONED]: 'delete_forever',
+  [EquipmentStatus.RESERVED]:       'event',
 };
 
 const TYPE_ICONS: Record<TicketType, string> = {
