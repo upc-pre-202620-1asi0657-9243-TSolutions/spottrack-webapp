@@ -21,7 +21,7 @@
   @if (scanFeedback(); as fb) {
     <div class="rv-notice" [class.rv-notice--success]="fb.ok" [class.rv-notice--danger]="!fb.ok">
       <mat-icon>{{ fb.ok ? 'check_circle' : 'error_outline' }}</mat-icon>
-      <span>{{ fb.msgKey | translate }}</span>
+      <span>{{ fb.text || (fb.msgKey | translate) }}</span>
     </div>
   }
 

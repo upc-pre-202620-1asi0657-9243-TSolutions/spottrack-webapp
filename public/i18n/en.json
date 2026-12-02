@@ -333,7 +333,8 @@
     "scan": {
       "button": "Scan QR to check in",
       "ok": "Check-in confirmed! Your reservation is now active.",
-      "noReservation": "You have no pending reservation for that machine."
+      "noReservation": "You have no pending reservation for that machine.",
+      "failed": "The check-in could not be confirmed. Please try again."
     },
     "status": {
       "ALL": "All",
