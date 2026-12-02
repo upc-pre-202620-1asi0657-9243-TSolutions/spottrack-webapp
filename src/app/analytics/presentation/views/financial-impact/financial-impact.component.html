@@ -56,6 +56,7 @@
         <div class="stat-card__info">
           <p class="stat-card__label">{{ 'financialImpact.stats.maintenanceCost' | translate }}</p>
           <p class="stat-card__value">{{ number(t.maintenanceCost) }}</p>
+          <p class="stat-card__unit">{{ 'financialImpact.stats.noCurrency' | translate }}</p>
           <p class="stat-card__change stat-card__change--muted">
             {{ 'financialImpact.stats.completedMaintenances' | translate: { count: t.completedMaintenances } }}
           </p>
@@ -67,6 +68,7 @@
         <div class="stat-card__info">
           <p class="stat-card__label">{{ 'financialImpact.stats.costPerHour' | translate }}</p>
           <p class="stat-card__value">{{ t.maintenanceCostPerUsageHour === null ? '—' : number(t.maintenanceCostPerUsageHour) }}</p>
+          <p class="stat-card__unit">{{ 'financialImpact.stats.noCurrency' | translate }}</p>
           <p class="stat-card__change stat-card__change--muted">
             {{ 'financialImpact.stats.usageHours' | translate: { hours: number(t.usageHours, 1) } }}
           </p>
@@ -279,10 +281,11 @@
           </div>
         </div>
 
-        <div class="insight insight--red">
-          <mat-icon class="insight__icon">trending_up</mat-icon>
+        <!-- No saturated machine is good news: shown in green, not as an alarm. -->
+        <div class="insight" [class.insight--red]="saturated().length > 0" [class.insight--green]="saturated().length === 0">
+          <mat-icon class="insight__icon">{{ saturated().length > 0 ? 'trending_up' : 'check_circle' }}</mat-icon>
           <div class="insight__body">
-            <p class="insight__title insight__title--red">{{ 'financialImpact.findings.saturated.title' | translate }}</p>
+            <p class="insight__title" [class.insight__title--red]="saturated().length > 0" [class.insight__title--green]="saturated().length === 0">{{ 'financialImpact.findings.saturated.title' | translate }}</p>
             <p class="insight__desc">
               @if (saturated().length === 0) {
                 {{ 'financialImpact.findings.saturated.none' | translate: { rate: report()!.saturatedRate } }}

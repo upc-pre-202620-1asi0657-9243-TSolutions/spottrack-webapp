@@ -966,7 +966,8 @@
       "machines": "Purchase price of {{count}} active machines",
       "underusedInvestment": "Barely Used Investment",
       "underusedMachines": "{{count}} machines below {{rate}}% use",
-      "sparePartUnits": "Spare parts used (units)"
+      "sparePartUnits": "Spare parts used (units)",
+      "noCurrency": "Amount as recorded by technicians (no currency)"
     },
     "maintenanceTable": {
       "title": "Maintenance by Machine",

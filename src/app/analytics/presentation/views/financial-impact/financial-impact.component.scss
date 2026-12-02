@@ -147,6 +147,12 @@ $blue       : var(--info);
     color: $muted;
   }
 
+  &__unit {
+    margin: 2px 0 0;
+    font-size: 0.75rem;
+    color: $muted;
+  }
+
   &__value {
     margin: 0;
     // Amounts such as "USD 45,800.00" scale down with the card and wrap without overlapping.
@@ -184,7 +190,8 @@ $blue       : var(--info);
 // ── Charts row ────────────────────────────────────────────────────────────────
 .charts-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  // The maintenance table has five columns: it gets the wider share so machine names do not wrap.
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   gap: 16px;
 }
 
@@ -410,7 +417,11 @@ $blue       : var(--info);
 // ── Responsive ────────────────────────────────────────────────────────────────
 @media (max-width: 1100px) {
   .stat-grid  { grid-template-columns: repeat(2, 1fr); }
-  .charts-row { grid-template-columns: 1fr; }
+}
+
+// Below this width the maintenance table and the cost breakdown stack.
+@media (max-width: 1400px) {
+  .charts-row { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 900px) {
@@ -441,7 +452,7 @@ $blue       : var(--info);
   color: $muted;
 }
 
-.fin-machine  { display: block; font-weight: 600; }
+.fin-machine  { display: block; min-width: 9rem; font-weight: 600; }
 .fin-location { display: block; font-size: 0.75rem; color: $muted; }
 
 .fin-empty {

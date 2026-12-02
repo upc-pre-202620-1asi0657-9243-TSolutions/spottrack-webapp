@@ -966,7 +966,8 @@
       "machines": "Precio de compra de {{count}} equipos activos",
       "underusedInvestment": "Inversión Poco Usada",
       "underusedMachines": "{{count}} equipos por debajo del {{rate}}% de uso",
-      "sparePartUnits": "Repuestos usados (unidades)"
+      "sparePartUnits": "Repuestos usados (unidades)",
+      "noCurrency": "Monto registrado por los técnicos (sin moneda)"
     },
     "maintenanceTable": {
       "title": "Mantenimiento por Equipo",
