@@ -14,6 +14,18 @@ export class AlertsApi {
     return this.http.get<AlertResource[]>(this.alertsUrl);
   }
 
+  markRead(alertId: number): Observable<AlertResource> {
+    return this.http.patch<AlertResource>(`${this.alertsUrl}/${alertId}/read`, {});
+  }
+
+  markUnread(alertId: number): Observable<AlertResource> {
+    return this.http.delete<AlertResource>(`${this.alertsUrl}/${alertId}/read`);
+  }
+
+  markAllRead(): Observable<void> {
+    return this.http.patch<void>(`${this.alertsUrl}/read`, {});
+  }
+
   resolveAlert(alertId: number): Observable<AlertResource> {
     return this.http.patch<AlertResource>(`${this.alertsUrl}/${alertId}/resolve`, {});
   }

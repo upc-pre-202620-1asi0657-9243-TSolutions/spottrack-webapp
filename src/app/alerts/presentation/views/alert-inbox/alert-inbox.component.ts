@@ -227,7 +227,7 @@ export class AlertInboxComponent {
   }
 
   resolveDescription(alert: AppAlert): string {
-    return alert.descriptionKey ? this.translate.instant(alert.descriptionKey) : (alert.description ?? '');
+    return alert.descriptionKey ? this.translate.instant(alert.descriptionKey, alert.descriptionParams) : (alert.description ?? '');
   }
 
   /** Time for today, weekday within the week, short date beyond — like a mail list. */

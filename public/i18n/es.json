@@ -388,14 +388,21 @@
     },
     "backend": {
       "maintenanceThreshold": {
-        "title": "Umbral de mantenimiento alcanzado"
+        "title": "Umbral de mantenimiento alcanzado",
+        "message": "Se alcanzó el umbral de mantenimiento del equipo: requiere mantenimiento preventivo."
       },
       "anomalyReported": {
-        "title": "Anomalía reportada"
+        "title": "Anomalía reportada",
+        "message": "Anomalía reportada: {{description}}"
       },
       "lowStock": {
         "title": "Stock bajo: {{part}} ({{branch}})",
-        "titleGeneric": "Stock bajo de un repuesto"
+        "titleGeneric": "Stock bajo de un repuesto",
+        "message": "Stock bajo de \"{{part}}\" en \"{{branch}}\": quedan {{units}} unidad(es), nivel mínimo {{minimum}}."
+      },
+      "sensorDisconnected": {
+        "title": "Sensor desconectado",
+        "message": "El sensor de movimiento IoT se desconectó de la red."
       }
     },
     "title": "Alertas",

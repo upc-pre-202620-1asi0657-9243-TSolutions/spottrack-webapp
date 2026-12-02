@@ -4,6 +4,40 @@ import { AlertsApi } from '../infrastructure/alerts-api';
 import { AlertResource } from '../infrastructure/alerts-response';
 import { ClientNotificationsApi } from '../../notifications/infrastructure/client-notifications-api';
 
+export type BackendAlertKind = 'MAINTENANCE' | 'SENSOR' | 'ANOMALY' | 'INVENTORY';
+
+const SENSOR_DISCONNECTED = 'IoT motion sensor disconnected from the network.';
+const THRESHOLD_REACHED   = 'Equipment maintenance threshold reached: preventive maintenance required.';
+
+/** What raised the alert; alerts created before the backend tracked the source are told apart by their text. */
+export function alertKindOf(r: Pick<AlertResource, 'source' | 'severity' | 'message'>): BackendAlertKind {
+  if (r.source) return r.source;
+  if (r.message === SENSOR_DISCONNECTED) return 'SENSOR';
+  if (/^Low stock of /.test(r.message)) return 'INVENTORY';
+  if (/^Anomaly reported: /.test(r.message)) return 'ANOMALY';
+  return r.severity === 'WARNING' ? 'MAINTENANCE' : 'ANOMALY';
+}
+
+const ALERT_VIEWS: Record<Exclude<BackendAlertKind, 'INVENTORY'>, { titleKey: string; icon: string; route: string; withEquipment: boolean }> = {
+  MAINTENANCE: { titleKey: 'alerts.backend.maintenanceThreshold.title', icon: 'build',          route: '/maintenance', withEquipment: true },
+  SENSOR:      { titleKey: 'alerts.backend.sensorDisconnected.title',   icon: 'sensors_off',    route: '/iot',         withEquipment: false },
+  ANOMALY:     { titleKey: 'alerts.backend.anomalyReported.title',      icon: 'report_problem', route: '/maintenance', withEquipment: true },
+};
+
+/**
+ * The backend stores alert texts in English; the known ones are shown through i18n keys so they
+ * follow the interface language. Unknown texts are shown as they are.
+ */
+export function describeAlertMessage(message: string): { key: string; params?: Record<string, string> } | null {
+  if (message === SENSOR_DISCONNECTED) return { key: 'alerts.backend.sensorDisconnected.message' };
+  if (message === THRESHOLD_REACHED)   return { key: 'alerts.backend.maintenanceThreshold.message' };
+  const anomaly = /^Anomaly reported: ([\s\S]*)$/.exec(message);
+  if (anomaly) return { key: 'alerts.backend.anomalyReported.message', params: { description: anomaly[1] } };
+  const stock = /^Low stock of "(.+)" at "(.+)": (\d+) unit\(s\) left, minimum level (\d+)\.$/.exec(message);
+  if (stock) return { key: 'alerts.backend.lowStock.message', params: { part: stock[1], branch: stock[2], units: stock[3], minimum: stock[4] } };
+  return null;
+}
+
 export interface AppAlert {
   id: string;
   backendId?: number;       // present only for alerts sourced from the backend
@@ -15,6 +49,7 @@ export interface AppAlert {
   titleParams?: Record<string, string>; // interpolation values for titleKey
   description?: string;
   descriptionKey?: string;
+  descriptionParams?: Record<string, string>; // interpolation values for descriptionKey
   type: 'admin' | 'client' | 'system';
   icon: string;
   date: Date;
@@ -46,38 +81,47 @@ export class AlertsService {
   }
 
   private toAppAlert(r: AlertResource): AppAlert {
-    if (r.source === 'INVENTORY') return this.toLowStockAlert(r);
-    const isWarning = r.severity === 'WARNING';
+    const kind = alertKindOf(r);
+    if (kind === 'INVENTORY') return this.toLowStockAlert(r);
+    const view = ALERT_VIEWS[kind];
+    const text = describeAlertMessage(r.message);
     return {
-      id:          `BE-${r.id}`,
-      backendId:   r.id,
-      severity:    r.severity,
-      titleKey:    isWarning ? 'alerts.backend.maintenanceThreshold.title' : 'alerts.backend.anomalyReported.title',
-      description: r.message,
-      type:        'admin',
-      icon:        isWarning ? 'build' : 'report_problem',
-      date:        new Date(r.createdAt),
-      targetRoute: '/maintenance',
-      targetQuery: { equipment: r.equipmentId },
-      read:        r.isResolved,
+      id:                `BE-${r.id}`,
+      backendId:         r.id,
+      equipmentId:       r.equipmentId,
+      severity:          r.severity,
+      titleKey:          view.titleKey,
+      description:       r.message,
+      descriptionKey:    text?.key,
+      descriptionParams: text?.params,
+      type:              'admin',
+      icon:              view.icon,
+      date:              new Date(r.createdAt),
+      targetRoute:       view.route,
+      targetQuery:       view.withEquipment ? { equipment: r.equipmentId } : undefined,
+      read:              r.read ?? r.isResolved,
     };
   }
 
   /** The backend writes `Low stock of "<part>" at "<branch>": N unit(s) left, minimum level M.` */
   private toLowStockAlert(r: AlertResource): AppAlert {
     const named = /^Low stock of "(.+)" at "(.+)":/.exec(r.message);
+    const text = describeAlertMessage(r.message);
     return {
-      id:          `BE-${r.id}`,
-      backendId:   r.id,
-      severity:    r.severity,
-      titleKey:    named ? 'alerts.backend.lowStock.title' : 'alerts.backend.lowStock.titleGeneric',
-      titleParams: named ? { part: named[1], branch: named[2] } : undefined,
-      description: r.message,
-      type:        'admin',
-      icon:        'inventory_2',
-      date:        new Date(r.createdAt),
-      targetRoute: '/maintenance/spare-parts',
-      read:        r.isResolved,
+      id:                `BE-${r.id}`,
+      backendId:         r.id,
+      equipmentId:       r.equipmentId,
+      severity:          r.severity,
+      titleKey:          named ? 'alerts.backend.lowStock.title' : 'alerts.backend.lowStock.titleGeneric',
+      titleParams:       named ? { part: named[1], branch: named[2] } : undefined,
+      description:       r.message,
+      descriptionKey:    text?.key,
+      descriptionParams: text?.params,
+      type:              'admin',
+      icon:              'inventory_2',
+      date:              new Date(r.createdAt),
+      targetRoute:       '/maintenance/spare-parts',
+      read:              r.read ?? r.isResolved,
     };
   }
 
@@ -134,19 +178,27 @@ export class AlertsService {
   /** Marks one alert read, e.g. when it is opened in the inbox reading pane. */
   markRead(id: string): void {
     const alert = this.alerts().find(a => a.id === id);
-    if (alert) this.syncClientNotificationRead(alert);
-    this.alerts.update(list => list.map(a => a.id === id && !a.read ? { ...a, read: true } : a));
+    if (!alert || alert.read) return;
+    this.syncClientNotificationRead(alert);
+    // Saved in the backend so it stays read after a reload (older backends answer 404: local only).
+    if (alert.backendId) this.api.markRead(alert.backendId).subscribe({ error: () => {} });
+    this.alerts.update(list => list.map(a => a.id === id ? { ...a, read: true } : a));
   }
 
   /** Flags an alert as unread again, e.g. to come back to it later. */
   markUnread(id: string): void {
-    this.alerts.update(list => list.map(a => a.id === id && a.read ? { ...a, read: false } : a));
+    const alert = this.alerts().find(a => a.id === id);
+    if (!alert || !alert.read) return;
+    if (alert.backendId) this.api.markUnread(alert.backendId).subscribe({ error: () => {} });
+    this.alerts.update(list => list.map(a => a.id === id ? { ...a, read: false } : a));
   }
 
   // Only marks alerts that belong to the given role as read
   markReadForRole(role: 'admin' | 'client'): void {
     if (role === 'client') {
       this.alerts().filter(a => a.type === 'client').forEach(a => this.syncClientNotificationRead(a));
+    } else if (this.alerts().some(a => a.backendId && !a.read)) {
+      this.api.markAllRead().subscribe({ error: () => {} });
     }
     this.alerts.update(list =>
       list.map(a => {

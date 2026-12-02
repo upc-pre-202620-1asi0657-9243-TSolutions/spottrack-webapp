@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TranslateModule } from '@ngx-translate/core';
-import { AlertsService } from './alerts.service';
+import { alertKindOf, AlertsService, describeAlertMessage } from './alerts.service';
 import { environment } from '../../../environments/environment';
 
 describe('AlertsService backend alerts', () => {
@@ -57,5 +57,77 @@ describe('AlertsService backend alerts', () => {
 
     expect(service.alerts()[0].titleKey).toBe('alerts.backend.lowStock.titleGeneric');
     expect(service.alerts()[0].titleParams).toBeUndefined();
+  });
+});
+
+describe('AlertsService alert kinds and texts', () => {
+  const base = { equipmentId: 'eq-1', isResolved: false, createdAt: '2026-12-01T10:00:00Z' };
+  let http: HttpTestingController;
+
+  function load(alerts: unknown[]): AlertsService {
+    TestBed.configureTestingModule({
+      imports: [TranslateModule.forRoot()],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const service = TestBed.inject(AlertsService);
+    http = TestBed.inject(HttpTestingController);
+    http.expectOne(`${environment.apiBase}/alerts`).flush(alerts);
+    return service;
+  }
+
+  it('titles a disconnected sensor as a sensor alert, not a maintenance threshold', () => {
+    const service = load([
+      { ...base, id: 26, severity: 'WARNING', source: 'SENSOR', message: 'IoT motion sensor disconnected from the network.' },
+      { ...base, id: 27, severity: 'WARNING', message: 'IoT motion sensor disconnected from the network.' },
+    ]);
+    for (const alert of service.alerts()) {
+      expect(alert.titleKey).toBe('alerts.backend.sensorDisconnected.title');
+      expect(alert.descriptionKey).toBe('alerts.backend.sensorDisconnected.message');
+      expect(alert.icon).toBe('sensors_off');
+      expect(alert.targetRoute).toBe('/iot');
+    }
+  });
+
+  it('translates known backend texts and keeps their values', () => {
+    expect(describeAlertMessage('Anomaly reported: Ruido metálico')).toEqual({
+      key: 'alerts.backend.anomalyReported.message', params: { description: 'Ruido metálico' },
+    });
+    expect(describeAlertMessage('Low stock of "Belt" at "Sede": 3 unit(s) left, minimum level 5.')).toEqual({
+      key: 'alerts.backend.lowStock.message', params: { part: 'Belt', branch: 'Sede', units: '3', minimum: '5' },
+    });
+    expect(describeAlertMessage('Something new')).toBeNull();
+  });
+
+  it('tells legacy alerts apart by their text', () => {
+    expect(alertKindOf({ severity: 'CRITICAL', message: 'Anomaly reported: x' })).toBe('ANOMALY');
+    expect(alertKindOf({ severity: 'WARNING', message: 'Low stock of "a" at "b": 1 unit(s) left, minimum level 2.' })).toBe('INVENTORY');
+    expect(alertKindOf({ severity: 'WARNING', message: 'Equipment maintenance threshold reached: preventive maintenance required.' })).toBe('MAINTENANCE');
+  });
+
+  it('starts from the read state saved in the backend', () => {
+    const service = load([{ ...base, id: 5, severity: 'WARNING', source: 'SENSOR', message: 'x', read: true }]);
+    expect(service.alerts()[0].read).toBe(true);
+  });
+
+  it('saves read, unread and mark-all in the backend', () => {
+    const service = load([
+      { ...base, id: 5, severity: 'WARNING', source: 'SENSOR', message: 'x' },
+      { ...base, id: 6, severity: 'WARNING', source: 'SENSOR', message: 'y' },
+    ]);
+    service.markRead('BE-5');
+    http.expectOne(r => r.method === 'PATCH' && r.url === `${environment.apiBase}/alerts/5/read`).flush({});
+    service.markUnread('BE-5');
+    http.expectOne(r => r.method === 'DELETE' && r.url === `${environment.apiBase}/alerts/5/read`).flush({});
+    service.markReadForRole('admin');
+    http.expectOne(r => r.method === 'PATCH' && r.url === `${environment.apiBase}/alerts/read`).flush(null);
+    expect(service.alerts().every(a => a.read)).toBe(true);
+    http.verify();
+  });
+
+  it('keeps the local read state when an older backend has no read endpoint', () => {
+    const service = load([{ ...base, id: 5, severity: 'WARNING', source: 'SENSOR', message: 'x' }]);
+    service.markRead('BE-5');
+    http.expectOne(`${environment.apiBase}/alerts/5/read`).flush({}, { status: 404, statusText: 'Not Found' });
+    expect(service.alerts()[0].read).toBe(true);
   });
 });

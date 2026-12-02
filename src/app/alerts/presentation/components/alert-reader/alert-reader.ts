@@ -32,6 +32,6 @@ export class AlertReaderComponent {
 
   readonly description = computed(() => {
     const a = this.alert();
-    return a.descriptionKey ? this.translate.instant(a.descriptionKey) : (a.description ?? '');
+    return a.descriptionKey ? this.translate.instant(a.descriptionKey, a.descriptionParams) : (a.description ?? '');
   });
 }

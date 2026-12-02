@@ -388,14 +388,21 @@
     },
     "backend": {
       "maintenanceThreshold": {
-        "title": "Maintenance Threshold Reached"
+        "title": "Maintenance Threshold Reached",
+        "message": "Equipment maintenance threshold reached: preventive maintenance required."
       },
       "anomalyReported": {
-        "title": "Anomaly Reported"
+        "title": "Anomaly Reported",
+        "message": "Anomaly reported: {{description}}"
       },
       "lowStock": {
         "title": "Low stock: {{part}} ({{branch}})",
-        "titleGeneric": "Low spare part stock"
+        "titleGeneric": "Low spare part stock",
+        "message": "Low stock of \"{{part}}\" at \"{{branch}}\": {{units}} unit(s) left, minimum level {{minimum}}."
+      },
+      "sensorDisconnected": {
+        "title": "Sensor Disconnected",
+        "message": "IoT motion sensor disconnected from the network."
       }
     },
     "title": "Alerts",
