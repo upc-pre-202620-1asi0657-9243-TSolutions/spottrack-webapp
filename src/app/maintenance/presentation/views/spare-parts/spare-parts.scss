@@ -31,6 +31,8 @@ $amber:   var(--warning);
   &--error { border-color: $red; } }
 .sp-hint { display: flex; gap: 8px; align-items: flex-start; color: $muted; font-size: .8rem; margin: 0; mat-icon { font-size: 18px; width: 18px; height: 18px; } }
 .sp-muted { color: $muted; font-size: .85rem; }
+.sp-form-error { display: flex; gap: 6px; align-items: flex-start; margin: 0; color: $red; font-size: .8rem; font-weight: 600;
+  mat-icon { font-size: 18px; width: 18px; height: 18px; flex-shrink: 0; } }
 
 .sp-notice { display: flex; gap: 12px; align-items: center; border-radius: 8px; padding: 12px 14px; font-size: .85rem;
   &--warning { background: var(--warning-soft); border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent); color: $amber; }

@@ -1146,6 +1146,16 @@
         "USAGE": "Usage",
         "RESTOCK": "Restock",
         "ADJUSTMENT": "Adjustment"
+      },
+      "errors": {
+        "nameRequired": "Enter the name of the spare part.",
+        "nameTooLong": "The name is too long.",
+        "stockInvalid": "Initial stock must be a whole number, 0 or more.",
+        "minimumInvalid": "Minimum level must be a whole number, 0 or more.",
+        "reasonRequired": "Enter the reason for the adjustment.",
+        "amount_restock": "Enter how many units arrived: a whole number, 1 or more.",
+        "amount_minimum": "The minimum level must be a whole number, 0 or more.",
+        "amount_adjust": "Enter a whole number other than 0 that does not leave the stock below 0."
       }
     },
     "blocks": {

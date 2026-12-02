@@ -59,6 +59,25 @@ describe('SparePartsComponent', () => {
     expect(fixture.componentInstance.createTouched()).toBe(true);
   });
 
+  it('says why an empty or negative stock blocks the new part instead of doing nothing', () => {
+    loadParts();
+    const c = fixture.componentInstance;
+    c.newName.set('Belt');
+    c.newStock.set(null as unknown as number);
+    c.create();
+    fixture.detectChanges();
+
+    http.expectNone(r => r.method === 'POST');
+    const alert = (fixture.nativeElement as HTMLElement).querySelector('.sp-form-error');
+    expect(alert?.textContent).toContain('maintenance.spareParts.errors.stockInvalid');
+
+    c.newStock.set(-4);
+    expect(c.createErrorKey()).toBe('maintenance.spareParts.errors.stockInvalid');
+    c.newStock.set(2);
+    c.newMinimum.set(-1);
+    expect(c.createErrorKey()).toBe('maintenance.spareParts.errors.minimumInvalid');
+  });
+
   it('creates a part in the selected branch and resets the form', () => {
     loadParts();
     const c = fixture.componentInstance;

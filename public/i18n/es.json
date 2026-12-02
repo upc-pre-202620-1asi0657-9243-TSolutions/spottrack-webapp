@@ -1146,6 +1146,16 @@
         "USAGE": "Uso",
         "RESTOCK": "Reabastecimiento",
         "ADJUSTMENT": "Ajuste"
+      },
+      "errors": {
+        "nameRequired": "Ingresa el nombre del repuesto.",
+        "nameTooLong": "El nombre es demasiado largo.",
+        "stockInvalid": "El stock inicial debe ser un número entero, 0 o más.",
+        "minimumInvalid": "El nivel mínimo debe ser un número entero, 0 o más.",
+        "reasonRequired": "Ingresa el motivo del ajuste.",
+        "amount_restock": "Ingresa cuántas unidades llegaron: un número entero, 1 o más.",
+        "amount_minimum": "El nivel mínimo debe ser un número entero, 0 o más.",
+        "amount_adjust": "Ingresa un número entero distinto de 0 que no deje el stock por debajo de 0."
       }
     },
     "blocks": {

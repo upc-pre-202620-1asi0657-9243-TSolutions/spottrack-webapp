@@ -49,6 +49,27 @@ export class SparePartsComponent {
     && this.isWhole(this.newMinimum()) && this.newMinimum() >= 0
   );
 
+  /** First problem of the new-part form, shown under it so a blocked submit is never silent. */
+  readonly createErrorKey = computed<string | null>(() => {
+    const name = this.newName().trim();
+    if (!name) return 'maintenance.spareParts.errors.nameRequired';
+    if (name.length > SPARE_PART_NAME_MAX) return 'maintenance.spareParts.errors.nameTooLong';
+    if (!this.isWhole(this.newStock()) || this.newStock() < 0) return 'maintenance.spareParts.errors.stockInvalid';
+    if (!this.isWhole(this.newMinimum()) || this.newMinimum() < 0) return 'maintenance.spareParts.errors.minimumInvalid';
+    return null;
+  });
+
+  /** Same for the restock / adjust / minimum panel. */
+  readonly actionErrorKey = computed<string | null>(() => {
+    const t = this.target();
+    if (!t || this.actionValid()) return null;
+    if (t.action === 'adjust' && this.isWhole(this.amount()) && this.amount() !== 0
+        && t.part.quantityOnHand + (this.amount() ?? 0) >= 0 && !this.reason().trim()) {
+      return 'maintenance.spareParts.errors.reasonRequired';
+    }
+    return `maintenance.spareParts.errors.amount_${t.action}`;
+  });
+
   readonly actionValid = computed(() => {
     const t = this.target();
     const n = this.amount();

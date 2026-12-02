@@ -85,6 +85,9 @@
                       </div>
                       <p class="sp-hint">{{ 'maintenance.spareParts.adjustHint' | translate }}</p>
                     }
+                    @if (actionTouched() && actionErrorKey(); as key) {
+                      <p class="sp-form-error" role="alert"><mat-icon>error_outline</mat-icon>{{ key | translate }}</p>
+                    }
                     <div class="sp-panel__foot">
                       <button type="button" class="sp-link sp-link--muted" (click)="cancelAction()">{{ 'maintenance.spareParts.cancel' | translate }}</button>
                       <button type="button" class="sp-btn" [disabled]="store.saving()" (click)="confirmAction()">{{ 'maintenance.spareParts.confirm' | translate }}</button>
@@ -132,17 +135,20 @@
         <div class="sp-field">
           <label class="sp-label" for="sp-stock">{{ 'maintenance.spareParts.initialStock' | translate }}</label>
           <input id="sp-stock" class="sp-input" type="number" min="0" step="1" name="stock"
-                 [class.sp-input--error]="createTouched() && !(newStock() >= 0)"
+                 [class.sp-input--error]="createTouched() && createErrorKey() === 'maintenance.spareParts.errors.stockInvalid'"
                  [ngModel]="newStock()" (ngModelChange)="newStock.set($event)" />
         </div>
         <div class="sp-field">
           <label class="sp-label" for="sp-min">{{ 'maintenance.spareParts.minimum' | translate }}</label>
           <input id="sp-min" class="sp-input" type="number" min="0" step="1" name="minimum"
-                 [class.sp-input--error]="createTouched() && !(newMinimum() >= 0)"
+                 [class.sp-input--error]="createTouched() && createErrorKey() === 'maintenance.spareParts.errors.minimumInvalid'"
                  [ngModel]="newMinimum()" (ngModelChange)="newMinimum.set($event)" />
         </div>
       </div>
       <p class="sp-hint"><mat-icon>info</mat-icon>{{ 'maintenance.spareParts.minimumHint' | translate }}</p>
+      @if (createTouched() && createErrorKey(); as key) {
+        <p class="sp-form-error" role="alert"><mat-icon>error_outline</mat-icon>{{ key | translate }}</p>
+      }
       <div class="sp-footer">
         <button type="submit" class="sp-btn" [disabled]="store.saving() || !branchId()">
           <mat-icon>add</mat-icon>
