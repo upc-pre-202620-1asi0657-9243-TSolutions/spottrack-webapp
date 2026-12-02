@@ -699,15 +699,22 @@
 .pin-pending .pin-ring   { border-color: rgba(156,39,176,0.5); }
 
 /* Pin label */
+/* Never wider than its pin, so neighbouring labels cannot run into each other: long names wrap
+   to two lines and the rest is cut with an ellipsis (the full name is in the title). */
 .pin-label {
   font-size: 10px;
   font-weight: 500;
+  line-height: 1.2;
   color: var(--text-muted);
   text-align: center;
-  white-space: nowrap;
-  max-width: 82px;
+  width: 100%;
+  max-width: 100%;
   overflow: hidden;
-  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
   pointer-events: none;
   text-shadow: 0 1px 3px var(--shadow-sm);
   letter-spacing: 0.2px;
@@ -946,10 +953,8 @@
   color: rgba(210, 225, 255, 0.80);
   font-size: 9.5px;
   text-align: center;
-  white-space: nowrap;
-  max-width: 70px;
+  max-width: 100%;
   overflow: hidden;
-  text-overflow: ellipsis;
   text-shadow:
     0 0 8px rgba(0, 0, 0, 1),
     0 0 4px rgba(0, 0, 0, 0.9),
@@ -1347,7 +1352,7 @@
   .zone-empty-hint { grid-column: 1 / -1; }
 
   .zone-pin, .blueprint-pin, .heat-ghost-pin { width: 68px; }
-  .pin-label, .heat-pin-label { max-width: 68px; }
+  .pin-label, .heat-pin-label { max-width: 100%; }
 
   /* Support rooms: compact 2 × 2 tiles under the training floor */
   .support-block {
