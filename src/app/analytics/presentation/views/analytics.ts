@@ -20,6 +20,7 @@ import { PaginatorComponent, paginate } from '../../../shared/presentation/compo
 import { CsvCell, downloadCsv } from '../../application/csv';
 import { gymTime, gymToday, MAX_RANGE_DAYS } from '../../application/gym-calendar';
 import { autoRefresh } from '../../application/auto-refresh';
+import { ClipboardService } from '../../../shared/application/clipboard.service';
 
 @Component({
   selector: 'app-analytics',
@@ -44,6 +45,7 @@ import { autoRefresh } from '../../application/auto-refresh';
   styleUrl:    './analytics.scss',
 })
 export class AnalyticsComponent implements OnInit {
+  private readonly clipboard = inject(ClipboardService);
   private readonly store         = inject(AnalyticsStore);
   private readonly adminGymStore = inject(AdminGymStore);
   readonly zoneStore             = inject(ZoneStore);
@@ -297,7 +299,7 @@ export class AnalyticsComponent implements OnInit {
 
   relocationMenu(machine: string): ContextMenuItem[] {
     return [
-      { label: this.t('analytics.menu.copyMachine'), icon: 'content_copy', action: () => navigator.clipboard.writeText(machine) },
+      { label: this.t('analytics.menu.copyMachine'), icon: 'content_copy', action: () => this.clipboard.copyWithFeedback(machine) },
       { label: '', icon: '', separator: true, action: () => {} },
       { label: this.t('analytics.exportCsv'),        icon: 'download',     action: () => this.exportCsv() },
     ];

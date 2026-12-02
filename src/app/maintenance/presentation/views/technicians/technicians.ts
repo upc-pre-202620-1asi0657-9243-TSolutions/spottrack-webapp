@@ -9,6 +9,7 @@ import { MaintenanceStore } from '../../../application/maintenance.store';
 import { EquipmentStore } from '../../../../gym/application/equipment.store';
 import { MaintenanceTicket, TicketStatus } from '../../../domain/model/maintenance-ticket.entity';
 import { PaginatorComponent, paginate } from '../../../../shared/presentation/components/paginator/paginator';
+import { ClipboardService } from '../../../../shared/application/clipboard.service';
 
 export type WorkloadFilter = 'all' | 'available' | 'assigned' | 'busy';
 export type TechnicianSort = 'name' | 'workload' | 'completed';
@@ -36,6 +37,7 @@ interface TechnicianRow {
   styleUrl: './technicians.scss',
 })
 export class TechniciansComponent {
+  private readonly clipboard = inject(ClipboardService);
   private readonly router  = inject(Router);
   readonly technicianStore = inject(TechnicianStore);
   readonly maintenanceStore = inject(MaintenanceStore);
@@ -176,7 +178,7 @@ export class TechniciansComponent {
 
   openTechnician(id: string): void { this.router.navigate(['/technicians', id]); }
 
-  copyId(id: string): void { navigator.clipboard.writeText(id); }
+  copyId(id: string): void { this.clipboard.copyWithFeedback(id); }
 
   setView(view: TechnicianView): void {
     this.view.set(view);

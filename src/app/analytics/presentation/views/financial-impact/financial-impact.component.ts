@@ -12,6 +12,7 @@ import { ContextMenuItem } from '../../../../shared/application/context-menu.ser
 import { PaginatorComponent, paginate } from '../../../../shared/presentation/components/paginator/paginator';
 import { CsvCell, downloadCsv } from '../../../application/csv';
 import { gymToday } from '../../../application/gym-calendar';
+import { ClipboardService } from '../../../../shared/application/clipboard.service';
 
 @Component({
   selector: 'app-financial-impact',
@@ -29,6 +30,8 @@ import { gymToday } from '../../../application/gym-calendar';
   styleUrl:    './financial-impact.component.scss',
 })
 export class FinancialImpactComponent {
+
+  private readonly clipboard = inject(ClipboardService);
 
   private readonly store         = inject(FinancialImpactStore);
   private readonly adminGymStore = inject(AdminGymStore);
@@ -164,7 +167,7 @@ export class FinancialImpactComponent {
 
   rowMenu(machine: string): ContextMenuItem[] {
     return [
-      { label: this.t('financialImpact.menu.copyMachine'), icon: 'content_copy', action: () => navigator.clipboard.writeText(machine) },
+      { label: this.t('financialImpact.menu.copyMachine'), icon: 'content_copy', action: () => this.clipboard.copyWithFeedback(machine) },
       { label: '', icon: '', separator: true, action: () => {} },
       { label: this.t('financialImpact.exportCsv'),        icon: 'download',     action: () => this.exportCsv() },
     ];

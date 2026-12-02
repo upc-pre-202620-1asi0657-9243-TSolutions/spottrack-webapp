@@ -1880,6 +1880,8 @@
   },
   "common": {
     "confirm": "Confirm",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "copied": "Copied to the clipboard.",
+    "copyFailed": "Could not copy automatically. Select and copy it: {{text}}"
   }
 }

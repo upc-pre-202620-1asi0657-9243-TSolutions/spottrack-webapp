@@ -10,6 +10,7 @@ import { Routine } from '../../../domain/model/routine.entity';
 import { RoutineSession, RoutineSessionStatus } from '../../../domain/model/routine-session.entity';
 import { ContextMenuDirective } from '../../../../shared/presentation/directives/context-menu.directive';
 import { ContextMenuItem } from '../../../../shared/application/context-menu.service';
+import { ClipboardService } from '../../../../shared/application/clipboard.service';
 
 export type RoutineFilter = 'all' | 'active' | 'new';
 
@@ -46,6 +47,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
   styleUrl: './routine-list.component.css',
 })
 export class RoutineListComponent {
+  private readonly clipboard = inject(ClipboardService);
   readonly store         = inject(RoutinesStore);
   readonly sessionsStore = inject(RoutineSessionsStore);
 
@@ -135,7 +137,7 @@ export class RoutineListComponent {
     return [
       { label: 'New routine',        icon: 'add',          action: () => this.openModal() },
       { label: '', icon: '', separator: true, action: () => {} },
-      { label: 'Copy routine name',  icon: 'content_copy', action: () => navigator.clipboard.writeText(r.routineName) },
+      { label: 'Copy routine name',  icon: 'content_copy', action: () => this.clipboard.copyWithFeedback(r.routineName) },
     ];
   }
 

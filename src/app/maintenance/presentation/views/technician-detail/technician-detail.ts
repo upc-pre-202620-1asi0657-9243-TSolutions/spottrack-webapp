@@ -11,6 +11,7 @@ import { MaintenanceStore } from '../../../application/maintenance.store';
 import { EquipmentStore } from '../../../../gym/application/equipment.store';
 import { MaintenanceTicket, TicketPriority, TicketStatus } from '../../../domain/model/maintenance-ticket.entity';
 import { PaginatorComponent, paginate } from '../../../../shared/presentation/components/paginator/paginator';
+import { ClipboardService } from '../../../../shared/application/clipboard.service';
 
 export type TicketTab = 'active' | 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'all';
 export type TicketSort = 'newest' | 'oldest' | 'priority';
@@ -34,6 +35,7 @@ const PRIORITY_RANK: Record<TicketPriority, number> = {
   styleUrl: './technician-detail.scss',
 })
 export class TechnicianDetailComponent {
+  private readonly clipboard = inject(ClipboardService);
   private readonly router  = inject(Router);
   readonly technicianStore = inject(TechnicianStore);
   readonly maintenanceStore = inject(MaintenanceStore);
@@ -147,5 +149,5 @@ export class TechnicianDetailComponent {
     this.router.navigate(['/maintenance'], { queryParams: { ticket: t.id } });
   }
 
-  copyId(): void { navigator.clipboard.writeText(this.id()); }
+  copyId(): void { this.clipboard.copyWithFeedback(this.id()); }
 }

@@ -16,6 +16,7 @@ import { ContextMenuDirective } from '../../../shared/presentation/directives/co
 import { ContextMenuItem } from '../../../shared/application/context-menu.service';
 import { PaginatorComponent, paginate } from '../../../shared/presentation/components/paginator/paginator';
 import { TicketDetailComponent } from '../components/ticket-detail/ticket-detail';
+import { ClipboardService } from '../../../shared/application/clipboard.service';
 
 type ModalMode = 'detail' | 'complete' | 'log' | null;
 export type TicketView = 'board' | 'list';
@@ -30,6 +31,7 @@ const VIEW_STORAGE_KEY = 'spottrack.maintenance.view';
   styleUrl:    './maintenance.scss',
 })
 export class MaintenanceComponent {
+  private readonly clipboard = inject(ClipboardService);
   readonly store            = inject(MaintenanceStore);
   readonly equipmentStore   = inject(EquipmentStore);
   readonly technicianStore  = inject(TechnicianStore);
@@ -277,7 +279,7 @@ export class MaintenanceComponent {
       { label: 'Move to In progress', icon: 'play_arrow', action: () => this.requestMove(t, TicketStatus.IN_PROGRESS) },
       { label: '', icon: '', separator: true, action: () => {} },
       { label: 'View log',      icon: 'history',      action: () => this.openLogModal(t) },
-      { label: 'Copy ticket ID', icon: 'content_copy', action: () => navigator.clipboard.writeText(this.ticketId(t)) },
+      { label: 'Copy ticket ID', icon: 'content_copy', action: () => this.clipboard.copyWithFeedback(this.ticketId(t)) },
     ];
   }
 
@@ -288,7 +290,7 @@ export class MaintenanceComponent {
       { label: 'Move back to Pending', icon: 'undo', action: () => this.requestMove(t, TicketStatus.OPEN) },
       { label: '', icon: '', separator: true, action: () => {} },
       { label: 'View log',      icon: 'history',      action: () => this.openLogModal(t) },
-      { label: 'Copy ticket ID', icon: 'content_copy', action: () => navigator.clipboard.writeText(this.ticketId(t)) },
+      { label: 'Copy ticket ID', icon: 'content_copy', action: () => this.clipboard.copyWithFeedback(this.ticketId(t)) },
     ];
   }
 
@@ -296,7 +298,7 @@ export class MaintenanceComponent {
     return [
       { label: 'View details',  icon: 'open_in_full', action: () => this.openDetail(t) },
       { label: 'View log',      icon: 'history',      action: () => this.openLogModal(t) },
-      { label: 'Copy ticket ID', icon: 'content_copy', action: () => navigator.clipboard.writeText(this.ticketId(t)) },
+      { label: 'Copy ticket ID', icon: 'content_copy', action: () => this.clipboard.copyWithFeedback(this.ticketId(t)) },
     ];
   }
 }

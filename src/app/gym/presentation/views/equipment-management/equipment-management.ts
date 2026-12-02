@@ -20,6 +20,7 @@ import { ContextMenuDirective } from '../../../../shared/presentation/directives
 import { ContextMenuItem } from '../../../../shared/application/context-menu.service';
 import { PaginatorComponent, paginate } from '../../../../shared/presentation/components/paginator/paginator';
 import { ConfirmService } from '../../../../shared/application/confirm.service';
+import { ClipboardService } from '../../../../shared/application/clipboard.service';
 
 export interface EquipmentRow {
   uuid:                 string;
@@ -57,6 +58,7 @@ export interface EquipmentRow {
   styleUrl: './equipment-management.scss',
 })
 export class EquipmentManagementComponent {
+  private readonly clipboard = inject(ClipboardService);
   private router         = inject(Router);
   private store          = inject(EquipmentStore);
   private adminGymStore  = inject(AdminGymStore);
@@ -185,7 +187,7 @@ export class EquipmentManagementComponent {
       { label: 'Decommission',  icon: 'delete',       action: () => this.decommissionEquipment(row.uuid, row.name) },
       { label: '', icon: '', separator: true, action: () => {} },
       { label: 'New ticket',    icon: 'build',        action: () => this.router.navigate(['/maintenance/new-ticket'], { queryParams: { equipment: row.uuid } }) },
-      { label: 'Copy ID',       icon: 'content_copy', action: () => navigator.clipboard.writeText(row.uuid) },
+      { label: 'Copy ID',       icon: 'content_copy', action: () => this.clipboard.copyWithFeedback(row.uuid) },
     ];
   }
 }

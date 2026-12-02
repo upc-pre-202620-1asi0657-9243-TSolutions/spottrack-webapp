@@ -11,6 +11,7 @@ import { TechnicianStore } from '../../../../settings/application/technician.sto
 import { MaintenanceTicket, TicketPriority, TicketStatus, TicketType } from '../../../domain/model/maintenance-ticket.entity';
 import { MaintenanceLogResource } from '../../../infrastructure/maintenance-response';
 import { TicketChanges } from '../../../infrastructure/maintenance-api';
+import { ClipboardService } from '../../../../shared/application/clipboard.service';
 
 interface ActivityItem {
   icon:   string;
@@ -47,6 +48,7 @@ export const TYPE_ICONS: Record<TicketType, string> = {
   styleUrl: './ticket-detail.scss',
 })
 export class TicketDetailComponent {
+  private readonly clipboard = inject(ClipboardService);
   readonly store           = inject(MaintenanceStore);
   readonly equipmentStore  = inject(EquipmentStore);
   readonly technicianStore = inject(TechnicianStore);
@@ -190,7 +192,7 @@ export class TicketDetailComponent {
     this.editingDescription.set(false);
   }
 
-  copyId(): void { navigator.clipboard.writeText(this.ticket().id); }
+  copyId(): void { this.clipboard.copyWithFeedback(this.ticket().id); }
 
   private save(change: Partial<TicketChanges>): void {
     const t = this.ticket();

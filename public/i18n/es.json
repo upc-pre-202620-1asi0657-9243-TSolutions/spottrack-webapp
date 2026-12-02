@@ -1880,6 +1880,8 @@
   },
   "common": {
     "confirm": "Confirmar",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "copied": "Copiado al portapapeles.",
+    "copyFailed": "No se pudo copiar automáticamente. Selecciónalo y cópialo: {{text}}"
   }
 }
