@@ -10,7 +10,7 @@ import { UsageHeatmapStore } from '../../analytics/application/usage-heatmap.sto
 import { FinancialImpactStore } from '../../analytics/application/financial-impact.store';
 import { DashboardStore } from '../../dashboard/application/dashboard.store';
 import { AlertsStore } from '../../alerts/application/alerts.store';
-import { User, UserRole } from '../domain/model/user.model';
+import { homeRouteFor, User, UserRole } from '../domain/model/user.model';
 
 const TOKEN_KEY   = 'spottrack_token';
 const USER_KEY    = 'spottrack_user';
@@ -80,6 +80,8 @@ export class AuthStore {
   readonly isAdmin          = computed(() => this.userSignal()?.role === UserRole.ADMIN);
   readonly isClient         = computed(() => this.userSignal()?.role === UserRole.CLIENT);
   readonly isTechnician     = computed(() => this.userSignal()?.role === UserRole.TECHNICIAN);
+  /** Landing page of the signed-in user's role; the login page when nobody is signed in. */
+  readonly homeRoute        = computed(() => homeRouteFor(this.tokenSignal() ? this.userSignal()?.role : undefined));
 
   readonly pendingBusinessData    = this.pendingBusinessDataSignal.asReadonly();
   readonly pendingBusinessLoading = this.pendingBusinessLoadingSignal.asReadonly();
@@ -116,12 +118,7 @@ export class AuthStore {
             } else if (role === UserRole.ADMIN) {
               this.adminGymStore.load();
             }
-            const targetRoute = role === UserRole.ADMIN
-              ? '/dashboard'
-              : role === UserRole.TECHNICIAN
-                ? '/technician/tickets'
-                : '/map';
-            this.router.navigate([targetRoute]);
+            this.router.navigate([homeRouteFor(role)]);
           },
           error: () => {
             // getUser failed — clear session and show error

@@ -1,4 +1,6 @@
- import { Routes } from '@angular/router';
+ import { inject } from '@angular/core';
+import { Routes } from '@angular/router';
+import { AuthStore } from './auth/application/auth.store';
 import { Layout } from './shared/presentation/components/layout/layout';
 import { equipmentRoutes } from './gym/presentation/views/equipment.routes';
 import { analyticsRoutes } from './analytics/analytics.routes';
@@ -200,5 +202,6 @@ export const routes: Routes = [
       },
     ],
   },
-  { path: '**', redirectTo: 'login' },
+  // Unknown URLs land on the signed-in user's home instead of looking like a logout.
+  { path: '**', redirectTo: () => inject(AuthStore).homeRoute() },
 ];

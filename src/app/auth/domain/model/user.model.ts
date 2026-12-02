@@ -4,6 +4,16 @@ export enum UserRole {
   TECHNICIAN = 'ROLE_TECHNICIAN',
 }
 
+/** Landing page of each role; anyone else goes to the login page. */
+export function homeRouteFor(role: UserRole | null | undefined): string {
+  switch (role) {
+    case UserRole.ADMIN:      return '/dashboard';
+    case UserRole.TECHNICIAN: return '/technician/tickets';
+    case UserRole.CLIENT:     return '/map';
+    default:                  return '/login';
+  }
+}
+
 export interface User {
   id:    number;
   email: string;

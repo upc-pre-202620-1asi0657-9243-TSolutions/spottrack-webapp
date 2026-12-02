@@ -26,9 +26,9 @@ export class LoginComponent {
 
   constructor() {
     effect(() => {
-      if (this.auth.isAuthenticated()) {
-        const dest = this.auth.isAdmin() ? '/dashboard' : '/map';
-        this.router.navigate([dest]);
+      // Wait for the role: right after sign-in the token exists before the user details arrive.
+      if (this.auth.isAuthenticated() && this.auth.currentUser()) {
+        this.router.navigate([this.auth.homeRoute()]);
       }
     });
   }
