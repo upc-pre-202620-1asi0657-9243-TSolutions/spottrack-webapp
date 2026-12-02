@@ -1425,7 +1425,13 @@
       "changePassword": "Change Password",
       "logout": "Log Out"
     },
-    "saveChanges": "Save Changes"
+    "saveChanges": "Save Changes",
+    "technician": {
+      "title": "My Profile",
+      "roleBadge": "Technician",
+      "name": "Name",
+      "personalDesc": "Your gym administrator manages your name and access. Email is tied to your account and cannot be changed here."
+    }
   },
   "dashboardAdmin": {
     "kpis": {

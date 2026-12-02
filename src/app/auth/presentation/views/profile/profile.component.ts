@@ -99,11 +99,16 @@ export class ProfileComponent implements OnInit {
   }
 
   goBack(): void {
-    this.router.navigate(['/map']);
+    this.router.navigate([this.authStore.homeRoute()]);
   }
 
-  readonly currentUser = this.authStore.currentUser;
-  readonly isAdmin     = this.authStore.isAdmin;
+  readonly currentUser  = this.authStore.currentUser;
+  readonly isAdmin      = this.authStore.isAdmin;
+  readonly isTechnician = this.authStore.isTechnician;
+
+  /** i18n prefix of the role shown in the page title and badge. */
+  readonly roleKey = computed(() =>
+    this.isAdmin() ? 'admin' : this.isTechnician() ? 'technician' : 'client');
 
   readonly profile        = this.profileStore.profile;
 
@@ -130,6 +135,9 @@ export class ProfileComponent implements OnInit {
       if (!this.membershipStore.myMembership()) {
         this.membershipStore.loadMyMembership();
       }
+    } else if (this.isTechnician()) {
+      // Technicians have no client profile or gym association; their name comes from the roster.
+      this.profileStore.loadTechnicianProfile(this.currentUser()?.email ?? '');
     } else {
       this.profileStore.loadClientProfile();
       this.gymListStore.load();

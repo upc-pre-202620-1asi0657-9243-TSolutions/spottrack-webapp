@@ -1425,7 +1425,13 @@
       "changePassword": "Cambiar Contraseña",
       "logout": "Cerrar Sesión"
     },
-    "saveChanges": "Guardar Cambios"
+    "saveChanges": "Guardar Cambios",
+    "technician": {
+      "title": "Mi perfil",
+      "roleBadge": "Técnico",
+      "name": "Nombre",
+      "personalDesc": "El administrador de tu gimnasio gestiona tu nombre y tu acceso. El correo está vinculado a tu cuenta y no se puede cambiar aquí."
+    }
   },
   "dashboardAdmin": {
     "kpis": {

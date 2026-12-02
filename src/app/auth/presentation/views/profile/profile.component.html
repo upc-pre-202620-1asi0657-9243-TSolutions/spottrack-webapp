@@ -7,7 +7,7 @@
         <mat-icon>arrow_back</mat-icon>
       </button>
     }
-    <h1 class="pf-header__title">{{ (isAdmin() ? 'profile.admin.title' : 'profile.client.title') | translate }}</h1>
+    <h1 class="pf-header__title">{{ 'profile.' + roleKey() + '.title' | translate }}</h1>
   </header>
 
   <section class="pf-card pf-identity">
@@ -16,13 +16,39 @@
       <h2 class="pf-identity__name">{{ profile()?.fullName || currentUser()?.email }}</h2>
       <p class="pf-identity__email">{{ profile()?.email ?? currentUser()?.email }}</p>
     </div>
-    <span class="pf-role" [class.pf-role--admin]="isAdmin()">
-      <mat-icon>{{ isAdmin() ? 'admin_panel_settings' : 'person' }}</mat-icon>
-      {{ (isAdmin() ? 'profile.admin.roleBadge' : 'profile.client.roleBadge') | translate }}
+    <span class="pf-role" [class.pf-role--admin]="isAdmin()" [class.pf-role--technician]="isTechnician()">
+      <mat-icon>{{ isAdmin() ? 'admin_panel_settings' : isTechnician() ? 'engineering' : 'person' }}</mat-icon>
+      {{ 'profile.' + roleKey() + '.roleBadge' | translate }}
     </span>
   </section>
 
-  <!-- ── Personal information (both roles) ──────────────────────────────── -->
+  <!-- ── Personal information (admin and client; technicians are managed by their admin) ── -->
+  @if (isTechnician()) {
+  <section class="pf-section">
+    <div class="pf-section__intro">
+      <h3>{{ 'profile.account.title' | translate }}</h3>
+      <p>{{ 'profile.technician.personalDesc' | translate }}</p>
+    </div>
+    <div class="pf-card pf-section__body">
+      <div class="pf-form">
+        <div class="pf-field pf-field--full">
+          <label for="pf-email">{{ 'profile.account.email' | translate }}</label>
+          <div class="pf-input-wrap">
+            <input type="email" id="pf-email" class="pf-input" [value]="currentUser()?.email ?? ''" disabled>
+            <mat-icon class="pf-input-lock">lock</mat-icon>
+          </div>
+        </div>
+        <div class="pf-field pf-field--full">
+          <label for="pf-name">{{ 'profile.technician.name' | translate }}</label>
+          <div class="pf-input-wrap">
+            <input type="text" id="pf-name" class="pf-input" [value]="profile()?.fullName ?? ''" disabled>
+            <mat-icon class="pf-input-lock">lock</mat-icon>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  } @else {
   <section class="pf-section">
     <div class="pf-section__intro">
       <h3>{{ 'profile.account.title' | translate }}</h3>
@@ -73,6 +99,7 @@
       </footer>
     </div>
   </section>
+  }
 
   @if (isAdmin()) {
     <!-- ── Gym & plan (admin) ───────────────────────────────────────────── -->
@@ -127,7 +154,7 @@
         </a>
       </div>
     </section>
-  } @else {
+  } @else if (!isTechnician()) {
     <!-- ── Gyms (client) ────────────────────────────────────────────────── -->
     <section class="pf-section">
       <div class="pf-section__intro">

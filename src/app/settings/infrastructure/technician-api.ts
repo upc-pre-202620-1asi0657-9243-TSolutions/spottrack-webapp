@@ -19,6 +19,11 @@ export class TechnicianApi {
     return this.http.get<TechnicianResource[]>(this.technicianUrl);
   }
 
+  /** Roster entry of the signed-in technician (technician role only). */
+  getMyTechnician(): Observable<TechnicianResource> {
+    return this.http.get<TechnicianResource>(`${this.technicianUrl}/me`);
+  }
+
   /** Creates a login-enabled technician account (ROLE_TECHNICIAN) and registers it in the maintenance roster. */
   createTechnician(request: RegisterTechnicianRequest): Observable<TechnicianAccountResource> {
     return this.http.post<TechnicianAccountResource>(this.registerTechnicianUrl, request);

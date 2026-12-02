@@ -1,10 +1,28 @@
 import { DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ProfileApiService, ProfileSummary } from '../infrastructure/profile-api.service';
+import { TechnicianApi } from '../../settings/infrastructure/technician-api';
+import { TechnicianResource } from '../../settings/infrastructure/technician-response';
+
+/** A technician has no profile in the profiles context: the roster entry gives the name. */
+export function profileFromTechnician(technician: TechnicianResource, email: string): ProfileSummary {
+  const name  = (technician.name ?? '').trim();
+  const parts = name.split(/\s+/).filter(Boolean);
+  return {
+    id:          0,
+    fullName:    name,
+    email,
+    phoneNumber: null,
+    firstName:   parts[0] ?? null,
+    lastName:    parts.slice(1).join(' ') || null,
+    dni:         null,
+  };
+}
 
 @Injectable({ providedIn: 'root' })
 export class ProfileStore {
   private readonly api        = inject(ProfileApiService);
+  private readonly technicianApi = inject(TechnicianApi);
   private readonly destroyRef = inject(DestroyRef);
 
   private readonly _profile = signal<ProfileSummary | null>(null);
@@ -46,6 +64,21 @@ export class ProfileStore {
         next: profile => { this._profile.set(profile); this._loading.set(false); },
         error: (err: unknown) => {
           this._error.set(err instanceof Error ? err.message : 'Error al cargar el perfil');
+          this._loading.set(false);
+        },
+      });
+  }
+
+  loadTechnicianProfile(email: string): void {
+    this._loading.set(true);
+    this._error.set(null);
+    this.technicianApi.getMyTechnician()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: technician => { this._profile.set(profileFromTechnician(technician, email)); this._loading.set(false); },
+        error: () => {
+          // Older backends have no /maintenance/technicians/me: the page falls back to the email.
+          this._profile.set(null);
           this._loading.set(false);
         },
       });
