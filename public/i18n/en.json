@@ -665,7 +665,12 @@
       "lastSeen": "Last seen",
       "never": "never",
       "registeredAt": "Registered At",
-      "noData": "No sensors found"
+      "noData": "No sensors found",
+      "actions": "Actions",
+      "unpair": "Unpair QR",
+      "unpairHint": "The device that scanned the QR loses access; with simulated traffic on, the simulator drives this sensor again.",
+      "unpairConfirm": "Unpair the sensor of {{equipment}}? The device that scanned its QR will no longer be able to send data.",
+      "unpairFailed": "The sensor could not be unpaired. Please try again."
     }
   },
   "equipment": {

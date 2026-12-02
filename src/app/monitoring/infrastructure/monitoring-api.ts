@@ -34,6 +34,11 @@ export class MonitoringApi {
     return this.http.post<MotionSensorResource>(this.motionSensorsUrl, body);
   }
 
+  /** Drops the sensor's QR pairing; with simulated traffic on, the simulator drives it again. */
+  unpairMotionSensor(motionSensorId: string): Observable<void> {
+    return this.http.delete<void>(`${this.motionSensorsUrl}/${motionSensorId}/pairing`);
+  }
+
   reportAnomaly(body: ReportAnomalyRequest): Observable<AnomalyResource> {
     return this.http.post<AnomalyResource>(this.anomaliesUrl, body);
   }

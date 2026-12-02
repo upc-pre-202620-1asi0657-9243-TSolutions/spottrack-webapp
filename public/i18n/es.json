@@ -665,7 +665,12 @@
       "lastSeen": "Última señal",
       "never": "nunca",
       "registeredAt": "Registrado",
-      "noData": "No se encontraron sensores"
+      "noData": "No se encontraron sensores",
+      "actions": "Acciones",
+      "unpair": "Desvincular QR",
+      "unpairHint": "El dispositivo que escaneó el QR pierde el acceso; con tráfico simulado activo, el simulador vuelve a manejar este sensor.",
+      "unpairConfirm": "¿Desvincular el sensor de {{equipment}}? El dispositivo que escaneó su QR ya no podrá enviar datos.",
+      "unpairFailed": "No se pudo desvincular el sensor. Inténtalo de nuevo."
     }
   },
   "equipment": {

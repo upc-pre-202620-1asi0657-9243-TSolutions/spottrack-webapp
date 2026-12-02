@@ -1,11 +1,12 @@
 import { Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { MatTableModule } from '@angular/material/table';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSlideToggleChange, MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { FormsModule } from '@angular/forms';
 import { MonitoringStore } from '../../../monitoring/application/monitoring.store';
 import { SimulationStore } from '../../../monitoring/application/simulation.store';
@@ -21,6 +22,7 @@ interface SensorRow {
   registeredAt: string;
   online: boolean;
   lastSeenAt: string | null;
+  paired: boolean;
 }
 
 @Component({
@@ -35,6 +37,7 @@ interface SensorRow {
     MatIconModule,
     MatProgressSpinnerModule,
     MatSlideToggleModule,
+    MatTooltipModule,
     PaginatorComponent,
   ],
   templateUrl: './iot-monitoring.html',
@@ -42,6 +45,7 @@ interface SensorRow {
 })
 export class IotMonitoringComponent {
   readonly sessionStore = inject(MonitoringStore);
+  private readonly translate = inject(TranslateService);
   readonly simulationStore = inject(SimulationStore);
   private readonly adminGymStore = inject(AdminGymStore);
 
@@ -72,7 +76,20 @@ export class IotMonitoringComponent {
     }, { allowSignalWrites: true });
   }
 
-  readonly displayedColumns = ['sensorId', 'equipment', 'status', 'connectivity', 'registeredAt'];
+  readonly displayedColumns = ['sensorId', 'equipment', 'status', 'connectivity', 'registeredAt', 'actions'];
+
+  readonly unpairingId = signal<string | null>(null);
+  readonly unpairError = signal<string | null>(null);
+
+  unpair(row: SensorRow): void {
+    if (!confirm(this.translate.instant('iot.table.unpairConfirm', { equipment: row.equipmentName ?? row.equipmentId }))) return;
+    this.unpairError.set(null);
+    this.unpairingId.set(row.sensorId);
+    this.sessionStore.unpairMotionSensor(row.sensorId, error => {
+      this.unpairingId.set(null);
+      if (error !== null) this.unpairError.set(error || this.translate.instant('iot.table.unpairFailed'));
+    });
+  }
 
   readonly isLoading = this.sessionStore.actionLoading;
 
@@ -85,6 +102,7 @@ export class IotMonitoringComponent {
       registeredAt: s.registeredAt,
       online: s.online,
       lastSeenAt: s.lastSeenAt,
+      paired: s.paired ?? false,
     }))
   );
 

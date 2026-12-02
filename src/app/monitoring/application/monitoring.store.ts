@@ -190,6 +190,17 @@ export class MonitoringStore {
     });
   }
 
+  /** Reports null on success, or the backend's (localized) reason. */
+  unpairMotionSensor(motionSensorId: string, onDone: (error: string | null) => void): void {
+    this.api.unpairMotionSensor(motionSensorId).subscribe({
+      next: () => {
+        this.refreshMotionSensors();
+        onDone(null);
+      },
+      error: err => onDone(err?.error?.message ?? ''),
+    });
+  }
+
   loadNetworkHealth(): void {
     this.api.getNetworkHealth().subscribe({
       next: health => this._networkHealth.set(health),
