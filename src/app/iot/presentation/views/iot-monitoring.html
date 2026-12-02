@@ -58,6 +58,50 @@
     </div>
   </div>
 
+  <!-- Simulated traffic: the IoT simulator publishes occupancy for this gym's sensors over MQTT -->
+  <div class="simulation-card" [class.simulation-card--on]="simulationStore.enabled()">
+    <div class="simulation-card__icon">
+      <mat-icon>{{ simulationStore.enabled() ? 'sensors' : 'sensors_off' }}</mat-icon>
+    </div>
+    <div class="simulation-card__body">
+      <h2 class="simulation-card__title">{{ 'iot.simulation.title' | translate }}</h2>
+      <p class="simulation-card__description">{{ 'iot.simulation.description' | translate }}</p>
+      @if (!gymId()) {
+        <p class="simulation-card__meta">{{ 'iot.simulation.noGym' | translate }}</p>
+      } @else if (simulationStore.status()) {
+        <p class="simulation-card__meta">
+          <span>{{ 'iot.simulation.sensorCount' | translate: { count: simulationStore.sensorCount() } }}</span>
+          <span class="simulation-card__dot">·</span>
+          <span>{{ 'iot.simulation.onlineCount' | translate: { online: onlineSensorCount(), total: motionSensorCount() } }}</span>
+        </p>
+      }
+      @if (simulationStore.enabled()) {
+        <p class="simulation-card__hint">
+          <mat-icon>schedule</mat-icon>
+          {{ 'iot.simulation.hint' | translate }}
+        </p>
+      }
+      @if (simulationStore.error() !== null) {
+        <p class="simulation-card__error">
+          <mat-icon>error_outline</mat-icon>
+          {{ simulationStore.error() || ('iot.simulation.error' | translate) }}
+        </p>
+      }
+    </div>
+    <div class="simulation-card__control">
+      @if (simulationStore.loading() || simulationStore.saving()) {
+        <mat-spinner diameter="20"></mat-spinner>
+      }
+      <mat-slide-toggle
+        [checked]="simulationStore.enabled()"
+        [disabled]="!gymId() || !simulationStore.status() || simulationStore.loading() || simulationStore.saving()"
+        [attr.aria-label]="'iot.simulation.title' | translate"
+        (change)="onSimulationToggle($event)">
+        {{ (simulationStore.enabled() ? 'iot.simulation.on' : 'iot.simulation.off') | translate }}
+      </mat-slide-toggle>
+    </div>
+  </div>
+
   <!-- Search -->
   <div class="iot-filters">
     <div class="iot-search">
@@ -124,16 +168,6 @@
       <ng-container matColumnDef="registeredAt">
         <th mat-header-cell *matHeaderCellDef>{{ 'iot.table.registeredAt' | translate }}</th>
         <td mat-cell *matCellDef="let row" class="cell-secondary">{{ row.registeredAt | date:'short' }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="actions">
-        <th mat-header-cell *matHeaderCellDef>{{ 'iot.table.actions' | translate }}</th>
-        <td mat-cell *matCellDef="let row">
-          <button type="button" class="btn-simulate-motion" [disabled]="isLoading()" (click)="simulateMotion(row)">
-            <mat-icon>directions_run</mat-icon>
-            {{ 'iot.table.simulateMotion' | translate }}
-          </button>
-        </td>
       </ng-container>
 
       <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
@@ -292,18 +326,6 @@
                 {{ 'monitoring.sessionTracking.calculatedTimeResult' | translate }}: <span class="mono">{{ calculated }}</span>
               </p>
             }
-          </div>
-
-          <div class="action-group">
-            <span class="action-group__label">{{ 'monitoring.sessionTracking.motionSensor' | translate }}</span>
-            <div class="action-buttons">
-              <button type="button" class="btn-action btn-action--ok" [disabled]="sessionLoading()" (click)="captureMotionReading(true)">
-                <mat-icon>sensors</mat-icon>{{ 'monitoring.sessionTracking.motionDetected' | translate }}
-              </button>
-              <button type="button" class="btn-action" [disabled]="sessionLoading()" (click)="captureMotionReading(false)">
-                <mat-icon>sensors_off</mat-icon>{{ 'monitoring.sessionTracking.noMotion' | translate }}
-              </button>
-            </div>
           </div>
 
         </div>

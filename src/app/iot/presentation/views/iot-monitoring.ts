@@ -5,8 +5,11 @@ import { TranslateModule } from '@ngx-translate/core';
 import { MatTableModule } from '@angular/material/table';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSlideToggleChange, MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { FormsModule } from '@angular/forms';
 import { MonitoringStore } from '../../../monitoring/application/monitoring.store';
+import { SimulationStore } from '../../../monitoring/application/simulation.store';
+import { AdminGymStore } from '../../../gym/application/admin-gym.store';
 import { SessionTrackerResource } from '../../../monitoring/infrastructure/monitoring-response';
 import { PaginatorComponent, paginate } from '../../../shared/presentation/components/paginator/paginator';
 
@@ -31,6 +34,7 @@ interface SensorRow {
     MatTableModule,
     MatIconModule,
     MatProgressSpinnerModule,
+    MatSlideToggleModule,
     PaginatorComponent,
   ],
   templateUrl: './iot-monitoring.html',
@@ -38,6 +42,11 @@ interface SensorRow {
 })
 export class IotMonitoringComponent {
   readonly sessionStore = inject(MonitoringStore);
+  readonly simulationStore = inject(SimulationStore);
+  private readonly adminGymStore = inject(AdminGymStore);
+
+  /** Simulated traffic is configured per gym; the admin manages their primary gym. */
+  readonly gymId = computed(() => this.adminGymStore.primaryGym()?.gymId ?? null);
 
   /** Sensor connectivity changes on its own (heartbeat timeout), so keep the table live. */
   private static readonly AUTO_REFRESH_MS = 10000;
@@ -50,6 +59,12 @@ export class IotMonitoringComponent {
     }, IotMonitoringComponent.AUTO_REFRESH_MS);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
 
+    if (!this.adminGymStore.loaded()) this.adminGymStore.load();
+    effect(() => {
+      const gymId = this.gymId();
+      if (gymId) this.simulationStore.load(gymId);
+    });
+
     // A new search starts on the first page.
     effect(() => {
       this.searchQuery();
@@ -57,7 +72,7 @@ export class IotMonitoringComponent {
     }, { allowSignalWrites: true });
   }
 
-  readonly displayedColumns = ['sensorId', 'equipment', 'status', 'connectivity', 'registeredAt', 'actions'];
+  readonly displayedColumns = ['sensorId', 'equipment', 'status', 'connectivity', 'registeredAt'];
 
   readonly isLoading = this.sessionStore.actionLoading;
 
@@ -114,17 +129,24 @@ export class IotMonitoringComponent {
 
   onSearchChange(v: string): void { this.searchQuery.set(v); }
 
-  onRefresh(): void { this.refreshAll(); }
+  onRefresh(): void {
+    this.refreshAll();
+    const gymId = this.gymId();
+    if (gymId) this.simulationStore.load(gymId);
+  }
 
   /**
-   * Simulates a real sensor detecting movement on its equipment — the same
-   * capture-motion call a physical motion sensor would make. Works for
-   * any registered sensor regardless of whether a session tracker already
-   * exists for its equipment: the backend either updates the existing one or
-   * auto-creates a walk-up tracker on the first detection.
+   * Motion only reaches the backend through the IoT path: turning this on makes the
+   * simulator pick up the gym's sensors (on its next poll) and publish occupancy over MQTT.
    */
-  simulateMotion(row: SensorRow): void {
-    this.sessionStore.captureMotionSensorReading(row.equipmentId, true);
+  onSimulationToggle(change: MatSlideToggleChange): void {
+    const gymId = this.gymId();
+    const revert = () => (change.source.checked = this.simulationStore.enabled());
+    if (!gymId) {
+      revert();
+      return;
+    }
+    this.simulationStore.setEnabled(gymId, change.checked, revert);
   }
 
   private refreshAll(): void {
@@ -170,10 +192,5 @@ export class IotMonitoringComponent {
   calculateSessionTime(): void {
     const id = this.selectedSessionId();
     if (id) this.sessionStore.calculateSessionTime(id);
-  }
-
-  captureMotionReading(detected: boolean): void {
-    const equipmentId = this.selectedSession()?.equipmentId;
-    if (equipmentId) this.sessionStore.captureMotionSensorReading(equipmentId, detected);
   }
 }

@@ -572,10 +572,7 @@
       "verify": "Verificar Uso",
       "end": "Finalizar Sesión",
       "calculateTime": "Calcular Tiempo",
-      "calculatedTimeResult": "Actividad real actual",
-      "motionSensor": "Sensor de Movimiento — Lectura",
-      "motionDetected": "Movimiento Detectado",
-      "noMotion": "Sin Movimiento"
+      "calculatedTimeResult": "Actividad real actual"
     },
     "anomalyReport": {
       "title": "Reportar Anomalía",
@@ -627,6 +624,17 @@
     "admin_panel": "Panel de Administración"
   },
   "iot": {
+    "simulation": {
+      "title": "Tráfico simulado",
+      "description": "Genera ocupación aleatoria para los sensores de movimiento de este gimnasio a través del simulador IoT, como lo harían dispositivos reales.",
+      "on": "Activado",
+      "off": "Desactivado",
+      "sensorCount": "{{count}} sensor(es) en la simulación",
+      "onlineCount": "{{online}} de {{total}} en línea",
+      "hint": "Los sensores aparecen en línea cuando el simulador los toma (unos 30 s).",
+      "noGym": "Primero crea tu gimnasio para activar el tráfico simulado.",
+      "error": "No pudimos actualizar el tráfico simulado. Inténtalo de nuevo."
+    },
     "title": "Monitoreo IoT",
     "subtitle": "Estado en tiempo real de sensores Edge IoT instalados en los equipos",
     "network": {
@@ -656,8 +664,6 @@
       "lastSeen": "Última señal",
       "never": "nunca",
       "registeredAt": "Registrado",
-      "actions": "Acciones",
-      "simulateMotion": "Simular Movimiento",
       "noData": "No se encontraron sensores"
     }
   },
