@@ -77,23 +77,6 @@ export class MonitoringStore {
       });
   }
 
-  captureMotionSensorReading(equipmentId: string, movementDetectedViaSensor: boolean): void {
-    this._actionLoading.set(true);
-    this._actionError.set(null);
-    this.api.captureMotionSensorReading({ equipmentId, movementDetectedViaSensor })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: session => {
-          this.upsertTrackedSession(session);
-          this._actionLoading.set(false);
-        },
-        error: err => {
-          this._actionError.set(this.formatError(err, 'No se pudo registrar la lectura del sensor de movimiento'));
-          this._actionLoading.set(false);
-        },
-      });
-  }
-
   reportAnomaly(request: ReportAnomalyRequest): void {
     this._actionLoading.set(true);
     this._actionError.set(null);

@@ -10,7 +10,6 @@ import {
 } from './monitoring-response';
 import {
   RegisterMotionSensorRequest,
-  CaptureMotionSensorReadingRequest,
   ReportAnomalyRequest,
 } from './monitoring-request';
 
@@ -33,10 +32,6 @@ export class MonitoringApi {
 
   registerMotionSensor(body: RegisterMotionSensorRequest): Observable<MotionSensorResource> {
     return this.http.post<MotionSensorResource>(this.motionSensorsUrl, body);
-  }
-
-  captureMotionSensorReading(body: CaptureMotionSensorReadingRequest): Observable<SessionTrackerResource> {
-    return this.http.post<SessionTrackerResource>(`${this.motionSensorsUrl}/capture-motion`, body);
   }
 
   reportAnomaly(body: ReportAnomalyRequest): Observable<AnomalyResource> {

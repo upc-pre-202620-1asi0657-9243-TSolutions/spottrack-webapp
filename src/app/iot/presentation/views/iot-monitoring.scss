@@ -123,6 +123,77 @@
 .stat-card--battery   { border-left: 3px solid var(--warning); mat-icon { color: var(--warning); } }
 .stat-card--no-alerts { border-left: 3px solid var(--success); mat-icon { color: var(--success); } }
 
+// ── Simulated traffic ────────────────────────────────────────────────────────
+.simulation-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+
+  &--on {
+    border-left-color: var(--success);
+    .simulation-card__icon mat-icon { color: var(--success); }
+  }
+}
+
+.simulation-card__icon mat-icon {
+  font-size: 28px;
+  width: 28px;
+  height: 28px;
+  color: var(--text-muted);
+}
+
+.simulation-card__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.simulation-card__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.simulation-card__description,
+.simulation-card__meta {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.simulation-card__meta { color: var(--text); }
+.simulation-card__dot { margin: 0 6px; color: var(--text-faint); }
+
+.simulation-card__hint,
+.simulation-card__error {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+
+  mat-icon { font-size: 16px; width: 16px; height: 16px; }
+}
+
+.simulation-card__error { color: var(--danger); }
+
+.simulation-card__control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
 // ── Responsive ───────────────────────────────────────────────────────────────
 @media (max-width: 1024px) {
   .iot-stats {
@@ -155,6 +226,15 @@
   .iot-filters {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .simulation-card {
+    flex-wrap: wrap;
+  }
+
+  .simulation-card__control {
+    width: 100%;
+    justify-content: flex-end;
   }
 
   .iot-search {
@@ -299,27 +379,6 @@
 
 .badge--online  { background: var(--success-soft); color: var(--success); }
 .badge--offline { background: var(--danger-soft);    color: var(--danger); }
-
-.btn-simulate-motion {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: transparent;
-  color: var(--info);
-  border: 1px solid color-mix(in srgb, var(--info) 40%, transparent);
-  border-radius: 6px;
-  padding: 6px 12px;
-  font-size: .78rem;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color .15s, border-color .15s;
-
-  mat-icon { font-size: 15px; width: 15px; height: 15px; }
-
-  &:hover:not(:disabled) { background: var(--info-soft); border-color: var(--info); }
-  &:disabled { opacity: .4; cursor: not-allowed; }
-}
 
 .no-data-cell {
   padding: 48px;
