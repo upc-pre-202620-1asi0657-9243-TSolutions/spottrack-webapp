@@ -822,9 +822,6 @@
       "hideComparison": "Ocultar Comparativa",
       "prevMonth": "Periodo anterior",
       "usage": "Uso",
-      "capacity": "Capacidad",
-      "machineTypes": "Distribución por Tipo de Máquina",
-      "stressPeaks": "Picos de Estrés por Hora (Aforo > 90%)",
       "occupancy": "Ocupación",
       "stressPeak": "Pico de estrés (≥ 90%)",
       "peakSlots": "Franjas pico:",
@@ -832,11 +829,17 @@
       "noSessions": "No hay sesiones registradas en horario de atención para este periodo.",
       "dayHour": "Ocupación por Día y Hora (%)",
       "dayHourSubtitle": "Promedio de cada franja horaria por día de la semana. Las celdas en rojo superan el 90% de aforo.",
-      "outOfPeriod": "Sin datos en el periodo"
+      "outOfPeriod": "Sin datos en el periodo",
+      "zoneUsage": "Horas de Uso por Zona",
+      "zoneUsageSubtitle": "Participación de cada zona en las horas de uso medidas por los sensores.",
+      "noUsage": "No hay uso registrado en este periodo.",
+      "otherZones": "Otras zonas",
+      "noZone": "Sin zona",
+      "hourlyOccupancy": "Ocupación por Hora del Día (%)"
     },
     "relocation": {
       "title": "Recomendaciones de Reubicación",
-      "subtitle": "Máquinas infrautilizadas detectadas entre sedes — reubicarlas maximiza el ROI de activos",
+      "subtitle": "Máquinas poco usadas en sedes de baja demanda que podrían cubrir sedes saturadas",
       "opportunities": "oportunidades",
       "action": "Reubicar",
       "machineUse": "de uso de la máquina",
@@ -856,7 +859,8 @@
         "zoneLabel": "Zona destino",
         "cancel": "Cancelar",
         "confirm": "Confirmar reubicación"
-      }
+      },
+      "reason": "{{machine}} estuvo en uso el {{machineUse}}% del horario de atención en {{from}} (baja demanda, {{fromRate}}% en total), mientras {{to}} está al {{toRate}}% (saturada)."
     },
     "executive": {
       "title": "Resumen Ejecutivo",
@@ -874,88 +878,133 @@
         "title": "Equipos sin Uso",
         "description": "{{inactive}} de {{total}} equipos no registraron uso en el periodo. Revisa su ubicación o las recomendaciones de reubicación."
       }
+    },
+    "state": {
+      "loading": "Cargando analíticas…",
+      "error": "No se pudieron cargar las analíticas del gimnasio.",
+      "retry": "Reintentar",
+      "rangeTooLong": "El rango elegido supera los {{days}} días que admite el reporte. Elige un rango más corto."
+    },
+    "menu": {
+      "copyMachine": "Copiar nombre de la máquina"
+    },
+    "csv": {
+      "title": "SpotTrack – Analíticas de uso",
+      "generalStats": "ESTADÍSTICAS GENERALES",
+      "day": "Día",
+      "hour": "Hora",
+      "zone": "Zona",
+      "usageHours": "Uso (h)",
+      "previousHours": "Periodo anterior (h)",
+      "occupancyPct": "Ocupación (%)",
+      "machine": "Máquina",
+      "machineUsePct": "Uso de la máquina (%)",
+      "fromBranch": "Sede origen",
+      "fromOccupancyPct": "Ocupación origen (%)",
+      "toBranch": "Sede destino",
+      "toOccupancyPct": "Ocupación destino (%)",
+      "reason": "Motivo"
+    },
+    "weekdays": {
+      "MONDAY": "Lun",
+      "TUESDAY": "Mar",
+      "WEDNESDAY": "Mié",
+      "THURSDAY": "Jue",
+      "FRIDAY": "Vie",
+      "SATURDAY": "Sáb",
+      "SUNDAY": "Dom"
     }
   },
   "financialImpact": {
-    "title": "Impacto Financiero y ROI",
-    "subtitle": "Análisis de costos ocultos, pérdidas por inactividad y proyecciones de inversión",
+    "title": "Impacto Financiero",
+    "subtitle": "Costos de mantenimiento registrados, inversión en equipos y su nivel de uso",
     "exportCsv": "Exportar CSV",
-    "generatePdf": "Generar PDF",
-    "stats": {
-      "lossInactivity": "Pérdida por Inactividad",
-      "maintenanceCost": "Costo Mantenimiento",
-      "potentialSavings": "Ahorro Potencial",
-      "withPredictive": "Si {{count}} reparaciones hubieran sido revisiones preventivas",
-      "avgRoi": "ROI Promedio",
-      "months": "meses",
-      "investmentRecovery": "Recuperación de inversión",
-      "lastMonth": "Último mes"
+    "generatePdf": "Imprimir / PDF",
+    "periodLabel": "Periodo: {{from}} al {{to}}",
+    "noLocation": "Sin ubicación",
+    "state": {
+      "loading": "Cargando datos financieros…",
+      "error": "No se pudieron cargar los datos financieros del gimnasio.",
+      "retry": "Reintentar",
+      "empty": "El gimnasio aún no tiene equipos activos."
     },
-    "lossTable": {
-      "title": "Pérdida por Inactividad de Equipos",
-      "subtitle": "Dinero perdido mientras cada máquina estuvo fuera de servicio",
-      "machine": "Máquina",
-      "hours": "Horas",
-      "ratePerHour": "$/Hora",
-      "total": "Total",
-      "monthlyTotal": "TOTAL PÉRDIDA MENSUAL"
+    "stats": {
+      "maintenanceCost": "Costo de Mantenimiento",
+      "completedMaintenances": "{{count}} mantenimientos cerrados en el periodo",
+      "costPerHour": "Costo de Mantenimiento por Hora de Uso",
+      "usageHours": "Sobre {{hours}} h de uso medido",
+      "purchaseValue": "Inversión en Equipos",
+      "machines": "Precio de compra de {{count}} equipos activos",
+      "underusedInvestment": "Inversión Poco Usada",
+      "underusedMachines": "{{count}} equipos por debajo del {{rate}}% de uso",
+      "sparePartUnits": "Repuestos usados (unidades)"
+    },
+    "maintenanceTable": {
+      "title": "Mantenimiento por Equipo",
+      "subtitle": "Costo registrado al cerrar cada mantenimiento en el periodo y repuestos tomados del inventario",
+      "empty": "No hubo actividad de mantenimiento en el periodo.",
+      "total": "Total"
     },
     "costBreakdown": {
-      "title": "Desglose de Costos de Mantenimiento",
-      "subtitle": "Gasto real de mantenimientos completados y cotizaciones de repuestos",
-      "total": "Total"
+      "title": "Desglose del Costo de Mantenimiento",
+      "subtitle": "Según el tipo de ticket de cada mantenimiento cerrado en el periodo",
+      "total": "Total",
+      "empty": "No se registraron costos de mantenimiento en el periodo.",
+      "spareParts": "Repuestos tomados del inventario: {{units}} unidades (los repuestos no tienen precio registrado)."
     },
     "costLabels": {
       "corrective": "Correctivo (reparación tras una falla)",
-      "preventive": "Preventivo (revisión planificada)",
-      "inventory": "Repuestos"
+      "preventive": "Preventivo (revisión planificada)"
     },
-    "roiProjection": {
-      "title": "Proyección de ROI – Nueva Máquina",
-      "subtitle": "Resultado acumulado de comprar una máquina: su precio se paga al inicio y cada mes suma demanda insatisfecha × ingreso por usuario. Rojo: aún recuperando el costo; verde: ya se pagó sola.",
-      "breakEven": "Punto de equilibrio",
-      "noBreakEven": "Sin punto de equilibrio en 8 meses",
-      "month": "Mes"
+    "investmentTable": {
+      "title": "Inversión vs. Uso",
+      "subtitle": "Precio de compra de cada equipo frente a su uso real. Poco usado: menos del {{underused}}% del horario; saturado: {{saturated}}% o más."
     },
-    "simulator": {
-      "title": "Simulador de Retorno de Inversión (ROI)",
-      "equipment": "Máquina / Alcance",
-      "allGymOption": "Todo el gimnasio / Nueva inversión",
-      "machineCost": "Costo de la Máquina ($)",
-      "unmetDemand": "Demanda Insatisfecha (usuarios/mes)",
-      "revenuePerUser": "Ingreso por Usuario ($)",
-      "calculate": "Calcular ROI",
-      "thresholdBadge": "Umbral baja demanda: < {{hours}}h",
-      "roiIndexLabel": "Índice ROI",
-      "paybackLabel": "Recuperación estimada",
-      "demandStatusLabel": "Estado de demanda",
-      "evaluateTitle": "Evaluar franja de baja demanda:",
-      "slotPlaceholder": "Franja (ej. 20:00 - 22:00)",
-      "hoursPlaceholder": "Horas de uso (opc.)",
-      "evaluateBtn": "Evaluar demanda",
-      "savedSuccess": "Proyección de ROI calculada y guardada.",
-      "savedError": "No se pudo calcular la proyección de ROI.",
-      "demandEvaluated": "Demanda evaluada contra el umbral del sistema.",
-      "demandError": "No se pudo evaluar la franja de baja demanda.",
-      "demandStatus": {
-        "NORMAL": "Demanda normal",
-        "LOW_DEMAND": "Baja demanda"
+    "table": {
+      "machine": "Equipo",
+      "location": "Ubicación",
+      "usageHours": "Horas de uso",
+      "maintenanceCost": "Costo de mantenimiento",
+      "correctiveCost": "Correctivo",
+      "preventiveCost": "Preventivo",
+      "costPerHour": "Costo por hora de uso",
+      "spareParts": "Repuestos (u.)",
+      "openTickets": "Tickets abiertos",
+      "currency": "Moneda",
+      "purchasePrice": "Precio de compra",
+      "utilization": "Uso del horario",
+      "classification": "Nivel de uso"
+    },
+    "classification": {
+      "UNDERUSED": "Poco usado",
+      "BALANCED": "Equilibrado",
+      "SATURATED": "Saturado",
+      "UNUSED": "Sin uso"
+    },
+    "findings": {
+      "title": "Hallazgos del Periodo",
+      "maintenance": {
+        "title": "Mantenimiento",
+        "none": "No se cerraron mantenimientos en el periodo.",
+        "description": "Se cerraron {{count}} mantenimientos: {{corrective}} en reparaciones correctivas y {{preventive}} en revisiones preventivas, con {{units}} repuestos usados."
+      },
+      "underused": {
+        "title": "Equipos Poco Usados",
+        "none": "Ningún equipo estuvo por debajo del {{rate}}% de uso.",
+        "description": "{{count}} equipos estuvieron por debajo del {{rate}}% de uso del horario y representan {{amount}} de inversión. Revisa las recomendaciones de reubicación en Analíticas."
+      },
+      "saturated": {
+        "title": "Equipos Saturados",
+        "none": "Ningún equipo alcanzó el {{rate}}% de uso del horario.",
+        "description": "Estos equipos alcanzaron al menos el {{rate}}% de uso del horario: {{machines}}. Evalúa sumar unidades o redistribuir la demanda."
       }
     },
-    "recommendations": {
-      "title": "Recomendaciones Financieras",
-      "preventive": {
-        "title": "Migrar a Mantenimiento Preventivo",
-        "description": "Implementar alertas automáticas puede reducir costos correctivos en un 60%, ahorrando aproximadamente $1,920/mes."
-      },
-      "investment": {
-        "title": "Inversión Recomendada: 2 Racks de Sentadilla",
-        "description": "Análisis muestra 98% de ocupación en horas pico. Inversión de $10,000 se recuperaría en ~7 meses según demanda actual."
-      },
-      "relocation": {
-        "title": "Reubicar Equipos Subutilizados",
-        "description": "3 máquinas con menos del 30% de uso en Surco podrían generar $1,200/mes adicionales si se trasladan a Miraflores."
-      }
+    "menu": {
+      "copyMachine": "Copiar nombre del equipo"
+    },
+    "csv": {
+      "title": "SpotTrack – Impacto financiero",
+      "summary": "RESUMEN"
     }
   },
   "maintenance": {
@@ -1383,23 +1432,22 @@
     "charts": {
       "machineUsage": "Uso de Máquinas",
       "noUsageData": "Sin datos de uso disponibles",
-      "peakCapacityHours": "Horas Pico de Capacidad",
-      "noCapacityData": "Aún no hay datos de reservas disponibles"
+      "hourlyOccupancy": "Ocupación por Hora del Día",
+      "noOccupancyData": "Aún no hay sesiones registradas en horario de atención",
+      "peakHour": "Hora pico: {{hour}} ({{occupancy}}% de los equipos en uso)"
     },
     "table": {
-      "title": "Equipos Infrautilizados",
+      "title": "Equipos Poco Usados",
       "headers": {
-        "machineId": "ID Máquina",
         "location": "Ubicación",
         "hours": "Horas",
-        "roi": "ROI"
+        "machine": "Equipo",
+        "utilization": "Uso del horario"
       },
-      "roi": {
-        "LOW": "Bajo",
-        "MEDIUM": "Medio",
-        "HIGH": "Alto"
-      },
-      "empty": "No se encontraron equipos infrautilizados"
+      "empty": "Ningún equipo estuvo poco usado en el periodo",
+      "subtitle": "En uso menos del {{rate}}% del horario de atención",
+      "unused": "Sin uso",
+      "noLocation": "Sin ubicación"
     },
     "maintenanceCenter": {
       "title": "Centro de Mantenimiento",
@@ -1408,7 +1456,19 @@
         "inProgress": "En Progreso",
         "completed": "Completado"
       },
-      "empty": "Sin tickets"
+      "empty": "Sin tickets",
+      "preventive": "Mantenimiento preventivo",
+      "corrective": "Mantenimiento correctivo"
+    },
+    "window": "Uso de los últimos {{days}} días ({{from}} al {{to}})",
+    "state": {
+      "error": "No se pudo cargar el uso del gimnasio.",
+      "retry": "Reintentar"
+    },
+    "menu": {
+      "equipment": "Ir a Equipos",
+      "maintenance": "Ir a Mantenimiento",
+      "analytics": "Ir a Analíticas"
     }
   },
   "gym": {

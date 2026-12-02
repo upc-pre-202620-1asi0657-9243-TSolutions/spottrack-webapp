@@ -452,12 +452,6 @@ $blue       : var(--info);
   &--empty   { background: transparent; border: 1px dashed var(--border-strong); }
 }
 
-.legend-line {
-  width: 18px;
-  height: 0;
-  border-top: 2px dashed var(--border-strong);
-}
-
 // ── Pie chart ─────────────────────────────────────────────────────────────────
 .pie-container {
   display: flex;
@@ -1341,3 +1335,26 @@ $blue       : var(--info);
     margin-top: 4px;
   }
 }
+
+// ── Loading / error / range states ───────────────────────────────────────────
+.state-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 0.875rem;
+
+  &--error   { background: var(--danger-soft);  border-color: color-mix(in srgb, var(--danger) 40%, transparent);  color: var(--danger); }
+  &--warning { background: var(--warning-soft); border-color: color-mix(in srgb, var(--warning) 40%, transparent); color: var(--warning); }
+
+  span { flex: 1; }
+
+  &__spin { animation: state-banner-spin 1s linear infinite; }
+}
+
+@keyframes state-banner-spin { to { transform: rotate(360deg); } }

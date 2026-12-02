@@ -7,327 +7,295 @@
       <p class="page-subtitle">{{ 'financialImpact.subtitle' | translate }}</p>
     </div>
     <div class="header-actions">
-      <button class="btn-outline" (click)="exportCsv()">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter-field">
+        <mat-label>{{ 'analytics.filters.period.label' | translate }}</mat-label>
+        <mat-select [value]="selectedPeriod()" (valueChange)="onPeriodChange($event)">
+          <mat-option value="month">{{ 'analytics.filters.period.month' | translate }}</mat-option>
+          <mat-option value="quarter">{{ 'analytics.filters.period.quarter' | translate }}</mat-option>
+          <mat-option value="year">{{ 'analytics.filters.period.year' | translate }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <button class="btn-outline" (click)="exportCsv()" [disabled]="!report()">
         <mat-icon>download</mat-icon>
         {{ 'financialImpact.exportCsv' | translate }}
       </button>
-      <button class="btn-accent" (click)="generatePdf()">
+      <button class="btn-accent" (click)="generatePdf()" [disabled]="!report()">
         <mat-icon>picture_as_pdf</mat-icon>
         {{ 'financialImpact.generatePdf' | translate }}
       </button>
-  
-
     </div>
   </div>
 
-  <!-- ── Stat cards ─────────────────────────────────────────────────────────── -->
-  <div class="stat-grid">
+  <p class="fin-period">{{ 'financialImpact.periodLabel' | translate: { from: range().from, to: range().to } }}</p>
 
-    <div class="stat-card">
-      <div class="stat-card__info">
-        <p class="stat-card__label">{{ 'financialImpact.stats.lossInactivity' | translate }}</p>
-        <p class="stat-card__value stat-card__value--red">${{ stats.lossInactivity | number:'1.0-0' }}</p>
-        <p class="stat-card__change stat-card__change--muted">{{ 'financialImpact.stats.lastMonth' | translate }}</p>
+  @if (error()) {
+    <div class="state-banner state-banner--error" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ 'financialImpact.state.error' | translate }}</span>
+      <button class="btn-outline btn-outline--sm" type="button" (click)="retry()">{{ 'financialImpact.state.retry' | translate }}</button>
+    </div>
+  } @else if (loading() && !report()) {
+    <div class="state-banner" role="status">
+      <mat-icon class="state-banner__spin">sync</mat-icon>
+      <span>{{ 'financialImpact.state.loading' | translate }}</span>
+    </div>
+  }
+
+  @if (totals(); as t) {
+    @if (t.equipmentCount === 0) {
+      <div class="state-banner" role="status">
+        <mat-icon>info</mat-icon>
+        <span>{{ 'financialImpact.state.empty' | translate }}</span>
       </div>
-      <mat-icon class="stat-card__icon stat-card__icon--red">trending_down</mat-icon>
+    }
+
+    <!-- ── Stat cards ───────────────────────────────────────────────────────── -->
+    <div class="stat-grid">
+
+      <div class="stat-card">
+        <div class="stat-card__info">
+          <p class="stat-card__label">{{ 'financialImpact.stats.maintenanceCost' | translate }}</p>
+          <p class="stat-card__value">{{ number(t.maintenanceCost) }}</p>
+          <p class="stat-card__change stat-card__change--muted">
+            {{ 'financialImpact.stats.completedMaintenances' | translate: { count: t.completedMaintenances } }}
+          </p>
+        </div>
+        <mat-icon class="stat-card__icon stat-card__icon--amber">build</mat-icon>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-card__info">
+          <p class="stat-card__label">{{ 'financialImpact.stats.costPerHour' | translate }}</p>
+          <p class="stat-card__value">{{ t.maintenanceCostPerUsageHour === null ? '—' : number(t.maintenanceCostPerUsageHour) }}</p>
+          <p class="stat-card__change stat-card__change--muted">
+            {{ 'financialImpact.stats.usageHours' | translate: { hours: number(t.usageHours, 1) } }}
+          </p>
+        </div>
+        <mat-icon class="stat-card__icon stat-card__icon--blue">schedule</mat-icon>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-card__info">
+          <p class="stat-card__label">{{ 'financialImpact.stats.purchaseValue' | translate }}</p>
+          <p class="stat-card__value">{{ amounts(t.purchaseValue) }}</p>
+          <p class="stat-card__change stat-card__change--muted">
+            {{ 'financialImpact.stats.machines' | translate: { count: t.equipmentCount } }}
+          </p>
+        </div>
+        <mat-icon class="stat-card__icon stat-card__icon--green">inventory_2</mat-icon>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-card__info">
+          <p class="stat-card__label">{{ 'financialImpact.stats.underusedInvestment' | translate }}</p>
+          <p class="stat-card__value stat-card__value--red">{{ amounts(underusedInvestment()) }}</p>
+          <p class="stat-card__change stat-card__change--muted">
+            {{ 'financialImpact.stats.underusedMachines' | translate: { count: t.underusedCount, rate: report()!.underusedRate } }}
+          </p>
+        </div>
+        <mat-icon class="stat-card__icon stat-card__icon--red">trending_down</mat-icon>
+      </div>
+
     </div>
 
-    <div class="stat-card">
-      <div class="stat-card__info">
-        <p class="stat-card__label">{{ 'financialImpact.stats.maintenanceCost' | translate }}</p>
-        <p class="stat-card__value stat-card__value--red">${{ stats.maintenanceCost | number:'1.0-0' }}</p>
-        <p class="stat-card__change stat-card__change--muted">{{ 'financialImpact.stats.lastMonth' | translate }}</p>
-      </div>
-      <mat-icon class="stat-card__icon stat-card__icon--amber">attach_money</mat-icon>
-    </div>
+    <!-- ── Maintenance by machine + cost breakdown ──────────────────────────── -->
+    <div class="charts-row">
 
-    <div class="stat-card">
-      <div class="stat-card__info">
-        <p class="stat-card__label">{{ 'financialImpact.stats.potentialSavings' | translate }}</p>
-        <p class="stat-card__value stat-card__value--green">${{ stats.potentialSavings | number:'1.0-0' }}</p>
-        <p class="stat-card__change stat-card__change--muted">
-          {{ 'financialImpact.stats.withPredictive' | translate: { count: preventiveSavings().repairs } }}
+      <div class="chart-card">
+        <div class="chart-card__header">
+          <div>
+            <span class="chart-card__title">{{ 'financialImpact.maintenanceTable.title' | translate }}</span>
+            <p class="chart-card__subtitle">{{ 'financialImpact.maintenanceTable.subtitle' | translate }}</p>
+          </div>
+        </div>
+        @if (maintenanceRows().length === 0) {
+          <p class="fin-empty">{{ 'financialImpact.maintenanceTable.empty' | translate }}</p>
+        } @else {
+          <div class="fin-table-wrap">
+            <table class="fin-table">
+              <thead>
+              <tr>
+                <th>{{ 'financialImpact.table.machine' | translate }}</th>
+                <th>{{ 'financialImpact.table.maintenanceCost' | translate }}</th>
+                <th>{{ 'financialImpact.table.costPerHour' | translate }}</th>
+                <th>{{ 'financialImpact.table.spareParts' | translate }}</th>
+                <th>{{ 'financialImpact.table.openTickets' | translate }}</th>
+              </tr>
+              </thead>
+              <tbody>
+                @for (row of pagedMaintenance(); track row.equipmentId) {
+                  <tr [appContextMenu]="rowMenu(row.name)">
+                    <td>
+                      <span class="fin-machine">{{ row.name }}</span>
+                      <span class="fin-location">{{ location(row) }}</span>
+                    </td>
+                    <td class="loss-total">{{ number(row.maintenanceCost) }}</td>
+                    <td>{{ row.maintenanceCostPerUsageHour === null ? '—' : number(row.maintenanceCostPerUsageHour) }}</td>
+                    <td><span class="hours-badge">{{ row.sparePartUnits }}</span></td>
+                    <td>{{ row.openTickets }}</td>
+                  </tr>
+                }
+              </tbody>
+              <tfoot>
+              <tr class="fin-table__footer">
+                <td>{{ 'financialImpact.maintenanceTable.total' | translate }}</td>
+                <td class="loss-total">{{ number(t.maintenanceCost) }}</td>
+                <td>{{ t.maintenanceCostPerUsageHour === null ? '—' : number(t.maintenanceCostPerUsageHour) }}</td>
+                <td>{{ t.sparePartUnits }}</td>
+                <td>{{ t.openTickets }}</td>
+              </tr>
+              </tfoot>
+            </table>
+          </div>
+          <app-paginator
+            [total]="maintenanceRows().length"
+            [(page)]="maintenancePage"
+            [(pageSize)]="maintenancePageSize" />
+        }
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-card__header">
+          <div>
+            <span class="chart-card__title">{{ 'financialImpact.costBreakdown.title' | translate }}</span>
+            <p class="chart-card__subtitle">{{ 'financialImpact.costBreakdown.subtitle' | translate }}</p>
+          </div>
+        </div>
+
+        @if (costSlices().length === 0) {
+          <p class="fin-empty">{{ 'financialImpact.costBreakdown.empty' | translate }}</p>
+        } @else {
+          <div class="pie-container">
+            <div class="pie-donut" [style.background]="'conic-gradient(' + costPieGradient() + ')'">
+              <div class="pie-donut__hole">
+                <span class="pie-donut__total-label">{{ 'financialImpact.costBreakdown.total' | translate }}</span>
+                <span class="pie-donut__total">{{ number(t.maintenanceCost, 0) }}</span>
+              </div>
+            </div>
+            <div class="pie-legend">
+              @for (slice of costSlices(); track slice.key) {
+                <div class="pie-legend__item">
+                  <span class="pie-legend__dot" [style.background]="slice.color"></span>
+                  <span class="pie-legend__label">{{ ('financialImpact.costLabels.' + slice.key) | translate }}: <strong>{{ number(slice.amount) }}</strong> ({{ slice.pct }}%)</span>
+                </div>
+              }
+            </div>
+          </div>
+        }
+        <p class="fin-note">
+          {{ 'financialImpact.costBreakdown.spareParts' | translate: { units: t.sparePartUnits } }}
         </p>
       </div>
-      <mat-icon class="stat-card__icon stat-card__icon--green">trending_up</mat-icon>
+
     </div>
 
-    <div class="stat-card">
-      <div class="stat-card__info">
-        <p class="stat-card__label">{{ 'financialImpact.stats.avgRoi' | translate }}</p>
-        <p class="stat-card__value">{{ stats.roiMonths }} {{ 'financialImpact.stats.months' | translate }}</p>
-        <p class="stat-card__change stat-card__change--muted">{{ 'financialImpact.stats.investmentRecovery' | translate }}</p>
-      </div>
-      <mat-icon class="stat-card__icon stat-card__icon--amber">calculate</mat-icon>
-    </div>
-
-  </div>
-
-  <!-- ── Loss table + Maintenance pie ──────────────────────────────────────── -->
-  <div class="charts-row">
-
-    <!-- Inactivity loss table -->
-    <div class="chart-card">
+    <!-- ── Investment vs use ─────────────────────────────────────────────────── -->
+    <div class="chart-card chart-card--full">
       <div class="chart-card__header">
         <div>
-          <span class="chart-card__title">{{ 'financialImpact.lossTable.title' | translate }}</span>
-          <p class="chart-card__subtitle">{{ 'financialImpact.lossTable.subtitle' | translate }}</p>
+          <span class="chart-card__title">{{ 'financialImpact.investmentTable.title' | translate }}</span>
+          <p class="chart-card__subtitle">
+            {{ 'financialImpact.investmentTable.subtitle' | translate: { underused: report()!.underusedRate, saturated: report()!.saturatedRate } }}
+          </p>
         </div>
       </div>
-      <div class="fin-table-wrap">
-        <table class="fin-table">
-          <thead>
-          <tr>
-            <th>{{ 'financialImpact.lossTable.machine' | translate }}</th>
-            <th>{{ 'financialImpact.lossTable.hours' | translate }}</th>
-            <th>{{ 'financialImpact.lossTable.ratePerHour' | translate }}</th>
-            <th>{{ 'financialImpact.lossTable.total' | translate }}</th>
-          </tr>
-          </thead>
-          <tbody>
-            @for (row of pagedInactivityLoss(); track row.machine) {
-              <tr [appContextMenu]="lossRowMenu(row.machine, row.total)">
-                <td>{{ row.machine }}</td>
-                <td><span class="hours-badge">{{ row.hours }}h</span></td>
-                <td>${{ row.ratePerHour }}</td>
-                <td class="loss-total">${{ row.total }}</td>
-              </tr>
-            }
-          </tbody>
-          <tfoot>
-          <tr class="fin-table__footer">
-            <td colspan="3">{{ 'financialImpact.lossTable.monthlyTotal' | translate }}</td>
-            <td class="loss-total">${{ totalMonthlyLoss() | number:'1.0-0' }}</td>
-          </tr>
-          </tfoot>
-        </table>
-      </div>
-      @if (inactivityLoss.length > 0) {
-        <app-paginator
-          [total]="inactivityLoss.length"
-          [(page)]="lossPage"
-          [(pageSize)]="lossPageSize" />
-      }
-    </div>
-
-    <!-- Maintenance cost breakdown -->
-    <div class="chart-card">
-      <div class="chart-card__header">
-        <div>
-          <span class="chart-card__title">{{ 'financialImpact.costBreakdown.title' | translate }}</span>
-          <p class="chart-card__subtitle">{{ 'financialImpact.costBreakdown.subtitle' | translate }}</p>
-        </div>
-      </div>
-
-      <!-- Pie donut — labels are hardcoded (not translatable, per design) -->
-      <div class="pie-container">
-        <div class="pie-donut" [style.background]="'conic-gradient(' + maintenancePieGradient() + ')'">
-          <div class="pie-donut__hole">
-            <span class="pie-donut__total-label">{{ 'financialImpact.costBreakdown.total' | translate }}</span>
-            <span class="pie-donut__total">${{ maintenanceTotal() | number:'1.0-0' }}</span>
-          </div>
-        </div>
-        <div class="pie-legend">
-          @for (t of maintenanceTypes; track t.label) {
-            <div class="pie-legend__item">
-              <span class="pie-legend__dot" [style.background]="t.color"></span>
-              <span class="pie-legend__label">{{ t.label | translate }}: <strong>${{ t.amount | number:'1.0-0' }}</strong> ({{ t.pct }}%)</span>            </div>
-          }
-        </div>
-      </div>
-
-      <!-- Breakdown bar list — labels also hardcoded -->
-      <div class="maint-breakdown-list">
-        @for (t of maintenanceTypes; track t.label) {
-          <div class="maint-row" [style.border-left-color]="t.color">
-            <span class="maint-row__label">{{ t.label | translate }}</span>            <div class="occ-bar maint-row__bar">
-              <div class="occ-bar__fill" [style.width.%]="t.pct" [style.background]="t.color"></div>
-            </div>
-            <span class="maint-row__amount">${{ t.amount | number:'1.0-0' }}</span>
-          </div>
-        }
-      </div>
-    </div>
-
-  </div>
-
-  <!-- ── ROI Projection bar chart ───────────────────────────────────────────── -->
-  <div class="chart-card chart-card--full">
-    <div class="chart-card__header">
-      <div>
-        <span class="chart-card__title">{{ 'financialImpact.roiProjection.title' | translate }}</span>
-        <p class="chart-card__subtitle">{{ 'financialImpact.roiProjection.subtitle' | translate }}</p>
-      </div>
-      <span class="roi-break-even" [class.roi-break-even--none]="!breakEvenMonth()">
-        @if (breakEvenMonth(); as month) {
-          {{ 'financialImpact.roiProjection.breakEven' | translate }}: {{ 'financialImpact.roiProjection.month' | translate }} {{ month }}
-        } @else {
-          {{ 'financialImpact.roiProjection.noBreakEven' | translate }}
-        }
-      </span>
-    </div>
-
-    <svg class="roi-svg" [attr.viewBox]="'0 0 ' + ROI_W + ' ' + ROI_H" role="img"
-         [attr.aria-label]="'financialImpact.roiProjection.title' | translate">
-      @for (tick of roiScale().ticks; track tick.value) {
-        <line [attr.x1]="ROI_LEFT" [attr.x2]="ROI_W" [attr.y1]="tick.y" [attr.y2]="tick.y"
-              class="roi-svg__grid" [class.roi-svg__grid--zero]="tick.value === 0" />
-        <text [attr.x]="ROI_LEFT - 8" [attr.y]="tick.y + 4" class="roi-svg__axis" text-anchor="end">{{ tick.label }}</text>
-      }
-      @for (bar of roiBars(); track bar.month) {
-        <rect [attr.x]="bar.x" [attr.y]="bar.y" [attr.width]="roiBarWidth()" [attr.height]="bar.height" rx="3"
-              [class]="bar.cumulative >= 0 ? 'roi-svg__bar roi-svg__bar--pos' : 'roi-svg__bar roi-svg__bar--neg'">
-          <title>{{ 'financialImpact.roiProjection.month' | translate }} {{ bar.month }}: {{ formatMoney(bar.cumulative) }}</title>
-        </rect>
-        <text [attr.x]="bar.x + roiBarWidth() / 2" [attr.y]="bar.labelY" class="roi-svg__value" text-anchor="middle">
-          {{ formatMoney(bar.cumulative) }}
-        </text>
-        <text [attr.x]="bar.x + roiBarWidth() / 2" [attr.y]="roiScale().baseY + 20" class="roi-svg__axis" text-anchor="middle">
-          {{ 'financialImpact.roiProjection.month' | translate }} {{ bar.month }}
-        </text>
-      }
-    </svg>
-  </div>
-
-  <!-- ── ROI Simulator ──────────────────────────────────────────────────────── -->
-  <div class="chart-card chart-card--full">
-    <div class="chart-card__header">
-      <div class="fin-section-title-wrap">
-        <mat-icon class="fin-section-icon">calculate</mat-icon>
-        <span class="chart-card__title">{{ 'financialImpact.simulator.title' | translate }}</span>
-      </div>
-      <span class="roi-threshold-pill">
-        {{ 'financialImpact.simulator.thresholdBadge' | translate: { hours: lowDemandThresholdHours() } }}
-      </span>
-    </div>
-
-    <div class="roi-sim-inputs roi-sim-inputs--4">
-      <div class="roi-sim-field">
-        <label class="roi-sim-label">{{ 'financialImpact.simulator.equipment' | translate }}</label>
-        <select
-          class="roi-sim-input"
-          [ngModel]="selectedEquipmentId()"
-          (ngModelChange)="selectedEquipmentId.set($event)">
-          <option value="">{{ 'financialImpact.simulator.allGymOption' | translate }}</option>
-          @for (eq of equipmentOptions(); track eq.id) {
-            <option [value]="eq.id">{{ eq.name }}</option>
-          }
-        </select>
-      </div>
-      <div class="roi-sim-field">
-        <label class="roi-sim-label">{{ 'financialImpact.simulator.machineCost' | translate }}</label>
-        <input class="roi-sim-input" type="number"
-               [value]="pendingMachineCost()"
-               (input)="pendingMachineCost.set(+$any($event.target).value)" />
-      </div>
-      <div class="roi-sim-field">
-        <label class="roi-sim-label">{{ 'financialImpact.simulator.unmetDemand' | translate }}</label>
-        <input class="roi-sim-input" type="number"
-               [value]="pendingUnmetDemand()"
-               (input)="pendingUnmetDemand.set(+$any($event.target).value)" />
-      </div>
-      <div class="roi-sim-field">
-        <label class="roi-sim-label">{{ 'financialImpact.simulator.revenuePerUser' | translate }}</label>
-        <input class="roi-sim-input" type="number"
-               [value]="pendingRevenuePerUser()"
-               (input)="pendingRevenuePerUser.set(+$any($event.target).value)" />
-      </div>
-    </div>
-
-    <button class="btn-accent btn-calc" [disabled]="roiCalculating()" (click)="calculateRoi()">
-      <mat-icon>calculate</mat-icon>
-      {{ 'financialImpact.simulator.calculate' | translate }}
-    </button>
-
-    @if (lastSavedProjection(); as saved) {
-      <div class="roi-result-banner" [class.roi-result-banner--low]="saved.demandStatus === 'LOW_DEMAND'">
-        <span><strong>{{ 'financialImpact.simulator.roiIndexLabel' | translate }}:</strong> {{ saved.roiIndex | number:'1.1-1' }}%</span>
-        <span><strong>{{ 'financialImpact.simulator.paybackLabel' | translate }}:</strong> {{ saved.paybackMonths ?? '—' }} {{ 'financialImpact.stats.months' | translate }}</span>
-        <span><strong>{{ 'financialImpact.simulator.demandStatusLabel' | translate }}:</strong> {{ ('financialImpact.simulator.demandStatus.' + saved.demandStatus) | translate }}</span>
-      </div>
-    }
-
-    @if (roiProjections().length > 0) {
-      <div class="roi-eval-bar">
-        <span class="roi-sim-label">{{ 'financialImpact.simulator.evaluateTitle' | translate }}</span>
-        <input class="roi-sim-input roi-eval-input" type="text"
-               [ngModel]="lowDemandSlotInput()"
-               (ngModelChange)="lowDemandSlotInput.set($event)"
-               [placeholder]="'financialImpact.simulator.slotPlaceholder' | translate" />
-        <input class="roi-sim-input roi-eval-input" type="number" min="0"
-               [ngModel]="lowDemandHoursInput()"
-               (ngModelChange)="lowDemandHoursInput.set($event)"
-               [placeholder]="'financialImpact.simulator.hoursPlaceholder' | translate" />
-      </div>
-
-      <div class="fin-table-wrap">
-        <table class="fin-table">
-          <thead>
-            <tr>
-              <th>{{ 'financialImpact.lossTable.machine' | translate }}</th>
-              <th>{{ 'financialImpact.simulator.roiIndexLabel' | translate }}</th>
-              <th>{{ 'financialImpact.simulator.paybackLabel' | translate }}</th>
-              <th>{{ 'financialImpact.simulator.demandStatusLabel' | translate }}</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (proj of roiProjections(); track proj.id) {
+      @if (investmentRows().length === 0) {
+        <p class="fin-empty">{{ 'financialImpact.state.empty' | translate }}</p>
+      } @else {
+        <div class="fin-table-wrap">
+          <table class="fin-table">
+            <thead>
               <tr>
-                <td>{{ equipmentLabel(proj.equipmentId) }}</td>
-                <td>{{ proj.roiIndex | number:'1.1-1' }}%</td>
-                <td>{{ proj.paybackMonths ?? '—' }} {{ 'financialImpact.stats.months' | translate }}</td>
-                <td>
-                  <span class="demand-pill" [class.demand-pill--low]="proj.demandStatus === 'LOW_DEMAND'">
-                    {{ ('financialImpact.simulator.demandStatus.' + proj.demandStatus) | translate }}
-                  </span>
-                </td>
-                <td>
-                  <button type="button" class="btn-outline" [disabled]="roiCalculating()" (click)="evaluateLowDemand(proj.id)">
-                    {{ 'financialImpact.simulator.evaluateBtn' | translate }}
-                  </button>
-                </td>
+                <th>{{ 'financialImpact.table.machine' | translate }}</th>
+                <th>{{ 'financialImpact.table.purchasePrice' | translate }}</th>
+                <th>{{ 'financialImpact.table.usageHours' | translate }}</th>
+                <th>{{ 'financialImpact.table.utilization' | translate }}</th>
+                <th>{{ 'financialImpact.table.classification' | translate }}</th>
               </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-    }
-  </div>
-
-  <!-- ── Financial Recommendations ─────────────────────────────────────────── -->
-  <div class="chart-card chart-card--full">
-    <div class="chart-card__header">
-      <span class="chart-card__title">{{ 'financialImpact.recommendations.title' | translate }}</span>
+            </thead>
+            <tbody>
+              @for (row of pagedInvestment(); track row.equipmentId) {
+                <tr [appContextMenu]="rowMenu(row.name)">
+                  <td>
+                    <span class="fin-machine">{{ row.name }}</span>
+                    <span class="fin-location">{{ location(row) }}</span>
+                  </td>
+                  <td>{{ amount(row.purchasePrice) }}</td>
+                  <td>{{ row.usageHours | number:'1.0-1' }} h</td>
+                  <td>{{ row.utilizationRate | number:'1.0-1' }}%</td>
+                  <td>
+                    <span class="demand-pill demand-pill--{{ row.classification.toLowerCase() }}">
+                      {{ (row.unused ? 'financialImpact.classification.UNUSED' : 'financialImpact.classification.' + row.classification) | translate }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-paginator
+          [total]="investmentRows().length"
+          [(page)]="investmentPage"
+          [(pageSize)]="investmentPageSize" />
+      }
     </div>
 
-    <div class="executive-list">
-
-      <div class="insight insight--green">
-        <mat-icon class="insight__icon">check_circle</mat-icon>
-        <div class="insight__body">
-          <p class="insight__title insight__title--green">{{ 'financialImpact.recommendations.preventive.title' | translate }}</p>
-          <p class="insight__desc">{{ 'financialImpact.recommendations.preventive.description' | translate }}</p>
-        </div>
+    <!-- ── Findings, from the same figures ───────────────────────────────────── -->
+    <div class="chart-card chart-card--full">
+      <div class="chart-card__header">
+        <span class="chart-card__title">{{ 'financialImpact.findings.title' | translate }}</span>
       </div>
 
-      <div class="insight insight--amber">
-        <mat-icon class="insight__icon">trending_up</mat-icon>
-        <div class="insight__body">
-          <p class="insight__title insight__title--amber">{{ 'financialImpact.recommendations.investment.title' | translate }}</p>
-          <p class="insight__desc">{{ 'financialImpact.recommendations.investment.description' | translate }}</p>
-        </div>
-      </div>
+      <div class="executive-list">
 
-      <div class="insight insight--amber">
-        <mat-icon class="insight__icon">warning</mat-icon>
-        <div class="insight__body">
-          <p class="insight__title insight__title--amber">{{ 'financialImpact.recommendations.relocation.title' | translate }}</p>
-          <p class="insight__desc">{{ 'financialImpact.recommendations.relocation.description' | translate }}</p>
+        <div class="insight insight--green">
+          <mat-icon class="insight__icon">build_circle</mat-icon>
+          <div class="insight__body">
+            <p class="insight__title insight__title--green">{{ 'financialImpact.findings.maintenance.title' | translate }}</p>
+            <p class="insight__desc">
+              @if (t.completedMaintenances === 0) {
+                {{ 'financialImpact.findings.maintenance.none' | translate }}
+              } @else {
+                {{ 'financialImpact.findings.maintenance.description' | translate: {
+                  corrective: number(t.correctiveCost), preventive: number(t.preventiveCost),
+                  count: t.completedMaintenances, units: t.sparePartUnits } }}
+              }
+            </p>
+          </div>
         </div>
-      </div>
 
+        <div class="insight insight--amber">
+          <mat-icon class="insight__icon">trending_down</mat-icon>
+          <div class="insight__body">
+            <p class="insight__title insight__title--amber">{{ 'financialImpact.findings.underused.title' | translate }}</p>
+            <p class="insight__desc">
+              @if (underused().length === 0) {
+                {{ 'financialImpact.findings.underused.none' | translate: { rate: report()!.underusedRate } }}
+              } @else {
+                {{ 'financialImpact.findings.underused.description' | translate: {
+                  count: underused().length, rate: report()!.underusedRate, amount: amounts(underusedInvestment()) } }}
+              }
+            </p>
+          </div>
+        </div>
+
+        <div class="insight insight--red">
+          <mat-icon class="insight__icon">trending_up</mat-icon>
+          <div class="insight__body">
+            <p class="insight__title insight__title--red">{{ 'financialImpact.findings.saturated.title' | translate }}</p>
+            <p class="insight__desc">
+              @if (saturated().length === 0) {
+                {{ 'financialImpact.findings.saturated.none' | translate: { rate: report()!.saturatedRate } }}
+              } @else {
+                {{ 'financialImpact.findings.saturated.description' | translate: {
+                  rate: report()!.saturatedRate, machines: saturatedNames() } }}
+              }
+            </p>
+          </div>
+        </div>
+
+      </div>
     </div>
-  </div>
+  }
 
 </div>

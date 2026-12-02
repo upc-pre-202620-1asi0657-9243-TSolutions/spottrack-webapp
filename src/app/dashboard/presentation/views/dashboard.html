@@ -44,19 +44,29 @@
 
   </div>
 
+  @if (store.error()) {
+    <div class="dash-banner dash-banner--error" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ 'dashboardAdmin.state.error' | translate }}</span>
+      <button type="button" class="dash-banner__retry" (click)="retry()">{{ 'dashboardAdmin.state.retry' | translate }}</button>
+    </div>
+  } @else if (store.range(); as range) {
+    <p class="dash-window">{{ 'dashboardAdmin.window' | translate: { days: windowDays, from: range.from, to: range.to } }}</p>
+  }
+
   <div class="charts-row">
 
     <div class="chart-card">
-      <h2 class="chart-card__title">{{ 'dashboardAdmin.charts.peakCapacityHours' | translate }}</h2>
+      <h2 class="chart-card__title">{{ 'dashboardAdmin.charts.hourlyOccupancy' | translate }}</h2>
 
       @if (store.loading()) {
         <div class="chart-state">
           <mat-icon class="spin">sync</mat-icon>
         </div>
-      } @else if (store.hourlyCapacityData().length === 0) {
+      } @else if (!store.hasOccupancy()) {
         <div class="chart-state">
           <mat-icon>show_chart</mat-icon>
-          <p>{{ 'dashboardAdmin.charts.noCapacityData' | translate }}</p>
+          <p>{{ 'dashboardAdmin.charts.noOccupancyData' | translate }}</p>
         </div>
       } @else {
         <!-- The SVG stretches to the card (preserveAspectRatio="none"), so text and dots
@@ -83,7 +93,7 @@
             </svg>
             @for (pt of store.linePoints(); track pt.hour) {
               <span class="data-dot" [style.left.%]="(pt.x / SVG_W) * 100" [style.top.%]="(pt.y / SVG_H) * 100"
-                    [title]="pt.hour + ' · ' + pt.value + '%'"></span>
+                    [title]="pt.hour + ' · ' + pt.occupancy + '%'"></span>
             }
             <div class="line-chart__x">
               @for (pt of store.linePoints(); track pt.hour; let i = $index) {
@@ -94,6 +104,9 @@
             </div>
           </div>
         </div>
+        @if (store.peakHour(); as peak) {
+          <p class="chart-note">{{ 'dashboardAdmin.charts.peakHour' | translate: { hour: peak.hour, occupancy: peak.occupancy } }}</p>
+        }
       }
     </div>
 
@@ -112,8 +125,8 @@
       } @else {
         <div class="bar-chart-wrap">
           <div class="bar-chart">
-            @for (bar of store.machineUsageBars(); track bar.name) {
-              <div class="bar-col" [title]="bar.name + ' · ' + (bar.hours | number:'1.0-1') + 'h'">
+            @for (bar of store.machineUsageBars(); track bar.id) {
+              <div class="bar-col" [title]="bar.name + (bar.location ? ' · ' + bar.location : '') + ' · ' + (bar.hours | number:'1.0-1') + ' h'">
                 <span class="bar-col__hours">{{ bar.hours | number:'1.0-1' }}h</span>
                 <div class="bar-col__track">
                   <div
@@ -135,14 +148,17 @@
 
     <div class="table-card">
       <h2 class="chart-card__title">{{ 'dashboardAdmin.table.title' | translate }}</h2>
+      @if (store.underusedRate() !== null) {
+        <p class="chart-note">{{ 'dashboardAdmin.table.subtitle' | translate: { rate: store.underusedRate() } }}</p>
+      }
 
       <table class="data-table">
         <thead>
         <tr>
-          <th>{{ 'dashboardAdmin.table.headers.machineId' | translate }}</th>
+          <th>{{ 'dashboardAdmin.table.headers.machine' | translate }}</th>
           <th>{{ 'dashboardAdmin.table.headers.location' | translate }}</th>
           <th>{{ 'dashboardAdmin.table.headers.hours' | translate }}</th>
-          <th>{{ 'dashboardAdmin.table.headers.roi' | translate }}</th>
+          <th>{{ 'dashboardAdmin.table.headers.utilization' | translate }}</th>
         </tr>
         </thead>
         <tbody>
@@ -159,14 +175,18 @@
               </td>
             </tr>
           } @else {
-            @for (row of pagedUnderutilized(); track row.machineId) {
+            @for (row of pagedUnderutilized(); track row.equipmentId) {
               <tr [appContextMenu]="tableMenu">
-                <td class="cell--id">{{ row.machineId }}</td>
-                <td>{{ row.location }}</td>
-                <td>{{ row.hours }}</td>
+                <td>{{ row.name }}</td>
+                <td>{{ row.location ?? ('dashboardAdmin.table.noLocation' | translate) }}</td>
+                <td>{{ row.usageHours | number:'1.0-1' }} h</td>
                 <td>
-                  <span class="roi-badge roi-badge--{{ roiClass(row.roi) }}">
-                    {{ ('dashboardAdmin.table.roi.' + row.roi) | translate }}
+                  <span class="roi-badge" [class.roi-badge--low]="row.unused" [class.roi-badge--medium]="!row.unused">
+                    @if (row.unused) {
+                      {{ 'dashboardAdmin.table.unused' | translate }}
+                    } @else {
+                      {{ row.utilizationRate | number:'1.0-1' }}%
+                    }
                   </span>
                 </td>
               </tr>

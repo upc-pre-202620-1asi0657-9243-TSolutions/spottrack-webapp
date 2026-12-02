@@ -219,7 +219,7 @@ $blue       : var(--info);
   }
 }
 
-// ── Inactivity loss table ─────────────────────────────────────────────────────
+// ── Tables ─────────────────────────────────────────────────────
 .fin-table-wrap {
   overflow-x: auto;
 }
@@ -346,167 +346,6 @@ $blue       : var(--info);
   }
 }
 
-// ── Maintenance breakdown list ────────────────────────────────────────────────
-.maint-breakdown-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.maint-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
-  border-left: 3px solid transparent;
-  background: $bg-inner;
-  border-radius: 0 6px 6px 0;
-
-  &__label {
-    min-width: 200px;
-    font-size: 0.8125rem;
-    color: $text;
-  }
-
-  &__bar {
-    flex: 1;
-  }
-
-  &__amount {
-    min-width: 64px;
-    text-align: right;
-    color: var(--text);
-    font-weight: 700;
-    font-size: 0.875rem;
-  }
-}
-
-.occ-bar {
-  height: 6px;
-  background: var(--surface-3);
-  border-radius: 3px;
-  overflow: hidden;
-
-  &__fill {
-    height: 100%;
-    border-radius: 3px;
-    transition: width 0.3s;
-  }
-}
-
-// ── ROI Projection bar chart ──────────────────────────────────────────────────
-.roi-break-even {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: $green;
-  padding: 2px 10px;
-  border-radius: 20px;
-  background: var(--success-soft);
-
-  &--none {
-    color: $red;
-    background: var(--danger-soft);
-  }
-}
-
-.roi-svg {
-  width: 100%;
-  height: auto;
-  display: block;
-
-  &__grid {
-    stroke: var(--chart-grid);
-    stroke-width: 1;
-
-    &--zero {
-      stroke: var(--text-faint);
-      stroke-width: 1.5;
-    }
-  }
-
-  &__axis {
-    fill: $muted;
-    font-size: 12px;
-  }
-
-  &__value {
-    fill: $text;
-    font-size: 12px;
-    font-weight: 600;
-  }
-
-  &__bar {
-    transition: y 0.3s ease, height 0.3s ease;
-
-    &--pos { fill: $green; }
-    &--neg { fill: $red; }
-  }
-}
-
-// ── ROI Simulator ─────────────────────────────────────────────────────────────
-.fin-section-title-wrap {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.fin-section-icon {
-  color: $accent-text;
-  font-size: 22px;
-  width: 22px;
-  height: 22px;
-}
-
-.roi-sim-inputs {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-}
-
-.roi-sim-field {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.roi-sim-label {
-  font-size: 0.8125rem;
-  color: $muted;
-  font-weight: 600;
-}
-
-.roi-sim-input {
-  background: $bg-inner;
-  border: 1px solid $border;
-  border-radius: var(--radius);
-  padding: 10px 14px;
-  color: $text;
-  font-size: 1rem;
-  width: 100%;
-  box-sizing: border-box;
-  outline: none;
-  text-align: center;
-  transition: border-color 0.15s;
-
-  &:focus {
-    border-color: $accent;
-    box-shadow: var(--focus-ring);
-  }
-
-  &::-webkit-inner-spin-button,
-  &::-webkit-outer-spin-button {
-    opacity: 0.4;
-  }
-}
-
-.btn-calc {
-  width: 100%;
-  justify-content: center;
-  padding: 12px;
-  font-size: 1rem;
-  border-radius: 8px;
-}
-
 // ── Recommendations ───────────────────────────────────────────────────────────
 .executive-list {
   display: flex;
@@ -570,51 +409,12 @@ $blue       : var(--info);
 }
 
 @media (max-width: 900px) {
-  .roi-sim-inputs { grid-template-columns: 1fr; }
 }
 
-.roi-sim-inputs--4 {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
 
-.roi-threshold-pill {
-  background: var(--accent-soft);
-  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
-  color: $accent-text;
-  border-radius: 999px;
-  padding: 4px 12px;
-  font-size: 0.75rem;
-  font-weight: 700;
-}
 
-.roi-result-banner {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  padding: 12px 16px;
-  border-radius: var(--radius);
-  background: var(--success-soft);
-  border: 1px solid color-mix(in srgb, var(--success) 40%, transparent);
-  color: $text;
-  font-size: 0.875rem;
 
-  &--low {
-    background: var(--warning-soft);
-    border-color: color-mix(in srgb, var(--warning) 40%, transparent);
-  }
-}
 
-.roi-eval-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin-top: 4px;
-}
-
-.roi-eval-input {
-  max-width: 180px;
-}
 
 .demand-pill {
   display: inline-block;
@@ -622,13 +422,33 @@ $blue       : var(--info);
   border-radius: 999px;
   font-size: 0.75rem;
   font-weight: 700;
-  background: var(--success-soft);
-  color: $green;
+  background: var(--surface-3);
+  color: $muted;
 
-  &--low {
-    background: var(--warning-soft);
-    color: $amber;
-  }
+  &--underused { background: var(--warning-soft); color: $amber; }
+  &--balanced  { background: var(--success-soft); color: $green; }
+  &--saturated { background: var(--danger-soft);  color: $red;   }
+}
+
+.fin-period {
+  margin: -8px 0 0;
+  font-size: 0.8125rem;
+  color: $muted;
+}
+
+.fin-machine  { display: block; font-weight: 600; }
+.fin-location { display: block; font-size: 0.75rem; color: $muted; }
+
+.fin-empty {
+  margin: 8px 0;
+  font-size: 0.875rem;
+  color: $muted;
+}
+
+.fin-note {
+  margin: 12px 0 0;
+  font-size: 0.8125rem;
+  color: $muted;
 }
 
 @media (max-width: 700px) {
@@ -644,7 +464,6 @@ $blue       : var(--info);
 
   .stat-grid        { grid-template-columns: repeat(2, 1fr); }
   .pie-container    { flex-direction: column; }
-  .maint-row__label { min-width: 120px; }
 }
 
 @media (max-width: 480px) {
@@ -653,7 +472,6 @@ $blue       : var(--info);
   .stat-grid { gap: 10px; }
   .stat-card { padding: 16px; }
   .stat-card__value { font-size: 1.5rem; }
-  .maint-row__label { min-width: 80px; }
   .header-actions { flex-wrap: wrap; width: 100%; }
 }
 
@@ -679,7 +497,28 @@ $blue       : var(--info);
     &__title { color: #000; }
   }
 
-  .roi-svg__grid { stroke: #ddd; }
   .insight   { border-width: 1px; }
-  .btn-calc  { display: none; }
 }
+
+// ── Loading / error / range states ───────────────────────────────────────────
+.state-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 0.875rem;
+
+  &--error   { background: var(--danger-soft);  border-color: color-mix(in srgb, var(--danger) 40%, transparent);  color: var(--danger); }
+  &--warning { background: var(--warning-soft); border-color: color-mix(in srgb, var(--warning) 40%, transparent); color: var(--warning); }
+
+  span { flex: 1; }
+
+  &__spin { animation: state-banner-spin 1s linear infinite; }
+}
+
+@keyframes state-banner-spin { to { transform: rotate(360deg); } }

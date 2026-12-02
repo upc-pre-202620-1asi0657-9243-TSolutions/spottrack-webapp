@@ -1,4 +1,4 @@
-import { Component, computed, DestroyRef, effect, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, OnInit, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DecimalPipe } from '@angular/common';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -17,6 +17,8 @@ import { ZoneStore } from '../../../gym/application/zone.store';
 import { ContextMenuDirective } from '../../../shared/presentation/directives/context-menu.directive';
 import { ContextMenuItem } from '../../../shared/application/context-menu.service';
 import { PaginatorComponent, paginate } from '../../../shared/presentation/components/paginator/paginator';
+import { CsvCell, downloadCsv } from '../../application/csv';
+import { gymToday, MAX_RANGE_DAYS } from '../../application/gym-calendar';
 
 @Component({
   selector: 'app-analytics',
@@ -49,14 +51,25 @@ export class AnalyticsComponent implements OnInit {
   private readonly destroyRef    = inject(DestroyRef);
 
   constructor() {
+    // Each effect runs once on entry and again only when what it reads changes, so nothing loads twice.
     effect(() => {
       const gymId = this.adminGymStore.primaryGym()?.gymId;
-      if (gymId) this.zoneStore.load(gymId);
+      if (gymId) untracked(() => this.zoneStore.load(gymId));
+    });
+    effect(() => {
+      const gymId = this.adminGymStore.primaryGym()?.gymId;
+      this.store.activeRange();
+      this.store.selectedBranch();
+      if (gymId) untracked(() => this.store.loadUsage(gymId));
+    });
+    effect(() => {
+      const gymId = this.adminGymStore.primaryGym()?.gymId;
+      this.store.activeRange();
+      if (gymId) untracked(() => this.store.loadInsights(gymId));
     });
   }
 
   ngOnInit(): void {
-    this.store.load();
     this.dateRange.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(({ start, end }) => {
@@ -70,6 +83,18 @@ export class AnalyticsComponent implements OnInit {
   readonly branches       = this.store.branches;
   readonly exportingPdf   = this.store.exportingPdf;
   readonly hasCustomRange = computed(() => this.store.customRange() !== null);
+  readonly loading        = this.store.loading;
+  readonly error          = this.store.error;
+  readonly hasData        = this.store.hasData;
+  readonly rangeTooLong   = this.store.rangeTooLong;
+  readonly maxRangeDays   = MAX_RANGE_DAYS;
+
+  retry(): void {
+    const gymId = this.adminGymStore.primaryGym()?.gymId;
+    if (!gymId) return;
+    this.store.loadUsage(gymId);
+    this.store.loadInsights(gymId);
+  }
   readonly showComparison = signal(false);
 
   readonly dateRange = new FormGroup({
@@ -97,8 +122,8 @@ export class AnalyticsComponent implements OnInit {
 
   barPct(value: number): string { return `${(value / this.store.maxCapacity()) * 100}%`; }
 
-  // ── Pie chart ─────────────────────────────────────────────────────────────
-  get machineTypes() { return this.store.machineTypes(); }
+  // ── Pie chart: hours of use per zone ─────────────────────────────────────
+  readonly zoneShares = this.store.zoneShares;
 
   pieGradient(): string { return this.store.pieGradient(); }
 
@@ -173,6 +198,22 @@ export class AnalyticsComponent implements OnInit {
   /** '+12' / '-3' / '0' for change figures. */
   signed(value: number): string { return value > 0 ? `+${value}` : `${value}`; }
 
+  /** Why the backend suggests moving a machine, in the user's language and with the same figures. */
+  relocationReason(r: RelocationRec): string {
+    return this.translate.instant('analytics.relocation.reason', {
+      machine: r.machine, machineUse: r.machineUtilization,
+      from: r.fromBranch, fromRate: r.fromOccupancy, to: r.toBranch, toRate: r.toOccupancy,
+    });
+  }
+
+  private t(key: string, params?: Record<string, unknown>): string {
+    return this.translate.instant(key, params);
+  }
+
+  private weekday(day: string): string {
+    return this.t(`analytics.weekdays.${day}`);
+  }
+
   readonly relocationPage     = signal(0);
   readonly relocationPageSize = signal(5);
   readonly pagedRelocations = computed(() =>
@@ -182,45 +223,48 @@ export class AnalyticsComponent implements OnInit {
   // ── Actions ───────────────────────────────────────────────────────────────
   exportCsv(): void {
     const s = this.stats();
-    const rows: string[][] = [
-      ['SpotTrack Analytics Export', new Date().toLocaleDateString('es-PE')],
+    const { from, to } = this.store.activeRange();
+    const vsPrevious = this.t('analytics.stats.vsLastMonth');
+    const rows: CsvCell[][] = [
+      [this.t('analytics.csv.title'), `${from} – ${to}`],
       [],
-      ['ESTADÍSTICAS GENERALES'],
-      ['Horas Totales de Uso', `${s.totalHours}h`, s.hoursChange === null ? 'sin datos del periodo anterior' : `${this.signed(s.hoursChange)}% vs periodo anterior`],
-      ['Tasa de Ocupación',    `${s.occupancy}%`,  `${this.signed(s.occupancyChange)} pp vs periodo anterior`],
-      ['Pico Máximo',          `${s.peak}%`,        s.peakTime],
-      ['Equipos sin uso',      `${s.inactive}`,    `${this.signed(s.inactiveChange)} vs periodo anterior`],
+      [this.t('analytics.csv.generalStats')],
+      [this.t('analytics.stats.totalHours'), s.totalHours,
+        s.hoursChange === null ? this.t('analytics.stats.noPreviousData') : `${this.signed(s.hoursChange)}% ${vsPrevious}`],
+      [this.t('analytics.stats.occupancyRate'), `${s.occupancy}%`, `${this.signed(s.occupancyChange)} pp ${vsPrevious}`],
+      [this.t('analytics.stats.peakUsage'), `${s.peak}%`, s.peakTime],
+      [this.t('analytics.stats.inactiveEquipment'), s.inactive, `${this.signed(s.inactiveChange)} ${vsPrevious}`],
       [],
-      ['USO POR DÍA DE LA SEMANA'],
-      ['Día', 'Uso (h)', 'Periodo Anterior (h)'],
-      ...this.weeklyData.map(d => [d.day, String(d.usage), String(d.prevUsage)]),
+      [this.t('analytics.charts.weeklyUsage')],
+      [this.t('analytics.csv.day'), this.t('analytics.csv.usageHours'), this.t('analytics.csv.previousHours')],
+      ...this.weeklyData.map(d => [this.weekday(d.day), d.usage, d.prevUsage]),
       [],
-      ['PICOS DE OCUPACIÓN POR HORA'],
-      ['Hora', 'Ocupación (%)'],
-      ...this.hourlyData.map(d => [d.hour, String(d.occupancy)]),
+      [this.t('analytics.charts.zoneUsage')],
+      [this.t('analytics.csv.zone'), this.t('analytics.csv.usageHours'), '%'],
+      ...this.zoneShares().map(z => [this.zoneLabel(z.name, z.other), z.hours, z.pct]),
       [],
-      ['OCUPACIÓN POR DÍA Y HORA (%)'],
-      ['Día', ...this.gridHours()],
-      ...this.dayHourGrid().map(r => [r.day, ...r.cells.map(c => c.occupancy === null ? '' : String(c.occupancy))]),
+      [this.t('analytics.charts.hourlyOccupancy')],
+      [this.t('analytics.csv.hour'), this.t('analytics.csv.occupancyPct')],
+      ...this.hourlyData.map(d => [d.hour, d.occupancy]),
       [],
-      ['RECOMENDACIONES DE REUBICACIÓN'],
-      ['Máquina', 'Uso de la Máquina (%)', 'Sede Origen', 'Ocupación Origen (%)', 'Sede Destino', 'Ocupación Destino (%)', 'Motivo'],
+      [this.t('analytics.charts.dayHour')],
+      [this.t('analytics.csv.day'), ...this.gridHours()],
+      ...this.dayHourGrid().map(r => [this.weekday(r.day), ...r.cells.map(c => c.occupancy)]),
+      [],
+      [this.t('analytics.relocation.title')],
+      [this.t('analytics.csv.machine'), this.t('analytics.csv.machineUsePct'), this.t('analytics.csv.fromBranch'),
+        this.t('analytics.csv.fromOccupancyPct'), this.t('analytics.csv.toBranch'), this.t('analytics.csv.toOccupancyPct'),
+        this.t('analytics.csv.reason')],
       ...this.relocationData.map(r => [
-        r.machine, String(r.machineUtilization), r.fromBranch, String(r.fromOccupancy),
-        r.toBranch, String(r.toOccupancy), r.reason,
+        r.machine, r.machineUtilization, r.fromBranch, r.fromOccupancy, r.toBranch, r.toOccupancy, this.relocationReason(r),
       ]),
     ];
+    downloadCsv(`spottrack-analytics-${gymToday()}.csv`, rows);
+  }
 
-    const csv = rows.map(r => r.map(c => `"${c}"`).join(',')).join('\n');
-    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
-    const url  = URL.createObjectURL(blob);
-    const a    = document.createElement('a');
-    a.href = url;
-    a.download = `spottrack-analytics-${new Date().toISOString().split('T')[0]}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+  zoneLabel(name: string | null, other: boolean): string {
+    if (other) return this.t('analytics.charts.otherZones');
+    return name ?? this.t('analytics.charts.noZone');
   }
 
   generatePdf(): void {
@@ -230,16 +274,18 @@ export class AnalyticsComponent implements OnInit {
     );
   }
 
-  readonly chartMenu: ContextMenuItem[] = [
-    { label: 'Export CSV',    icon: 'download',         action: () => this.exportCsv() },
-    { label: 'Generate PDF',  icon: 'picture_as_pdf',   action: () => this.generatePdf() },
-  ];
+  get chartMenu(): ContextMenuItem[] {
+    return [
+      { label: this.t('analytics.exportCsv'),   icon: 'download',       action: () => this.exportCsv() },
+      { label: this.t('analytics.generatePdf'), icon: 'picture_as_pdf', action: () => this.generatePdf() },
+    ];
+  }
 
   relocationMenu(machine: string): ContextMenuItem[] {
     return [
-      { label: 'Copy machine name', icon: 'content_copy', action: () => navigator.clipboard.writeText(machine) },
+      { label: this.t('analytics.menu.copyMachine'), icon: 'content_copy', action: () => navigator.clipboard.writeText(machine) },
       { label: '', icon: '', separator: true, action: () => {} },
-      { label: 'Export CSV',        icon: 'download',     action: () => this.exportCsv() },
+      { label: this.t('analytics.exportCsv'),        icon: 'download',     action: () => this.exportCsv() },
     ];
   }
 }

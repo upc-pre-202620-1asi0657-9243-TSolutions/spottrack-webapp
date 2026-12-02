@@ -8,6 +8,7 @@ import { AdminGymStore } from '../../gym/application/admin-gym.store';
 import { AnalyticsStore } from '../../analytics/application/analytics.store';
 import { UsageHeatmapStore } from '../../analytics/application/usage-heatmap.store';
 import { FinancialImpactStore } from '../../analytics/application/financial-impact.store';
+import { DashboardStore } from '../../dashboard/application/dashboard.store';
 import { AlertsStore } from '../../alerts/application/alerts.store';
 import { User, UserRole } from '../domain/model/user.model';
 
@@ -51,13 +52,11 @@ export class AuthStore {
   // None of these stores inject AuthStore, so there is no circular dependency.
   private readonly activeGymStore        = inject(ActiveGymStore);
   private readonly adminGymStore         = inject(AdminGymStore);
-  private readonly analyticsStore        = inject(AnalyticsStore);
-  private readonly usageHeatmapStore     = inject(UsageHeatmapStore);
-  private readonly financialImpactStore  = inject(FinancialImpactStore);
   // AlertsService's constructor eagerly fires an HTTP call, whose interceptor
-  // injects AuthStore — eagerly injecting AlertsStore here (like the stores
-  // above) would construct it mid-way through AuthStore's own construction,
-  // triggering NG0200. Resolve it lazily instead, only when actually needed.
+  // injects AuthStore — eagerly injecting AlertsStore here would construct it
+  // mid-way through AuthStore's own construction, triggering NG0200. The usage
+  // analytics stores (DashboardStore reaches AuthStore through MaintenanceStore)
+  // are resolved lazily for the same reason, only when a session ends.
   private readonly injector = inject(Injector);
 
   private readonly userSignal  = signal<User | null>(this.loadUser());
@@ -245,6 +244,7 @@ export class AuthStore {
   // Sets the login-page banner key and clears auth state WITHOUT navigating —
   // the interceptor owns the redirect so there is no double navigation.
   handleExpiredSession(): void {
+    this.resetUsageAnalytics();
     this.userSignal.set(null);
     this.tokenSignal.set(null);
     this.errorSignal.set('auth.error.sessionExpired');
@@ -258,9 +258,7 @@ export class AuthStore {
   logout(): void {
     this.activeGymStore.reset();
     this.adminGymStore.reset();
-    this.analyticsStore.reset();
-    this.usageHeatmapStore.reset();
-    this.financialImpactStore.reset();
+    this.resetUsageAnalytics();
     this.injector.get(AlertsStore).reset();
     this.userSignal.set(null);
     this.tokenSignal.set(null);
@@ -271,6 +269,14 @@ export class AuthStore {
   }
 
   clearError(): void { this.errorSignal.set(null); }
+
+  /** Drops the gym figures of the session that ends so the next one never sees them. */
+  private resetUsageAnalytics(): void {
+    this.injector.get(AnalyticsStore).reset();
+    this.injector.get(UsageHeatmapStore).reset();
+    this.injector.get(FinancialImpactStore).reset();
+    this.injector.get(DashboardStore).reset();
+  }
 
   private loadUser(): User | null {
     try {

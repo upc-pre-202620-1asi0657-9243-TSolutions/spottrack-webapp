@@ -3,6 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { UsageHeatmapApi } from './usage-heatmap-api';
 import { environment } from '../../../environments/environment';
+import { performanceResource, performanceRow } from '../testing/equipment-performance.fixtures';
 
 describe('UsageHeatmapApi', () => {
   let api: UsageHeatmapApi;
@@ -50,5 +51,19 @@ describe('UsageHeatmapApi', () => {
     req.flush(fakeBlob);
 
     expect(received?.size).toBe(fakeBlob.size);
+  });
+
+  it('reads the equipment performance of a gym for the window and maps it to hours', () => {
+    let hours: number | undefined;
+
+    api.getEquipmentPerformance('gym-1', '2026-11-01', '2026-11-30').subscribe(r => (hours = r.equipment[0].usageHours));
+
+    const req = httpMock.expectOne(
+      `${environment.apiBase}/usage-analytics/gyms/gym-1/equipment-performance?from=2026-11-01&to=2026-11-30`,
+    );
+    expect(req.request.method).toBe('GET');
+    req.flush(performanceResource([performanceRow({ usageMinutes: 120 })]));
+
+    expect(hours).toBe(2);
   });
 });

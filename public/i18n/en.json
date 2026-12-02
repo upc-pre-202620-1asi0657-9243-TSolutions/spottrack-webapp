@@ -822,9 +822,6 @@
       "hideComparison": "Hide Comparison",
       "prevMonth": "Previous period",
       "usage": "Usage",
-      "capacity": "Capacity",
-      "machineTypes": "Distribution by Machine Type",
-      "stressPeaks": "Stress Peaks by Hour (Occupancy > 90%)",
       "occupancy": "Occupancy",
       "stressPeak": "Stress peak (≥ 90%)",
       "peakSlots": "Peak time slots:",
@@ -832,11 +829,17 @@
       "noSessions": "No sessions were recorded during opening hours in this period.",
       "dayHour": "Occupancy by Day and Hour (%)",
       "dayHourSubtitle": "Average of each time slot per day of the week. Red cells exceed 90% occupancy.",
-      "outOfPeriod": "No data in the period"
+      "outOfPeriod": "No data in the period",
+      "zoneUsage": "Usage Hours by Zone",
+      "zoneUsageSubtitle": "Share of each zone in the usage hours measured by the sensors.",
+      "noUsage": "No usage was recorded in this period.",
+      "otherZones": "Other zones",
+      "noZone": "No zone",
+      "hourlyOccupancy": "Occupancy by Hour of the Day (%)"
     },
     "relocation": {
       "title": "Relocation Recommendations",
-      "subtitle": "Underutilized machines identified across branches — relocate to maximize asset ROI",
+      "subtitle": "Barely used machines in low-demand branches that could serve saturated ones",
       "opportunities": "opportunities",
       "action": "Relocate",
       "machineUse": "machine use",
@@ -856,7 +859,8 @@
         "zoneLabel": "Destination zone",
         "cancel": "Cancel",
         "confirm": "Confirm relocation"
-      }
+      },
+      "reason": "{{machine}} was in use {{machineUse}}% of opening hours at {{from}} (low demand, {{fromRate}}% overall), while {{to}} runs at {{toRate}}% (saturated)."
     },
     "executive": {
       "title": "Executive Summary",
@@ -874,88 +878,133 @@
         "title": "Unused Equipment",
         "description": "{{inactive}} of {{total}} machines recorded no use in the period. Review their placement or the relocation suggestions."
       }
+    },
+    "state": {
+      "loading": "Loading analytics…",
+      "error": "Could not load the gym analytics.",
+      "retry": "Retry",
+      "rangeTooLong": "The selected range exceeds the {{days}} days the report accepts. Choose a shorter range."
+    },
+    "menu": {
+      "copyMachine": "Copy machine name"
+    },
+    "csv": {
+      "title": "SpotTrack – Usage analytics",
+      "generalStats": "GENERAL STATISTICS",
+      "day": "Day",
+      "hour": "Hour",
+      "zone": "Zone",
+      "usageHours": "Usage (h)",
+      "previousHours": "Previous period (h)",
+      "occupancyPct": "Occupancy (%)",
+      "machine": "Machine",
+      "machineUsePct": "Machine use (%)",
+      "fromBranch": "From branch",
+      "fromOccupancyPct": "From occupancy (%)",
+      "toBranch": "To branch",
+      "toOccupancyPct": "To occupancy (%)",
+      "reason": "Reason"
+    },
+    "weekdays": {
+      "MONDAY": "Mon",
+      "TUESDAY": "Tue",
+      "WEDNESDAY": "Wed",
+      "THURSDAY": "Thu",
+      "FRIDAY": "Fri",
+      "SATURDAY": "Sat",
+      "SUNDAY": "Sun"
     }
   },
   "financialImpact": {
-    "title": "Financial Impact & ROI",
-    "subtitle": "Analysis of hidden costs, inactivity losses and investment projections",
+    "title": "Financial Impact",
+    "subtitle": "Recorded maintenance costs, equipment investment and how much it is used",
     "exportCsv": "Export CSV",
-    "generatePdf": "Generate PDF",
-    "stats": {
-      "lossInactivity": "Inactivity Loss",
-      "maintenanceCost": "Maintenance Cost",
-      "potentialSavings": "Potential Savings",
-      "withPredictive": "If {{count}} repairs had been preventive checks",
-      "avgRoi": "Average ROI",
-      "months": "months",
-      "investmentRecovery": "Investment recovery",
-      "lastMonth": "Last month"
+    "generatePdf": "Print / PDF",
+    "periodLabel": "Period: {{from}} to {{to}}",
+    "noLocation": "No location",
+    "state": {
+      "loading": "Loading financial data…",
+      "error": "Could not load the gym financial data.",
+      "retry": "Retry",
+      "empty": "The gym has no active equipment yet."
     },
-    "lossTable": {
-      "title": "Equipment Inactivity Loss",
-      "subtitle": "Money lost while each machine was out of service",
-      "machine": "Machine",
-      "hours": "Hours",
-      "ratePerHour": "$/Hour",
-      "total": "Total",
-      "monthlyTotal": "TOTAL MONTHLY LOSS"
+    "stats": {
+      "maintenanceCost": "Maintenance Cost",
+      "completedMaintenances": "{{count}} maintenance jobs closed in the period",
+      "costPerHour": "Maintenance Cost per Usage Hour",
+      "usageHours": "Over {{hours}} h of measured use",
+      "purchaseValue": "Equipment Investment",
+      "machines": "Purchase price of {{count}} active machines",
+      "underusedInvestment": "Barely Used Investment",
+      "underusedMachines": "{{count}} machines below {{rate}}% use",
+      "sparePartUnits": "Spare parts used (units)"
+    },
+    "maintenanceTable": {
+      "title": "Maintenance by Machine",
+      "subtitle": "Cost registered when each maintenance job was closed in the period and spare parts taken from stock",
+      "empty": "There was no maintenance activity in the period.",
+      "total": "Total"
     },
     "costBreakdown": {
       "title": "Maintenance Cost Breakdown",
-      "subtitle": "Real spend from completed maintenance and spare-part quotes",
-      "total": "Total"
+      "subtitle": "By the ticket type of each maintenance job closed in the period",
+      "total": "Total",
+      "empty": "No maintenance costs were registered in the period.",
+      "spareParts": "Spare parts taken from stock: {{units}} units (spare parts have no recorded price)."
     },
     "costLabels": {
       "corrective": "Corrective (repair after a failure)",
-      "preventive": "Preventive (planned check)",
-      "inventory": "Spare parts"
+      "preventive": "Preventive (planned check)"
     },
-    "roiProjection": {
-      "title": "ROI Projection – New Machine",
-      "subtitle": "Cumulative result of buying one machine: its price is paid up front, then every month adds unmet demand × revenue per user. Red means still recovering the cost, green means it already paid for itself.",
-      "breakEven": "Break-even",
-      "noBreakEven": "No break-even within 8 months",
-      "month": "Month"
+    "investmentTable": {
+      "title": "Investment vs. Use",
+      "subtitle": "Purchase price of each machine against its real use. Barely used: under {{underused}}% of opening hours; saturated: {{saturated}}% or more."
     },
-    "simulator": {
-      "title": "Return on Investment (ROI) Simulator",
-      "equipment": "Equipment / Scope",
-      "allGymOption": "Entire gym / New investment",
-      "machineCost": "Machine Cost ($)",
-      "unmetDemand": "Unmet Demand (users/month)",
-      "revenuePerUser": "Revenue per User ($)",
-      "calculate": "Calculate ROI",
-      "thresholdBadge": "Low-demand threshold: < {{hours}}h",
-      "roiIndexLabel": "ROI Index",
-      "paybackLabel": "Estimated payback",
-      "demandStatusLabel": "Demand status",
-      "evaluateTitle": "Evaluate low-demand time slot:",
-      "slotPlaceholder": "Time slot (e.g. 20:00 - 22:00)",
-      "hoursPlaceholder": "Usage hours (opt.)",
-      "evaluateBtn": "Evaluate demand",
-      "savedSuccess": "ROI projection calculated and saved.",
-      "savedError": "Could not calculate the ROI projection.",
-      "demandEvaluated": "Demand evaluated against system threshold.",
-      "demandError": "Could not evaluate the low-demand slot.",
-      "demandStatus": {
-        "NORMAL": "Normal demand",
-        "LOW_DEMAND": "Low demand"
+    "table": {
+      "machine": "Machine",
+      "location": "Location",
+      "usageHours": "Usage hours",
+      "maintenanceCost": "Maintenance cost",
+      "correctiveCost": "Corrective",
+      "preventiveCost": "Preventive",
+      "costPerHour": "Cost per usage hour",
+      "spareParts": "Spare parts (u.)",
+      "openTickets": "Open tickets",
+      "currency": "Currency",
+      "purchasePrice": "Purchase price",
+      "utilization": "Use of opening hours",
+      "classification": "Usage level"
+    },
+    "classification": {
+      "UNDERUSED": "Barely used",
+      "BALANCED": "Balanced",
+      "SATURATED": "Saturated",
+      "UNUSED": "Unused"
+    },
+    "findings": {
+      "title": "Findings of the Period",
+      "maintenance": {
+        "title": "Maintenance",
+        "none": "No maintenance jobs were closed in the period.",
+        "description": "{{count}} maintenance jobs were closed: {{corrective}} on corrective repairs and {{preventive}} on preventive checks, using {{units}} spare parts."
+      },
+      "underused": {
+        "title": "Barely Used Machines",
+        "none": "No machine was below {{rate}}% use.",
+        "description": "{{count}} machines were below {{rate}}% use of opening hours and account for {{amount}} of investment. Check the relocation suggestions in Analytics."
+      },
+      "saturated": {
+        "title": "Saturated Machines",
+        "none": "No machine reached {{rate}}% use of opening hours.",
+        "description": "These machines reached at least {{rate}}% use of opening hours: {{machines}}. Consider adding units or spreading the demand."
       }
     },
-    "recommendations": {
-      "title": "Financial Recommendations",
-      "preventive": {
-        "title": "Migrate to Preventive Maintenance",
-        "description": "Implementing automatic alerts can reduce corrective costs by 60%, saving approximately $1,920/month."
-      },
-      "investment": {
-        "title": "Recommended Investment: 2 Squat Racks",
-        "description": "Analysis shows 98% occupancy during peak hours. A $10,000 investment would be recovered in ~7 months based on current demand."
-      },
-      "relocation": {
-        "title": "Relocate Underutilized Equipment",
-        "description": "3 machines with <30% usage in Surco could generate $1,200/month additional revenue if relocated to Miraflores."
-      }
+    "menu": {
+      "copyMachine": "Copy machine name"
+    },
+    "csv": {
+      "title": "SpotTrack – Financial impact",
+      "summary": "SUMMARY"
     }
   },
   "maintenance": {
@@ -1383,23 +1432,22 @@
     "charts": {
       "machineUsage": "Machine Usage",
       "noUsageData": "No usage data available",
-      "peakCapacityHours": "Peak Capacity Hours",
-      "noCapacityData": "No reservation data available yet"
+      "hourlyOccupancy": "Occupancy by Hour of the Day",
+      "noOccupancyData": "No sessions have been recorded during opening hours yet",
+      "peakHour": "Peak hour: {{hour}} ({{occupancy}}% of the machines in use)"
     },
     "table": {
-      "title": "Underutilized Equipment",
+      "title": "Barely Used Equipment",
       "headers": {
-        "machineId": "Machine ID",
         "location": "Location",
         "hours": "Hours",
-        "roi": "ROI"
+        "machine": "Machine",
+        "utilization": "Use of opening hours"
       },
-      "roi": {
-        "LOW": "Low",
-        "MEDIUM": "Medium",
-        "HIGH": "High"
-      },
-      "empty": "No underutilized equipment found"
+      "empty": "No machine was barely used in the period",
+      "subtitle": "In use less than {{rate}}% of opening hours",
+      "unused": "Unused",
+      "noLocation": "No location"
     },
     "maintenanceCenter": {
       "title": "Maintenance Center",
@@ -1408,7 +1456,19 @@
         "inProgress": "In Progress",
         "completed": "Completed"
       },
-      "empty": "No tickets"
+      "empty": "No tickets",
+      "preventive": "Preventive maintenance",
+      "corrective": "Corrective maintenance"
+    },
+    "window": "Usage of the last {{days}} days ({{from}} to {{to}})",
+    "state": {
+      "error": "Could not load the gym usage.",
+      "retry": "Retry"
+    },
+    "menu": {
+      "equipment": "Go to Equipment",
+      "maintenance": "Go to Maintenance",
+      "analytics": "Go to Analytics"
     }
   },
   "gym": {
