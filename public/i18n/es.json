@@ -118,7 +118,11 @@
       "error": {
         "noMatch": "Las contraseñas no coinciden.",
         "wrongCurrent": "La contraseña actual es incorrecta.",
-        "failed": "No se pudo actualizar la contraseña. Inténtalo de nuevo."
+        "failed": "No se pudo actualizar la contraseña. Inténtalo de nuevo.",
+        "currentRequired": "Ingresa tu contraseña actual.",
+        "tooShort": "La nueva contraseña debe tener al menos 8 caracteres.",
+        "tooLong": "La nueva contraseña puede tener como máximo 72 caracteres.",
+        "sameAsCurrent": "La nueva contraseña debe ser distinta de la actual."
       }
     },
     "forgotPassword": {
@@ -1534,9 +1538,9 @@
       "desc": "Tu plan sigue activo hasta el fin del período de facturación y luego se corta el acceso. Puedes reanudarla antes de esa fecha."
     },
     "page": {
-      "title":    "Planes de Membresía",
+      "title": "Planes de Membresía",
       "subtitle": "Administra los planes y accesos a sedes",
-      "loading":  "Cargando membresía…"
+      "loading": "Cargando membresía…"
     },
     "lifecycle": {
       "renewsOn": "Se renueva el",

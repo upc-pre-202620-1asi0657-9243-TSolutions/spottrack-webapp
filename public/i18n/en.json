@@ -118,7 +118,11 @@
       "error": {
         "noMatch": "Passwords do not match.",
         "wrongCurrent": "Current password is incorrect.",
-        "failed": "Could not update password. Please try again."
+        "failed": "Could not update password. Please try again.",
+        "currentRequired": "Enter your current password.",
+        "tooShort": "The new password must have at least 8 characters.",
+        "tooLong": "The new password can have at most 72 characters.",
+        "sameAsCurrent": "The new password must be different from the current one."
       }
     },
     "forgotPassword": {
@@ -1534,9 +1538,9 @@
       "desc": "Your plan stays active until the end of the current billing period, then access ends. You can resume any time before that."
     },
     "page": {
-      "title":    "Membership Plans",
+      "title": "Membership Plans",
       "subtitle": "Manage your plans and venue access",
-      "loading":  "Loading membership…"
+      "loading": "Loading membership…"
     },
     "lifecycle": {
       "renewsOn": "Renews on",

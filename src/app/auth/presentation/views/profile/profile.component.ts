@@ -19,6 +19,7 @@ import { ContextMenuDirective } from '../../../../shared/presentation/directives
 import { ContextMenuItem } from '../../../../shared/application/context-menu.service';
 import { GymSwitcherComponent } from '../../components/gym-switcher/gym-switcher';
 import { Theme, ThemeService } from '../../../../shared/application/theme.service';
+import { changePasswordError } from '../../../domain/model/password-policy';
 
 @Component({
   selector: 'app-profile',
@@ -144,7 +145,8 @@ export class ProfileComponent implements OnInit {
   currentPassword = '';
   newPassword     = '';
   confirmPassword = '';
-  pwdMatchError   = false;
+  /** i18n key of the client-side problem with the change-password form, if any. */
+  pwdFormError: string | null = null;
 
   toggleChangePwd(): void {
     this.showChangePwd.update(v => !v);
@@ -152,12 +154,13 @@ export class ProfileComponent implements OnInit {
     this.currentPassword = '';
     this.newPassword     = '';
     this.confirmPassword = '';
-    this.pwdMatchError   = false;
+    this.pwdFormError    = null;
   }
 
   submitChangePassword(): void {
-    this.pwdMatchError = this.newPassword !== this.confirmPassword;
-    if (this.pwdMatchError) return;
+    this.pwdStore.resetChangePwd();
+    this.pwdFormError = changePasswordError(this.currentPassword, this.newPassword, this.confirmPassword);
+    if (this.pwdFormError) return;
     this.pwdStore.changePassword(this.currentPassword, this.newPassword);
   }
 

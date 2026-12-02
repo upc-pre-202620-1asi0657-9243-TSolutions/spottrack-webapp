@@ -2,6 +2,20 @@ import { DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { PasswordApi } from '../infrastructure/password-api';
 
+/** Maps a failed PATCH /users/me/password to the message the profile page shows. */
+export function changePasswordFailureKey(err: unknown): string {
+  const e = err as { status?: number; error?: { code?: string; message?: string; details?: string } } | null;
+  const code    = e?.error?.code ?? '';
+  const message = e?.error?.message ?? '';
+  const details = e?.error?.details ?? '';
+  // The backend answers a wrong current password with 400 "Validation failed: password".
+  if (code === 'auth.error.wrongPassword' || e?.status === 401 || /current password/i.test(details) || message === 'Validation failed: password') {
+    return 'auth.changePassword.error.wrongCurrent';
+  }
+  if (/newPassword/.test(details)) return 'auth.changePassword.error.tooShort';
+  return 'auth.changePassword.error.failed';
+}
+
 @Injectable({ providedIn: 'root' })
 export class PasswordStore {
   private readonly api        = inject(PasswordApi);
@@ -30,12 +44,7 @@ export class PasswordStore {
         },
         error: (err) => {
           this._changePwdLoading.set(false);
-          const code: string = err?.error?.code ?? '';
-          if (code === 'auth.error.wrongPassword' || err?.status === 401) {
-            this._changePwdError.set('auth.changePassword.error.wrongCurrent');
-          } else {
-            this._changePwdError.set('auth.changePassword.error.failed');
-          }
+          this._changePwdError.set(changePasswordFailureKey(err));
         },
       });
   }

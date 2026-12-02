@@ -224,7 +224,7 @@
               </div>
               <div class="pf-field">
                 <label for="pf-pwd-new">{{ 'auth.changePassword.newLabel' | translate }}</label>
-                <input type="password" id="pf-pwd-new" class="pf-input" [(ngModel)]="newPassword" autocomplete="new-password" />
+                <input type="password" id="pf-pwd-new" class="pf-input" [(ngModel)]="newPassword" autocomplete="new-password" minlength="8" maxlength="72" />
               </div>
               <div class="pf-field">
                 <label for="pf-pwd-confirm">{{ 'auth.changePassword.confirmLabel' | translate }}</label>
@@ -233,10 +233,9 @@
             </div>
             <div class="pf-password__footer">
               <div class="pf-feedback">
-                @if (pwdMatchError) {
-                  <span class="pf-feedback--error"><mat-icon>error_outline</mat-icon>{{ 'auth.changePassword.error.noMatch' | translate }}</span>
-                }
-                @if (pwdStore.changePwdError()) {
+                @if (pwdFormError) {
+                  <span class="pf-feedback--error"><mat-icon>error_outline</mat-icon>{{ pwdFormError | translate }}</span>
+                } @else if (pwdStore.changePwdError()) {
                   <span class="pf-feedback--error"><mat-icon>error_outline</mat-icon>{{ pwdStore.changePwdError()! | translate }}</span>
                 }
               </div>
