@@ -2,7 +2,6 @@ import { DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MonitoringApi } from '../infrastructure/monitoring-api';
 import {
-  CameraSensorResource,
   MotionSensorResource,
   AnomalyResource,
   SessionTrackerResource,
@@ -24,14 +23,12 @@ export class MonitoringStore {
   readonly actionLoading = this._actionLoading.asReadonly();
   readonly actionError   = this._actionError.asReadonly();
 
-  private readonly _cameraSensors  = signal<CameraSensorResource[]>([]);
   private readonly _motionSensors  = signal<MotionSensorResource[]>([]);
   private readonly _anomalyReports = signal<AnomalyResource[]>([]);
   private readonly _trackedSessions = signal<SessionTrackerResource[]>([]);
   private readonly _lastCalculatedTime = signal<string | null>(null);
   private readonly _networkHealth = signal<MonitoringHealthResource | null>(null);
 
-  readonly cameraSensors   = this._cameraSensors.asReadonly();
   readonly motionSensors   = this._motionSensors.asReadonly();
   readonly anomalyReports  = this._anomalyReports.asReadonly();
   readonly trackedSessions = this._trackedSessions.asReadonly();
@@ -44,23 +41,6 @@ export class MonitoringStore {
 
   constructor() {
     setInterval(() => this.refreshSessionTrackers(), MonitoringStore.POLL_INTERVAL_MS);
-  }
-
-  loadCameraSensors(): void {
-    this._actionLoading.set(true);
-    this._actionError.set(null);
-    this.api.getAllCameraSensors()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: sensors => {
-          this._cameraSensors.set(sensors);
-          this._actionLoading.set(false);
-        },
-        error: err => {
-          this._actionError.set(this.formatError(err, 'No se pudieron cargar las cámaras registradas'));
-          this._actionLoading.set(false);
-        },
-      });
   }
 
   loadMotionSensors(): void {
@@ -80,23 +60,6 @@ export class MonitoringStore {
       });
   }
 
-  registerCameraSensor(equipmentId: string): void {
-    this._actionLoading.set(true);
-    this._actionError.set(null);
-    this.api.registerCameraSensor({ equipmentId })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: sensor => {
-          this._cameraSensors.update(list => [sensor, ...list]);
-          this._actionLoading.set(false);
-        },
-        error: err => {
-          this._actionError.set(this.formatError(err, 'No se pudo registrar la cámara'));
-          this._actionLoading.set(false);
-        },
-      });
-  }
-
   registerMotionSensor(equipmentId: string): void {
     this._actionLoading.set(true);
     this._actionError.set(null);
@@ -109,23 +72,6 @@ export class MonitoringStore {
         },
         error: err => {
           this._actionError.set(this.formatError(err, 'No se pudo registrar el sensor de movimiento'));
-          this._actionLoading.set(false);
-        },
-      });
-  }
-
-  captureCameraMotion(equipmentId: string, movementDetectedViaVideo: boolean): void {
-    this._actionLoading.set(true);
-    this._actionError.set(null);
-    this.api.captureCameraMotion({ equipmentId, movementDetectedViaVideo })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: session => {
-          this.upsertTrackedSession(session);
-          this._actionLoading.set(false);
-        },
-        error: err => {
-          this._actionError.set(this.formatError(err, 'No se pudo registrar la lectura de la cámara'));
           this._actionLoading.set(false);
         },
       });

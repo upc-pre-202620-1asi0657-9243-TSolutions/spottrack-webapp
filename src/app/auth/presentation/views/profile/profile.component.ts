@@ -126,7 +126,6 @@ export class ProfileComponent implements OnInit {
       this.profileStore.loadAdminProfile();
       this.adminGymStore.load();
       this.monitoringStore.loadMotionSensors();
-      this.monitoringStore.loadCameraSensors();
       if (!this.membershipStore.myMembership()) {
         this.membershipStore.loadMyMembership();
       }
@@ -176,7 +175,7 @@ export class ProfileComponent implements OnInit {
 
   readonly sensorCount = computed(() =>
     !this.monitoringStore.actionLoading()
-      ? this.monitoringStore.motionSensors().length + this.monitoringStore.cameraSensors().length
+      ? this.monitoringStore.motionSensors().length
       : null
   );
 

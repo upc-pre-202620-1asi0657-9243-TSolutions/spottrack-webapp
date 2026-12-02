@@ -516,10 +516,8 @@
     "sensors": {
       "title": "Registrar Sensor de Movimiento",
       "subtitle": "Asigna un sensor de movimiento a una máquina para registrar su uso automáticamente",
-      "cameraTitle": "Sensor de Cámara",
       "motionTitle": "Sensor de Movimiento",
       "equipment": "Equipo",
-      "registerCamera": "Registrar Cámara",
       "registerMotion": "Registrar sensor",
       "back": "Volver a monitoreo IoT",
       "success": "Sensor de movimiento registrado para {{machine}}.",
@@ -575,7 +573,6 @@
       "end": "Finalizar Sesión",
       "calculateTime": "Calcular Tiempo",
       "calculatedTimeResult": "Actividad real actual",
-      "cameraMotion": "Cámara — Detección de Movimiento",
       "motionSensor": "Sensor de Movimiento — Lectura",
       "motionDetected": "Movimiento Detectado",
       "noMotion": "Sin Movimiento"
@@ -643,23 +640,14 @@
       "registerSensors": "Registrar Sensores",
       "reportAnomaly": "Reportar Anomalía"
     },
-    "filter": {
-      "type": "Tipo",
-      "allTypes": "Todos los Tipos",
-      "camera": "Cámara",
-      "motion": "Movimiento"
-    },
     "stats": {
       "totalSensors": "Sensores Totales",
-      "cameraSensors": "Sensores de Cámara",
-      "motionSensors": "Sensores de Movimiento",
       "activeSessions": "Sesiones Activas",
       "connectedSensors": "Sensores Conectados"
     },
     "table": {
       "title": "Estado de Sensores",
       "id": "ID Sensor",
-      "type": "Tipo",
       "equipment": "Equipo",
       "status": "Estado",
       "connectivity": "Conectividad",

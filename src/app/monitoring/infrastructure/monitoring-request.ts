@@ -1,14 +1,5 @@
-export interface RegisterCameraSensorRequest {
-  equipmentId: string;
-}
-
 export interface RegisterMotionSensorRequest {
   equipmentId: string;
-}
-
-export interface CaptureCameraMotionRequest {
-  equipmentId: string;
-  movementDetectedViaVideo: boolean;
 }
 
 export interface CaptureMotionSensorReadingRequest {
