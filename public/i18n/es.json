@@ -1076,7 +1076,7 @@
       }
     },
     "spareParts": {
-      "action": "Inventario de repuestos",
+      "button": "Inventario de repuestos",
       "title": "Inventario de repuestos",
       "subtitle": "Controla el stock de piezas clave por sede y recibe alertas de reabastecimiento.",
       "back": "Volver a mantenimiento",

@@ -1076,7 +1076,7 @@
       }
     },
     "spareParts": {
-      "action": "Spare parts inventory",
+      "button": "Spare parts inventory",
       "title": "Spare parts inventory",
       "subtitle": "Control the stock of key parts per branch and get restock alerts.",
       "back": "Back to maintenance",
