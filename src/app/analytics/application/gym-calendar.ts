@@ -56,3 +56,15 @@ export function gymTime(date: Date): string {
     timeZone: GYM_TIME_ZONE, hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
   }).format(date);
 }
+
+export type CustomRangeProblem = 'reversed' | 'future';
+
+/**
+ * Why a range typed by the user cannot be used, or null when it can: the end may not be before the
+ * start, and the range may not start after today (there is no usage to show yet).
+ */
+export function customRangeProblem(range: DateRange, today: string = gymToday()): CustomRangeProblem | null {
+  if (range.to < range.from) return 'reversed';
+  if (range.from > today) return 'future';
+  return null;
+}

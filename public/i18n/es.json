@@ -908,7 +908,9 @@
       "error": "No se pudieron cargar las analíticas del gimnasio.",
       "retry": "Reintentar",
       "rangeTooLong": "El rango elegido supera los {{days}} días que admite el reporte. Elige un rango más corto.",
-      "updatedAt": "Actualizado {{time}}"
+      "updatedAt": "Actualizado {{time}}",
+      "range_reversed": "La fecha de fin es anterior a la de inicio. Vuelve a elegir el rango; las cifras de abajo siguen mostrando el periodo anterior.",
+      "range_future": "Ese rango empieza después de hoy, así que aún no hay uso que mostrar. Elige fechas hasta hoy."
     },
     "menu": {
       "copyMachine": "Copiar nombre de la máquina"

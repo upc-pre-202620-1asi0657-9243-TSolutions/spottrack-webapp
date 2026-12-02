@@ -908,7 +908,9 @@
       "error": "Could not load the gym analytics.",
       "retry": "Retry",
       "rangeTooLong": "The selected range exceeds the {{days}} days the report accepts. Choose a shorter range.",
-      "updatedAt": "Updated {{time}}"
+      "updatedAt": "Updated {{time}}",
+      "range_reversed": "The end date is before the start date. Pick the range again; the figures below still show the previous period.",
+      "range_future": "That range starts after today, so there is no usage to show yet. Pick dates up to today."
     },
     "menu": {
       "copyMachine": "Copy machine name"

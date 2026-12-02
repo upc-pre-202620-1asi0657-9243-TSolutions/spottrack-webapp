@@ -18,7 +18,7 @@ import { ContextMenuDirective } from '../../../shared/presentation/directives/co
 import { ContextMenuItem } from '../../../shared/application/context-menu.service';
 import { PaginatorComponent, paginate } from '../../../shared/presentation/components/paginator/paginator';
 import { CsvCell, downloadCsv } from '../../application/csv';
-import { gymTime, gymToday, MAX_RANGE_DAYS } from '../../application/gym-calendar';
+import { customRangeProblem, CustomRangeProblem, gymTime, gymToday, isoDate, MAX_RANGE_DAYS } from '../../application/gym-calendar';
 import { autoRefresh } from '../../application/auto-refresh';
 import { ClipboardService } from '../../../shared/application/clipboard.service';
 
@@ -84,7 +84,15 @@ export class AnalyticsComponent implements OnInit {
     this.dateRange.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(({ start, end }) => {
-        if (start && end) this.store.setCustomRange(start, end);
+        this.rangeProblem.set(null);
+        if (!start || !end) return;
+        // A reversed or future range is reported instead of being swapped or answered with zeros.
+        const problem = customRangeProblem({ from: isoDate(start), to: isoDate(end) });
+        if (problem) {
+          this.rangeProblem.set(problem);
+          return;
+        }
+        this.store.setCustomRange(start, end);
       });
   }
 
@@ -99,6 +107,10 @@ export class AnalyticsComponent implements OnInit {
   readonly hasData        = this.store.hasData;
   readonly rangeTooLong   = this.store.rangeTooLong;
   readonly maxRangeDays   = MAX_RANGE_DAYS;
+  /** Problem with the custom range the user typed; the previous figures stay on screen. */
+  readonly rangeProblem   = signal<CustomRangeProblem | null>(null);
+  /** Latest day the date picker offers: usage cannot be measured in the future. */
+  readonly maxPickableDate = new Date();
   /** HH:mm on the gym clock of the figures on screen; null until the first ones arrive. */
   readonly updatedAt      = computed(() => {
     const at = this.store.updatedAt();
@@ -125,6 +137,7 @@ export class AnalyticsComponent implements OnInit {
 
   clearCustomRange(): void {
     this.dateRange.reset({}, { emitEvent: false });
+    this.rangeProblem.set(null);
     this.store.clearCustomRange();
   }
 

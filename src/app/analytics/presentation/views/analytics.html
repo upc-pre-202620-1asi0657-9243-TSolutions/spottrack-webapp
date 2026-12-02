@@ -49,11 +49,11 @@
 
     <mat-form-field appearance="outline" subscriptSizing="dynamic" floatLabel="always" class="filter-field filter-field--date">
       <mat-label>{{ 'analytics.filters.customRange' | translate }}</mat-label>
-      <mat-date-range-input [formGroup]="dateRange" [rangePicker]="picker" separator="→">
+      <mat-date-range-input [formGroup]="dateRange" [rangePicker]="picker" [max]="maxPickableDate" separator="→">
         <input matStartDate formControlName="start" [placeholder]="'analytics.filters.dateStart' | translate">
         <input matEndDate   formControlName="end"   [placeholder]="'analytics.filters.dateEnd'   | translate">
       </mat-date-range-input>
-      @if (hasCustomRange()) {
+      @if (hasCustomRange() || rangeProblem()) {
         <button mat-icon-button matIconSuffix type="button" (click)="clearCustomRange()" [attr.aria-label]="'analytics.filters.clearRange' | translate">
           <mat-icon>close</mat-icon>
         </button>
@@ -63,6 +63,13 @@
     </mat-form-field>
 
   </div>
+
+  @if (rangeProblem(); as problem) {
+    <div class="state-banner state-banner--warning" role="alert">
+      <mat-icon>event_busy</mat-icon>
+      <span>{{ 'analytics.state.range_' + problem | translate }}</span>
+    </div>
+  }
 
   @if (rangeTooLong()) {
     <div class="state-banner state-banner--warning" role="alert">
