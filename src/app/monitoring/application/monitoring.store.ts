@@ -39,8 +39,13 @@ export class MonitoringStore {
 
   private static readonly POLL_INTERVAL_MS = 15000;
 
+  /** Polling starts once a page (the admin IoT view) asks for the session trackers. */
+  private sessionTrackersWanted = false;
+
   constructor() {
-    setInterval(() => this.refreshSessionTrackers(), MonitoringStore.POLL_INTERVAL_MS);
+    setInterval(() => {
+      if (this.sessionTrackersWanted) this.refreshSessionTrackers();
+    }, MonitoringStore.POLL_INTERVAL_MS);
   }
 
   loadMotionSensors(): void {
@@ -95,6 +100,7 @@ export class MonitoringStore {
   }
 
   loadSessionTrackers(): void {
+    this.sessionTrackersWanted = true;
     this._actionLoading.set(true);
     this._actionError.set(null);
     this.api.getAllSessionTrackers()

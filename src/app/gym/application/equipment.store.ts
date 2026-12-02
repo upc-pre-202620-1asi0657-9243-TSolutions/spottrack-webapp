@@ -1,11 +1,12 @@
-import { computed, DestroyRef, effect, inject, Injectable, signal, untracked } from '@angular/core';
-import { Observable, retry } from 'rxjs';
+import { computed, DestroyRef, effect, inject, Injectable, Injector, signal, untracked } from '@angular/core';
+import { Observable, of, retry } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Equipment, EquipmentStatus } from '../domain/model/equipment.entity';
 import { EquipmentApi, EquipmentDetails } from '../infrastructure/equipment-api';
 import { ActiveGymStore } from '../../auth/application/active-gym.store';
 import { AdminGymStore } from './admin-gym.store';
 import { StompClient } from '../../shared/infrastructure/stomp-client';
+import { AuthStore } from '../../auth/application/auth.store';
 
 /** Payload of /topic/gyms/{gymId}/equipment. */
 interface EquipmentStatusMessage {
@@ -30,6 +31,8 @@ export class EquipmentStore {
   private readonly adminGymStore  = inject(AdminGymStore);
   private readonly stomp          = inject(StompClient);
   private readonly destroyRef     = inject(DestroyRef);
+  // Resolved lazily: AuthStore reaches this store through other stores during its own construction.
+  private readonly injector       = inject(Injector);
 
   private readonly equipmentSignal = signal<Equipment[]>([]);
   readonly equipment = this.equipmentSignal.asReadonly();
@@ -110,7 +113,10 @@ export class EquipmentStore {
   /** Client → gym-scoped endpoint (their active gym); admin → the admin-owned equipment endpoint. */
   private equipmentSource(): Observable<Equipment[]> {
     const gymId = this.activeGymStore.activeGym()?.gymId;
-    return gymId ? this.api.getEquipmentByGym(gymId) : this.api.getEquipment();
+    if (gymId) return this.api.getEquipmentByGym(gymId);
+    // Only administrators may read the admin endpoint; a client without an active gym or a
+    // technician would just get 403 on every page.
+    return this.injector.get(AuthStore).isAdmin() ? this.api.getEquipment() : of([]);
   }
 
   addEquipment(entity: Equipment): void {
