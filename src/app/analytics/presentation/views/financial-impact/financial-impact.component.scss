@@ -137,6 +137,8 @@ $blue       : var(--info);
     display: flex;
     flex-direction: column;
     gap: 4px;
+    // Lets long amounts shrink instead of pushing the icon out of the card.
+    min-width: 0;
   }
 
   &__label {
@@ -147,7 +149,10 @@ $blue       : var(--info);
 
   &__value {
     margin: 0;
-    font-size: 1.875rem;
+    // Amounts such as "USD 45,800.00" scale down with the card and wrap without overlapping.
+    font-size: clamp(1.25rem, 2vw, 1.875rem);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
     font-weight: 700;
     color: $text;
 
