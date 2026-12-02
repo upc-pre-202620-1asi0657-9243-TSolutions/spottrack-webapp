@@ -1,0 +1,85 @@
+.cd {
+  padding: 20px 22px 18px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+}
+
+.cd__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cd__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.cd__icon--danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.cd__title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.cd__message {
+  margin: 12px 0 20px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.cd__actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cd__btn {
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cd__btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+.cd__btn--secondary {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.cd__btn--secondary:hover { background: var(--surface-hover); }
+
+.cd__btn--primary {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.cd__btn--primary:hover { background: var(--accent-hover); }
+
+.cd__btn--danger {
+  background: var(--danger);
+  color: #fff;
+}
+
+.cd__btn--danger:hover { filter: brightness(0.92); }

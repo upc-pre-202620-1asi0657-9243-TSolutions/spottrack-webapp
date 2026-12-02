@@ -1,5 +1,6 @@
 import { Component, computed, inject, OnInit } from '@angular/core';
 import { LocalDatePipe } from '../../../../shared/presentation/pipes/local-date.pipe';
+import { ConfirmService } from '../../../../shared/application/confirm.service';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { MembershipStore } from '../../../application/membership.store';
@@ -38,6 +39,7 @@ export class MembershipListComponent implements OnInit {
   private readonly branchStore    = inject(BranchStore);
   private readonly equipmentStore = inject(EquipmentStore);
   private readonly translate      = inject(TranslateService);
+  private readonly confirm        = inject(ConfirmService);
 
   readonly lifecycleLoading  = this.store.lifecycleLoading;
   readonly lifecycleError    = this.store.lifecycleError;
@@ -91,10 +93,15 @@ export class MembershipListComponent implements OnInit {
     }
   }
 
-  cancelMembership(): void {
-    if (confirm(this.translate.instant('membership.lifecycle.cancelConfirm'))) {
-      this.store.cancel();
-    }
+  async cancelMembership(): Promise<void> {
+    const confirmed = await this.confirm.ask({
+      titleKey:   'membership.lifecycle.cancelConfirmTitle',
+      messageKey: 'membership.lifecycle.cancelConfirm',
+      confirmKey: 'membership.lifecycle.cancelBtn',
+      cancelKey:  'membership.lifecycle.keepBtn',
+      danger:     true,
+    });
+    if (confirmed) this.store.cancel();
   }
 
   undoCancel(): void { this.store.undoCancel(); }

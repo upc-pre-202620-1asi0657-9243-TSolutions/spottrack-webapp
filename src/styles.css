@@ -255,3 +255,12 @@ app-layout {
   scrollbar-width: thin;
   scrollbar-color: var(--border-strong) transparent;
 }
+
+/* Themed confirmation dialog (ConfirmService): Material's surface follows the app tokens. */
+.st-confirm-panel .mat-mdc-dialog-surface {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}

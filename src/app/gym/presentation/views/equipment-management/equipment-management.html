@@ -151,7 +151,7 @@
               mat-icon-button
               class="action-btn action-btn--delete"
               [matTooltip]="'equipment.actions.decommission' | translate"
-              (click)="decommissionEquipment(row.uuid)"
+              (click)="decommissionEquipment(row.uuid, row.name)"
             >
               <mat-icon>remove_circle_outline</mat-icon>
             </button>

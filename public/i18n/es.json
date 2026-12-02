@@ -786,6 +786,10 @@
         "item2": "El monto de compra alimenta los reportes de impacto financiero y ROI.",
         "item3": "Tras registrarla, asígnale un sensor de movimiento desde Monitoreo IoT para medir su uso."
       }
+    },
+    "decommissionConfirm": {
+      "title": "¿Dar de baja el equipo?",
+      "message": "{{name}} saldrá del piso y no se podrá reservar de nuevo. Esta acción no se puede deshacer."
     }
   },
   "analytics": {
@@ -1584,7 +1588,9 @@
         "upgradeFailed": "No se pudo iniciar el upgrade del plan. Inténtalo de nuevo.",
         "downgradeFailed": "No se pudo programar el downgrade del plan. Inténtalo de nuevo.",
         "resubscribeFailed": "No se pudo iniciar la resubscripción. Inténtalo de nuevo."
-      }
+      },
+      "cancelConfirmTitle": "¿Cancelar la membresía?",
+      "keepBtn": "Mantener membresía"
     }
   },
   "branches": {
@@ -1859,5 +1865,9 @@
       "previous": "Página anterior",
       "next": "Página siguiente"
     }
+  },
+  "common": {
+    "confirm": "Confirmar",
+    "cancel": "Cancelar"
   }
 }

@@ -19,6 +19,7 @@ import { ZoneStore } from '../../../application/zone.store';
 import { ContextMenuDirective } from '../../../../shared/presentation/directives/context-menu.directive';
 import { ContextMenuItem } from '../../../../shared/application/context-menu.service';
 import { PaginatorComponent, paginate } from '../../../../shared/presentation/components/paginator/paginator';
+import { ConfirmService } from '../../../../shared/application/confirm.service';
 
 export interface EquipmentRow {
   uuid:                 string;
@@ -59,6 +60,7 @@ export class EquipmentManagementComponent {
   private router         = inject(Router);
   private store          = inject(EquipmentStore);
   private adminGymStore  = inject(AdminGymStore);
+  private confirm        = inject(ConfirmService);
   readonly zoneStore     = inject(ZoneStore);
 
   readonly EquipmentStatus   = EquipmentStatus;
@@ -151,10 +153,15 @@ export class EquipmentManagementComponent {
     this.router.navigate(['/equipments', row.uuid, 'edit'], { state: { equipment: row } });
   }
 
-  decommissionEquipment(uuid: string): void {
-    if (confirm('Decommission this equipment? This action cannot be undone.')) {
-      this.store.decommissionEquipment(uuid);
-    }
+  async decommissionEquipment(uuid: string, name = ''): Promise<void> {
+    const confirmed = await this.confirm.ask({
+      titleKey:      'equipment.decommissionConfirm.title',
+      messageKey:    'equipment.decommissionConfirm.message',
+      messageParams: { name },
+      confirmKey:    'equipment.actions.decommission',
+      danger:        true,
+    });
+    if (confirmed) this.store.decommissionEquipment(uuid);
   }
 
   onSearchChange(value: string): void               { this.searchQuery.set(value); }
@@ -175,7 +182,7 @@ export class EquipmentManagementComponent {
   rowMenu(row: EquipmentRow): ContextMenuItem[] {
     return [
       { label: 'Edit',          icon: 'edit',         action: () => this.navigateToEdit(row) },
-      { label: 'Decommission',  icon: 'delete',       action: () => this.decommissionEquipment(row.uuid) },
+      { label: 'Decommission',  icon: 'delete',       action: () => this.decommissionEquipment(row.uuid, row.name) },
       { label: '', icon: '', separator: true, action: () => {} },
       { label: 'New ticket',    icon: 'build',        action: () => this.router.navigate(['/maintenance/new-ticket'], { queryParams: { equipment: row.uuid } }) },
       { label: 'Copy ID',       icon: 'content_copy', action: () => navigator.clipboard.writeText(row.uuid) },

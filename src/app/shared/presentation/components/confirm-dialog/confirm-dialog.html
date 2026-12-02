@@ -1,0 +1,16 @@
+<div class="cd" role="alertdialog" aria-labelledby="cd-title" aria-describedby="cd-message">
+  <div class="cd__head">
+    <span class="cd__icon" [class.cd__icon--danger]="data.danger">
+      <mat-icon>{{ data.danger ? 'warning_amber' : 'help_outline' }}</mat-icon>
+    </span>
+    <h2 id="cd-title" class="cd__title">{{ data.title }}</h2>
+  </div>
+  <p id="cd-message" class="cd__message">{{ data.message }}</p>
+  <div class="cd__actions">
+    <button type="button" class="cd__btn cd__btn--secondary" (click)="close(false)">{{ data.cancelLabel }}</button>
+    <button type="button" class="cd__btn" [class.cd__btn--danger]="data.danger" [class.cd__btn--primary]="!data.danger"
+            (click)="close(true)" cdkFocusInitial>
+      {{ data.confirmLabel }}
+    </button>
+  </div>
+</div>

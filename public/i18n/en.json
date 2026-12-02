@@ -786,6 +786,10 @@
         "item2": "The purchase amount feeds the financial impact and ROI reports.",
         "item3": "After registering, attach a motion sensor from IoT monitoring to track usage."
       }
+    },
+    "decommissionConfirm": {
+      "title": "Decommission equipment?",
+      "message": "{{name}} will leave the floor and cannot be reserved again. This action cannot be undone."
     }
   },
   "analytics": {
@@ -1584,7 +1588,9 @@
         "upgradeFailed": "Could not initiate plan upgrade. Please try again.",
         "downgradeFailed": "Could not schedule plan downgrade. Please try again.",
         "resubscribeFailed": "Could not initiate resubscription. Please try again."
-      }
+      },
+      "cancelConfirmTitle": "Cancel membership?",
+      "keepBtn": "Keep membership"
     }
   },
   "branches": {
@@ -1859,5 +1865,9 @@
       "previous": "Previous page",
       "next": "Next page"
     }
+  },
+  "common": {
+    "confirm": "Confirm",
+    "cancel": "Cancel"
   }
 }
