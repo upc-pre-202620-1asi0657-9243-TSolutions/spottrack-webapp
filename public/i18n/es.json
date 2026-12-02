@@ -1651,7 +1651,12 @@
       "notifyOnWarning": "Notificarme ante alertas de advertencia",
       "emailPlaceholder": "Email de notificación (opcional)",
       "saveBtn": "Guardar",
-      "savedMessage": "Preferencias guardadas"
+      "savedMessage": "Preferencias guardadas",
+      "errors": {
+        "invalidEmail": "Ingresa un correo válido o déjalo vacío para usar el correo de tu cuenta.",
+        "loadFailed": "No se pudieron cargar tus preferencias de notificación.",
+        "saveFailed": "No se pudieron guardar tus preferencias de notificación. Inténtalo de nuevo."
+      }
     },
     "staffAccounts": {
       "title": "Cuentas de Administración (Staff)",
@@ -1663,7 +1668,8 @@
       "errors": {
         "invalidEmail": "Ingresa un correo electrónico válido.",
         "passwordLength": "La contraseña debe tener entre 8 y 72 caracteres.",
-        "failed": "No se pudo crear la cuenta administrativa."
+        "failed": "No se pudo crear la cuenta administrativa.",
+        "emailTaken": "Ese correo ya tiene una cuenta."
       }
     }
   },

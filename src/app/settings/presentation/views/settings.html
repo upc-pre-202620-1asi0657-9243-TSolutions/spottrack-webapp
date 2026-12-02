@@ -36,6 +36,9 @@
           maxlength="255"
           [placeholder]="'settings.notifications.emailPlaceholder' | translate"
           [(ngModel)]="notificationEmailInput"
+          (ngModelChange)="notificationEmailError.set(null)"
+          [class.set-add-input--error]="notificationEmailError()"
+          [attr.aria-invalid]="!!notificationEmailError()"
         />
         <button class="btn-add" [disabled]="notificationPreferencesStore.saving()" (click)="saveNotificationPreferences()">
           <mat-icon>save</mat-icon>
@@ -43,8 +46,10 @@
         </button>
       </div>
     }
-    @if (notificationPreferencesStore.error()) {
-      <span class="set-field-error">{{ notificationPreferencesStore.error() }}</span>
+    @if (notificationEmailError()) {
+      <span class="set-field-error">{{ notificationEmailError()! | translate }}</span>
+    } @else if (notificationPreferencesStore.error()) {
+      <span class="set-field-error">{{ notificationPreferencesStore.error()! | translate }}</span>
     }
     @if (notificationPreferencesStore.saved()) {
       <span class="set-field-success">{{ 'settings.notifications.savedMessage' | translate }}</span>

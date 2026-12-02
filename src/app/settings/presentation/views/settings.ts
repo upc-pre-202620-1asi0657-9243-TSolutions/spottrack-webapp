@@ -5,6 +5,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { MatIconModule } from '@angular/material/icon';
 import { NotificationPreferencesStore } from '../../application/notification-preferences.store';
 import { AuthApiService } from '../../../auth/infrastructure/auth-api.service';
+import { isValidEmail } from '../../../shared/application/email';
 
 @Component({
   selector: 'app-settings',
@@ -20,6 +21,7 @@ export class SettingsComponent {
   notifyOnCritical = true;
   notifyOnWarning = true;
   notificationEmailInput = '';
+  readonly notificationEmailError = signal<string | null>(null);
 
   staffEmailInput    = '';
   staffPasswordInput = '';
@@ -41,6 +43,11 @@ export class SettingsComponent {
 
   saveNotificationPreferences(): void {
     const email = this.notificationEmailInput.trim();
+    this.notificationEmailError.set(null);
+    if (email && !isValidEmail(email)) {
+      this.notificationEmailError.set('settings.notifications.errors.invalidEmail');
+      return;
+    }
     this.notificationPreferencesStore.save(this.notifyOnCritical, this.notifyOnWarning, email || null);
   }
 
@@ -51,7 +58,7 @@ export class SettingsComponent {
     this.staffError.set(null);
     this.staffSuccess.set(null);
 
-    if (!username || !/^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(username)) {
+    if (!isValidEmail(username)) {
       this.staffError.set('settings.staffAccounts.errors.invalidEmail');
       return;
     }
@@ -70,10 +77,9 @@ export class SettingsComponent {
       },
       error: (err: unknown) => {
         this.staffCreating.set(false);
-        const msg = err instanceof HttpErrorResponse
-          ? (err.error?.details ?? err.error?.message ?? 'settings.staffAccounts.errors.failed')
-          : 'settings.staffAccounts.errors.failed';
-        this.staffError.set(msg);
+        // A taken email is the one failure the admin can fix; anything else gets the generic message.
+        const conflict = err instanceof HttpErrorResponse && (err.status === 409 || /already/i.test(err.error?.details ?? err.error?.message ?? ''));
+        this.staffError.set(conflict ? 'settings.staffAccounts.errors.emailTaken' : 'settings.staffAccounts.errors.failed');
       },
     });
   }

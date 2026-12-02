@@ -89,6 +89,8 @@ $green:        var(--success);
 
   &::placeholder { color: var(--text-faint); }
   &:focus        { border-color: $accent; box-shadow: var(--focus-ring); }
+
+  &--error, &--error:focus { border-color: var(--danger); }
 }
 
 .btn-add {

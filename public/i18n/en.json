@@ -1651,7 +1651,12 @@
       "notifyOnWarning": "Notify me on warning alerts",
       "emailPlaceholder": "Notification email (optional)",
       "saveBtn": "Save",
-      "savedMessage": "Preferences saved"
+      "savedMessage": "Preferences saved",
+      "errors": {
+        "invalidEmail": "Enter a valid email address, or leave it empty to use your account email.",
+        "loadFailed": "Could not load your notification preferences.",
+        "saveFailed": "Could not save your notification preferences. Please try again."
+      }
     },
     "staffAccounts": {
       "title": "Staff Administrator Accounts",
@@ -1663,7 +1668,8 @@
       "errors": {
         "invalidEmail": "Enter a valid email address.",
         "passwordLength": "Password must be between 8 and 72 characters.",
-        "failed": "Could not create the administrator account."
+        "failed": "Could not create the administrator account.",
+        "emailTaken": "That email already has an account."
       }
     }
   },

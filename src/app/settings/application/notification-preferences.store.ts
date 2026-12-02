@@ -36,7 +36,7 @@ export class NotificationPreferencesStore {
           this.loadingSignal.set(false);
         },
         error: err => {
-          this.errorSignal.set(this.formatError(err, 'Failed to load notification preferences'));
+          this.errorSignal.set(this.errorKey(err, 'settings.notifications.errors.loadFailed'));
           this.loadingSignal.set(false);
         },
       });
@@ -56,15 +56,18 @@ export class NotificationPreferencesStore {
           setTimeout(() => this.savedSignal.set(false), 4000);
         },
         error: err => {
-          this.errorSignal.set(this.formatError(err, 'Failed to save notification preferences'));
+          this.errorSignal.set(this.errorKey(err, 'settings.notifications.errors.saveFailed'));
           this.savingSignal.set(false);
         },
       });
   }
 
-  private formatError(error: unknown, fallback: string): string {
-    if (error instanceof HttpErrorResponse) return error.error?.message ?? error.message ?? fallback;
-    if (error instanceof Error) return error.message || fallback;
+  /** i18n key for the failure: raw HTTP messages ("Http failure response for …") never reach the page. */
+  private errorKey(error: unknown, fallback: string): string {
+    if (error instanceof HttpErrorResponse && error.status === 400
+        && /email/i.test(`${error.error?.details ?? ''} ${error.error?.message ?? ''}`)) {
+      return 'settings.notifications.errors.invalidEmail';
+    }
     return fallback;
   }
 }
