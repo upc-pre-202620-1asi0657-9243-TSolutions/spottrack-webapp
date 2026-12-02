@@ -97,16 +97,16 @@ export class ReservationListComponent implements OnInit {
   selectedMachineId: string | null = null;
   selectedDurationSeconds          = 15 * 60;
 
-  private pendingModalClose = false;
+  /** A signal, so the effect below keeps tracking creating() between reservations. */
+  private readonly pendingModalClose = signal(false);
 
   constructor() {
+    // Close the modal once the reservation request finishes without an error.
     effect(() => {
-      if (this.pendingModalClose && !this.creating()) {
-        this.pendingModalClose = false;
-        if (!this.reservationError()) {
-          this.showModal.set(false);
-        }
-      }
+      const creating = this.creating();
+      if (!this.pendingModalClose() || creating) return;
+      this.pendingModalClose.set(false);
+      if (!this.reservationError()) this.showModal.set(false);
     }, { allowSignalWrites: true });
 
     // A new filter starts on the first page.
@@ -168,7 +168,7 @@ export class ReservationListComponent implements OnInit {
 
   createReservation(): void {
     if (!this.selectedMachineId) return;
-    this.pendingModalClose = true;
+    this.pendingModalClose.set(true);
     this.store.createReservation(this.selectedMachineId, this.selectedDurationSeconds);
   }
 
