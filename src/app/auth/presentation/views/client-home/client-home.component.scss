@@ -12,7 +12,9 @@
   flex-direction: column;
   align-items: center;
   gap: 16px;
+  width: 100%;
   max-width: 480px;
+  box-sizing: border-box;
   padding: 32px 40px;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -31,7 +33,16 @@
   margin: 0;
   font-size: 1.75rem;
   font-weight: 700;
+  line-height: 1.25;
   color: var(--text);
+  // A long name or email breaks inside the card instead of running over the next line.
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+  .client-home { padding: 24px 16px; }
+  .client-home__card { padding: 24px 20px; }
+  .client-home__title { font-size: 1.4rem; }
 }
 
 .client-home__subtitle {
