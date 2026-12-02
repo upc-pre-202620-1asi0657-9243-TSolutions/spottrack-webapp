@@ -158,7 +158,8 @@
       "sessionExpired": "Tu sesión expiró. Por favor inicia sesión de nuevo.",
       "registerFailed": "No se pudo crear tu cuenta. Inténtalo de nuevo.",
       "emailTaken": "Este correo ya está registrado. Usa uno diferente.",
-      "profileFailed": "Tu cuenta fue creada, pero no pudimos guardar tu perfil. Inténtalo de nuevo desde tu página de perfil."
+      "profileFailed": "Tu cuenta fue creada, pero no pudimos guardar tu perfil. Inténtalo de nuevo desde tu página de perfil.",
+      "invalidEmailFormat": "Ingresa un correo válido, por ejemplo nombre@gym.com."
     }
   },
   "map": {

@@ -11,6 +11,7 @@ import { FinancialImpactStore } from '../../analytics/application/financial-impa
 import { DashboardStore } from '../../dashboard/application/dashboard.store';
 import { AlertsStore } from '../../alerts/application/alerts.store';
 import { homeRouteFor, User, UserRole } from '../domain/model/user.model';
+import { isValidEmail } from '../../shared/application/email';
 
 const TOKEN_KEY   = 'spottrack_token';
 const USER_KEY    = 'spottrack_user';
@@ -90,6 +91,10 @@ export class AuthStore {
   login(email: string, password: string): void {
     if (!email.trim() || !password.trim()) {
       this.errorSignal.set('auth.error.emptyFields');
+      return;
+    }
+    if (!isValidEmail(email)) {
+      this.errorSignal.set('auth.error.invalidEmailFormat');
       return;
     }
     this.api.signIn({ username: email.trim(), password }).subscribe({

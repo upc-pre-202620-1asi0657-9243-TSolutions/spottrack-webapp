@@ -158,7 +158,8 @@
       "sessionExpired": "Your session has expired. Please sign in again.",
       "registerFailed": "Could not create your account. Please try again.",
       "emailTaken": "This email is already registered. Please use a different one.",
-      "profileFailed": "Your account was created, but we couldn't save your profile. Please try again from your profile page."
+      "profileFailed": "Your account was created, but we couldn't save your profile. Please try again from your profile page.",
+      "invalidEmailFormat": "Enter a valid email address, for example name@gym.com."
     }
   },
   "map": {
