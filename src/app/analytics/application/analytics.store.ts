@@ -4,7 +4,7 @@ import { catchError, map, Observable, of, Subject, switchMap } from 'rxjs';
 import { UsageHeatmapApi } from '../infrastructure/usage-heatmap-api';
 import { DailyUsageResource, UsageHeatmapResource } from '../infrastructure/usage-heatmap-response';
 import { BranchDemandResource, RelocationInsightsResource } from '../infrastructure/relocation-insights-response';
-import { DateRange, isoDate, isValidRange, lastDays } from './gym-calendar';
+import { DateRange, gymToday, isoDate, isValidRange, lastDays } from './gym-calendar';
 import { AdminGymStore } from '../../gym/application/admin-gym.store';
 import { ZoneStore } from '../../gym/application/zone.store';
 import { EquipmentApi } from '../../gym/infrastructure/equipment-api';
@@ -85,6 +85,10 @@ const OTHER_ZONES_COLOR = 'var(--text-faint)';
 
 type Outcome<T> = { value: T } | { error: unknown };
 
+/** silent: a background refresh, which neither shows the loading state nor drops the figures on screen if it fails. */
+interface UsageRequest    { gymId: string; branch: string; range: DateRange; silent: boolean; }
+interface InsightsRequest { gymId: string; range: DateRange; silent: boolean; }
+
 function settle<T>(request: Observable<T>): Observable<Outcome<T>> {
   return request.pipe(
     map((value): Outcome<T> => ({ value })),
@@ -128,11 +132,13 @@ export class AnalyticsStore {
   private readonly _insightsError   = signal(false);
   private readonly _exportingPdf    = signal(false);
   private readonly _relocatingId    = signal<string | null>(null);
+  /** When the usage on screen was last received from the backend. */
+  private readonly _updatedAt       = signal<Date | null>(null);
   /** Gym the data on screen belongs to, so a switch of gym never shows the previous one's figures. */
   private gymId: string | null = null;
 
-  private readonly usageRequests    = new Subject<{ gymId: string; branch: string; range: DateRange }>();
-  private readonly insightsRequests = new Subject<{ gymId: string; range: DateRange }>();
+  private readonly usageRequests    = new Subject<UsageRequest>();
+  private readonly insightsRequests = new Subject<InsightsRequest>();
 
   readonly loading      = computed(() => this._usageLoading() || this._insightsLoading());
   /** A request failed; the view shows an error state instead of empty charts. */
@@ -140,6 +146,7 @@ export class AnalyticsStore {
   readonly exportingPdf = this._exportingPdf.asReadonly();
   readonly relocatingId = this._relocatingId.asReadonly();
   readonly hasData      = computed(() => this._usage() !== null);
+  readonly updatedAt    = this._updatedAt.asReadonly();
 
   // ── Filter signals (driven from UI) ──────────────────────────────────────
   /** 'all' or a branchId of the admin's gym. */
@@ -362,23 +369,36 @@ export class AnalyticsStore {
   // ── Loading: nothing is requested until a view asks for it ───────────────
   constructor() {
     // switchMap drops the answer of a request a newer one replaced (fast filter changes).
+    // A silent refresh keeps the current figures until the new ones arrive, and keeps them if it fails.
     this.usageRequests.pipe(
-      switchMap(({ gymId, branch, range }) => settle(branch === 'all'
+      switchMap(({ gymId, branch, range, silent }) => settle(branch === 'all'
         ? this.usageApi.getGymUsage(gymId, range.from, range.to)
-        : this.usageApi.getBranchUsage(branch, range.from, range.to))),
+        : this.usageApi.getBranchUsage(branch, range.from, range.to)).pipe(map(outcome => ({ outcome, silent })))),
       takeUntilDestroyed(this.destroyRef),
-    ).subscribe(outcome => {
-      if ('value' in outcome) this._usage.set(outcome.value);
-      else { this._usage.set(null); this._usageError.set(true); }
+    ).subscribe(({ outcome, silent }) => {
+      if ('value' in outcome) {
+        this._usage.set(outcome.value);
+        this._usageError.set(false);
+        this._updatedAt.set(new Date());
+      } else if (!silent) {
+        this._usage.set(null);
+        this._usageError.set(true);
+      }
       this._usageLoading.set(false);
     });
 
     this.insightsRequests.pipe(
-      switchMap(({ gymId, range }) => settle(this.usageApi.getRelocationInsights(gymId, range.from, range.to))),
+      switchMap(({ gymId, range, silent }) => settle(this.usageApi.getRelocationInsights(gymId, range.from, range.to))
+        .pipe(map(outcome => ({ outcome, silent })))),
       takeUntilDestroyed(this.destroyRef),
-    ).subscribe(outcome => {
-      if ('value' in outcome) this._insights.set(outcome.value);
-      else { this._insights.set(null); this._insightsError.set(true); }
+    ).subscribe(({ outcome, silent }) => {
+      if ('value' in outcome) {
+        this._insights.set(outcome.value);
+        this._insightsError.set(false);
+      } else if (!silent) {
+        this._insights.set(null);
+        this._insightsError.set(true);
+      }
       this._insightsLoading.set(false);
     });
   }
@@ -389,7 +409,7 @@ export class AnalyticsStore {
     if (this.rangeTooLong()) return;
     this._usageLoading.set(true);
     this._usageError.set(false);
-    this.usageRequests.next({ gymId, branch: this.selectedBranch(), range: this.activeRange() });
+    this.usageRequests.next({ gymId, branch: this.selectedBranch(), range: this.activeRange(), silent: false });
   }
 
   /** Compares the branches of the gym over the selected period. */
@@ -398,7 +418,28 @@ export class AnalyticsStore {
     if (this.rangeTooLong()) return;
     this._insightsLoading.set(true);
     this._insightsError.set(false);
-    this.insightsRequests.next({ gymId, range: this.activeRange() });
+    this.insightsRequests.next({ gymId, range: this.activeRange(), silent: false });
+  }
+
+  /**
+   * Whether the selected period is still running: a preset period always ends today, a custom range only when it
+   * reaches today on the gym calendar. Only then can a refresh bring new figures.
+   */
+  isLive(now: Date = new Date()): boolean {
+    const custom = this.customRange();
+    return custom === null || custom.to >= gymToday(now);
+  }
+
+  /**
+   * Fetches the figures on screen again in the background, without the loading state: the current ones stay until
+   * the new ones arrive. Does nothing for a past period, a range the backend rejects, another gym or while a load
+   * the user asked for is still running.
+   */
+  refresh(gymId: string): void {
+    if (this.gymId !== gymId || this.rangeTooLong() || !this.isLive() || this.loading()) return;
+    const range = this.activeRange();
+    this.usageRequests.next({ gymId, branch: this.selectedBranch(), range, silent: true });
+    this.insightsRequests.next({ gymId, range, silent: true });
   }
 
   private switchGym(gymId: string): void {
@@ -408,6 +449,7 @@ export class AnalyticsStore {
     this.gymId = gymId;
     this._usage.set(null);
     this._insights.set(null);
+    this._updatedAt.set(null);
   }
 
   setPeriod(period: 'month' | 'quarter' | 'year'): void {
@@ -496,6 +538,7 @@ export class AnalyticsStore {
     this.gymId = null;
     this._usage.set(null);
     this._insights.set(null);
+    this._updatedAt.set(null);
     this.selectedBranch.set('all');
     this.selectedPeriod.set('month');
     this.customRange.set(null);

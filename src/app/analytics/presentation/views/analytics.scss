@@ -107,6 +107,8 @@ $blue       : var(--info);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
   padding: 12px 16px;
+  // With the "Updated" hint the row can outgrow medium widths: wrap instead of overflowing the card.
+  flex-wrap: wrap;
 }
 
 %mat-dark {
@@ -177,6 +179,29 @@ $blue       : var(--info);
       color: $text !important;
     }
   }
+}
+
+// "Updated HH:mm": sits right before the date range, which keeps its own place on the right.
+.filters-updated {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  color: $muted;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  flex-shrink: 0;
+
+  mat-icon {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+    line-height: 16px;
+  }
+
+  // The hint already pushes the date range to the right; a second auto margin would split the free space.
+  + .filter-field--date { margin-left: 0; }
 }
 
 .filter-field {
@@ -1082,6 +1107,11 @@ $blue       : var(--info);
   .filters-bar {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .filters-updated {
+    margin-left: 0;
+    align-self: flex-start;
   }
 
   .filter-field {

@@ -1,4 +1,4 @@
-import { addDays, gymToday, isValidRange, lastDays, spanDays } from './gym-calendar';
+import { addDays, gymTime, gymToday, isValidRange, lastDays, spanDays } from './gym-calendar';
 
 describe('gym calendar', () => {
   it('reads today on the gym calendar, not on UTC', () => {
@@ -22,5 +22,11 @@ describe('gym calendar', () => {
     expect(isValidRange({ from: '2025-01-01', to: '2026-01-01' })).toBe(true);
     expect(isValidRange({ from: '2024-12-31', to: '2026-01-01' })).toBe(false);
     expect(isValidRange({ from: '2026-01-02', to: '2026-01-01' })).toBe(false);
+  });
+
+  it('reads the time of day on the gym clock', () => {
+    // 03:05 UTC is 22:05 of the day before in Lima.
+    expect(gymTime(new Date('2026-12-01T03:05:00Z'))).toBe('22:05');
+    expect(gymTime(new Date('2026-12-01T17:00:00Z'))).toBe('12:00');
   });
 });

@@ -1,6 +1,6 @@
 import { Component, computed, DestroyRef, effect, inject, OnInit, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { DecimalPipe } from '@angular/common';
+import { DecimalPipe, DOCUMENT } from '@angular/common';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { MatIconModule } from '@angular/material/icon';
@@ -18,7 +18,8 @@ import { ContextMenuDirective } from '../../../shared/presentation/directives/co
 import { ContextMenuItem } from '../../../shared/application/context-menu.service';
 import { PaginatorComponent, paginate } from '../../../shared/presentation/components/paginator/paginator';
 import { CsvCell, downloadCsv } from '../../application/csv';
-import { gymToday, MAX_RANGE_DAYS } from '../../application/gym-calendar';
+import { gymTime, gymToday, MAX_RANGE_DAYS } from '../../application/gym-calendar';
+import { autoRefresh } from '../../application/auto-refresh';
 
 @Component({
   selector: 'app-analytics',
@@ -49,6 +50,7 @@ export class AnalyticsComponent implements OnInit {
   private readonly snackBar      = inject(MatSnackBar);
   private readonly translate     = inject(TranslateService);
   private readonly destroyRef    = inject(DestroyRef);
+  private readonly document      = inject(DOCUMENT);
 
   constructor() {
     // Each effect runs once on entry and again only when what it reads changes, so nothing loads twice.
@@ -67,6 +69,13 @@ export class AnalyticsComponent implements OnInit {
       this.store.activeRange();
       if (gymId) untracked(() => this.store.loadInsights(gymId));
     });
+    // Sessions keep being measured while the page is open: a running period is fetched again in the background.
+    autoRefresh(this.document, () => this.store.updatedAt())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        const gymId = this.adminGymStore.primaryGym()?.gymId;
+        if (gymId) this.store.refresh(gymId);
+      });
   }
 
   ngOnInit(): void {
@@ -88,6 +97,11 @@ export class AnalyticsComponent implements OnInit {
   readonly hasData        = this.store.hasData;
   readonly rangeTooLong   = this.store.rangeTooLong;
   readonly maxRangeDays   = MAX_RANGE_DAYS;
+  /** HH:mm on the gym clock of the figures on screen; null until the first ones arrive. */
+  readonly updatedAt      = computed(() => {
+    const at = this.store.updatedAt();
+    return at ? gymTime(at) : null;
+  });
 
   retry(): void {
     const gymId = this.adminGymStore.primaryGym()?.gymId;

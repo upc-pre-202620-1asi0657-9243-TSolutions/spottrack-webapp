@@ -94,4 +94,69 @@ describe('AnalyticsStore', () => {
     http.expectOne(r => r.url === `${base}/gyms/gym-1`).flush(heatmap([]));
     expect(store.stats().occupancyChange).toBe(-2);
   });
+
+  describe('background refresh', () => {
+    
+    function loadBoth(equipment: UsageHeatmapResource['equipment']): void {
+      store.loadUsage('gym-1');
+      store.loadInsights('gym-1');
+      http.expectOne(r => r.url === `${base}/gyms/gym-1`).flush(heatmap(equipment));
+      http.expectOne(r => r.url.endsWith('/relocation-insights')).flush({ branches: [], suggestions: [] });
+    }
+
+    it('fetches a running period again without the loading state and stamps the update', () => {
+      loadBoth([usage('a', 'z-cardio', 60)]);
+      const first = store.updatedAt();
+      expect(first).not.toBeNull();
+
+      store.refresh('gym-1');
+
+      expect(store.loading()).toBe(false);
+      expect(store.zoneShares()[0].hours).toBe(1);
+      http.expectOne(r => r.url === `${base}/gyms/gym-1`).flush(heatmap([usage('a', 'z-cardio', 120)]));
+      http.expectOne(r => r.url.endsWith('/relocation-insights')).flush({ branches: [], suggestions: [] });
+      expect(store.zoneShares()[0].hours).toBe(2);
+      expect(store.updatedAt()!.getTime()).toBeGreaterThanOrEqual(first!.getTime());
+    });
+
+    it('keeps the figures on screen when a refresh fails', () => {
+      loadBoth([usage('a', 'z-cardio', 60)]);
+
+      store.refresh('gym-1');
+      http.expectOne(r => r.url === `${base}/gyms/gym-1`).flush({}, { status: 500, statusText: 'Error' });
+      http.expectOne(r => r.url.endsWith('/relocation-insights')).flush({}, { status: 500, statusText: 'Error' });
+
+      expect(store.error()).toBe(false);
+      expect(store.hasData()).toBe(true);
+      expect(store.zoneShares()[0].hours).toBe(1);
+    });
+
+    it('does not refresh a custom range that already ended', () => {
+      store.setCustomRange(new Date(2025, 0, 1), new Date(2025, 0, 31));
+      loadBoth([]);
+
+      expect(store.isLive()).toBe(false);
+      store.refresh('gym-1');
+      http.expectNone(() => true);
+    });
+
+    it('refreshes a custom range that reaches today', () => {
+      const today = new Date();
+      store.setCustomRange(today, new Date(today.getTime() + 30 * 86_400_000));
+      loadBoth([]);
+
+      expect(store.isLive()).toBe(true);
+      store.refresh('gym-1');
+      http.expectOne(r => r.url === `${base}/gyms/gym-1`).flush(heatmap([]));
+      http.expectOne(r => r.url.endsWith('/relocation-insights')).flush({ branches: [], suggestions: [] });
+    });
+
+    it('does not interrupt a load the user asked for, nor refresh another gym', () => {
+      store.loadUsage('gym-1');
+      store.refresh('gym-1');
+      store.refresh('gym-2');
+      http.expectOne(r => r.url === `${base}/gyms/gym-1`).flush(heatmap([]));
+      http.expectNone(() => true);
+    });
+  });
 });
