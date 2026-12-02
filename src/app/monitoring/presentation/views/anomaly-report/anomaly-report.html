@@ -67,7 +67,7 @@
                 <span class="ar-res__body">
                   <span class="ar-res__name">{{ equipmentName(r.equipmentId) }}</span>
                   <span class="ar-res__meta">
-                    {{ r.startedAt | date: 'd MMM' }} · {{ trimTime(r.startTime) }} – {{ trimTime(r.endTime) }}
+                    {{ serverTime(r.startedAt) | localDate: 'd MMM' }} · {{ trimTime(r.startTime) }} – {{ trimTime(r.endTime) }}
                   </span>
                 </span>
                 <span class="ar-status ar-status--{{ r.status.toLowerCase() }}">{{ 'reservation.status.' + r.status | translate }}</span>
@@ -195,7 +195,7 @@
                 <p class="ar-report__desc">{{ a.anomalyDescription }}</p>
                 <span class="ar-report__meta">
                   <span class="mono">#{{ a.anomalyId.slice(0, 8) }}</span>
-                  · {{ a.emissionDate | date: 'mediumDate' }}
+                  · {{ a.emissionDate | localDate: 'mediumDate' }}
                 </span>
               </li>
             }

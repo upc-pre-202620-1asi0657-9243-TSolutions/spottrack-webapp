@@ -9,6 +9,8 @@ import { EquipmentStore } from '../../../../gym/application/equipment.store';
 import { ReservationApi } from '../../../../reservation/infrastructure/reservation-api';
 import { ReservationResource } from '../../../../reservation/infrastructure/reservation-response';
 import { AuthStore } from '../../../../auth/application/auth.store';
+import { LocalDatePipe } from '../../../../shared/presentation/pipes/local-date.pipe';
+import { parseServerDateTime } from '../../../../shared/application/server-time';
 
 interface IssueCategory {
   key:  string;
@@ -28,6 +30,7 @@ export const DESCRIPTION_MAX = 500;
     RouterLink,
     TranslateModule,
     MatIconModule,
+    LocalDatePipe,
   ],
   templateUrl: './anomaly-report.html',
   styleUrl: './anomaly-report.scss',
@@ -152,6 +155,11 @@ export class AnomalyReportComponent implements OnInit {
 
   equipmentName(uuid: string): string {
     return this.equipment().find(e => e.uuid === uuid)?.name ?? uuid;
+  }
+
+  /** Reservation instants come from the server clock; shown in the admin's local time. */
+  serverTime(value: string | null | undefined): Date | null {
+    return parseServerDateTime(value);
   }
 
   trimTime(t: string): string {

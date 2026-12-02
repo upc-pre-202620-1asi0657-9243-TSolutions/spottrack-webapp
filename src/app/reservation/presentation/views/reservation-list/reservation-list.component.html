@@ -231,7 +231,7 @@
                     <i></i>{{ 'reservation.status.' + r.status | translate }}
                   </span>
                 </td>
-                <td class="rv-table__muted">{{ formatDate(r.startedAt) }}</td>
+                <td class="rv-table__muted">{{ (serverTime(r.startedAt) | localDate: 'd MMM, HH:mm') ?? '—' }}</td>
                 <td class="rv-table__mono">{{ trimTime(r.startTime) }} – {{ trimTime(r.endTime) }}</td>
               </tr>
             }

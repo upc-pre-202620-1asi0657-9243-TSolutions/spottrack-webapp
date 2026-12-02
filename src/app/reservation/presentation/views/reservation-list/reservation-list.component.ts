@@ -11,6 +11,8 @@ import { ContextMenuDirective } from '../../../../shared/presentation/directives
 import { ContextMenuItem } from '../../../../shared/application/context-menu.service';
 import { QrScannerComponent } from '../../../../shared/presentation/components/qr-scanner/qr-scanner.component';
 import { PaginatorComponent, paginate } from '../../../../shared/presentation/components/paginator/paginator';
+import { LocalDatePipe } from '../../../../shared/presentation/pipes/local-date.pipe';
+import { parseServerDateTime } from '../../../../shared/application/server-time';
 
 export type HistoryFilter = 'ALL' | 'ACTIVE' | 'ENDED' | 'CANCELLED' | 'EXPIRED';
 
@@ -27,6 +29,7 @@ export type HistoryFilter = 'ALL' | 'ACTIVE' | 'ENDED' | 'CANCELLED' | 'EXPIRED'
     QrScannerComponent,
     PaginatorComponent,
     RouterLink,
+    LocalDatePipe,
   ],
   templateUrl: './reservation-list.component.html',
   styleUrl: './reservation-list.component.css',
@@ -182,11 +185,9 @@ export class ReservationListComponent implements OnInit {
     ];
   }
 
-  formatDate(iso: string): string {
-    if (!iso) return '—';
-    const d = new Date(iso);
-    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
-      + ' ' + d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  /** Reservation instants come from the server clock; shown in the user's local time. */
+  serverTime(value: string | null | undefined): Date | null {
+    return parseServerDateTime(value);
   }
 
   trimTime(t: string): string {

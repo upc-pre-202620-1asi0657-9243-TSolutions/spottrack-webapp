@@ -6,6 +6,7 @@ import { EquipmentStatus, MuscleGroup } from '../../gym/domain/model/equipment.e
 import { AlertsService } from '../../alerts/application/alerts.service';
 import { ReservationApi } from '../infrastructure/reservation-api';
 import { AlternativeEquipmentResource, ReservationResource } from '../infrastructure/reservation-response';
+import { parseServerDateTime } from '../../shared/application/server-time';
 
 /** A reservation that ran out while the client was on the page, kept until they dismiss it. */
 export interface ExpiredReservation {
@@ -93,7 +94,8 @@ export class ReservationStore {
       }
     }
     if (!timerExpiry) return 0;
-    return Math.max(0, Math.floor((new Date(timerExpiry).getTime() - this.nowMs()) / 1000));
+    const expiry = parseServerDateTime(timerExpiry);
+    return expiry ? Math.max(0, Math.floor((expiry.getTime() - this.nowMs()) / 1000)) : 0;
   }
 
   loadHistory(): void {
