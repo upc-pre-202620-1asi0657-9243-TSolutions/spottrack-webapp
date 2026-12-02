@@ -230,6 +230,7 @@
 // One colour per status, shared by the option cards, preview icon and badge.
 .ae-status--available      { --tone: var(--success); --tone-soft: var(--success-soft); }
 .ae-status--occupied,
+.ae-status--reserved,
 .ae-status--active         { --tone: var(--info);    --tone-soft: var(--info-soft); }
 .ae-status--maintenance    { --tone: var(--warning); --tone-soft: var(--warning-soft); }
 .ae-status--out_of_service { --tone: var(--danger);  --tone-soft: var(--danger-soft); }

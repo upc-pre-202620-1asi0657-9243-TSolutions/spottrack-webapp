@@ -69,6 +69,7 @@
 // Status tones shared by machine rows, the details card and its badge.
 .nt-tone--available      { --tone: var(--success); --tone-soft: var(--success-soft); }
 .nt-tone--occupied,
+.nt-tone--reserved,
 .nt-tone--active         { --tone: var(--info);    --tone-soft: var(--info-soft); }
 .nt-tone--maintenance    { --tone: var(--warning); --tone-soft: var(--warning-soft); }
 .nt-tone--out_of_service { --tone: var(--danger);  --tone-soft: var(--danger-soft); }

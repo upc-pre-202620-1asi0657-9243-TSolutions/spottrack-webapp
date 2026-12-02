@@ -90,7 +90,7 @@ export class ReservationListComponent implements OnInit {
 
   readonly showModal              = signal(false);
   readonly showScanner            = signal(false);
-  readonly scanFeedback           = signal<{ ok: boolean; msgKey: string } | null>(null);
+  readonly scanFeedback           = signal<{ ok: boolean; msgKey: string; text?: string | null } | null>(null);
   selectedMachineId: string | null = null;
   selectedDurationSeconds          = 15 * 60;
 
@@ -144,11 +144,13 @@ export class ReservationListComponent implements OnInit {
 
   onQrScanned(uuid: string): void {
     this.showScanner.set(false);
-    const result = this.store.scanAndActivate(uuid);
-    this.scanFeedback.set(result === 'activated'
-      ? { ok: true,  msgKey: 'reservation.scan.ok' }
-      : { ok: false, msgKey: 'reservation.scan.noReservation' });
-    setTimeout(() => this.scanFeedback.set(null), 4000);
+    this.store.scanAndActivate(uuid, result => {
+      this.scanFeedback.set(
+        result.ok            ? { ok: true,  msgKey: 'reservation.scan.ok' }
+        : result.noReservation ? { ok: false, msgKey: 'reservation.scan.noReservation' }
+        :                        { ok: false, msgKey: 'reservation.scan.failed', text: result.message });
+      setTimeout(() => this.scanFeedback.set(null), result.ok ? 4000 : 8000);
+    });
   }
 
   openModal(machineId: string | null = null): void {

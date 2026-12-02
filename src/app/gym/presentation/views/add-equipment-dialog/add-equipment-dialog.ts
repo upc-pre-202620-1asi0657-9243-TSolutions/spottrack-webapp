@@ -22,6 +22,7 @@ export const STATUS_ICONS: Record<EquipmentStatus, string> = {
   [EquipmentStatus.MAINTENANCE]:    'build',
   [EquipmentStatus.OUT_OF_SERVICE]: 'cancel',
   [EquipmentStatus.DECOMMISSIONED]: 'delete_forever',
+  [EquipmentStatus.RESERVED]:       'event',
 };
 
 @Component({
@@ -48,7 +49,8 @@ export class AddEquipmentDialogComponent {
   readonly zoneStore     = inject(ZoneStore);
 
   // Decommissioning has its own action in the equipment table.
-  readonly equipmentStatuses = Object.values(EquipmentStatus).filter(s => s !== EquipmentStatus.DECOMMISSIONED);
+  readonly equipmentStatuses = Object.values(EquipmentStatus)
+    .filter(s => s !== EquipmentStatus.DECOMMISSIONED && s !== EquipmentStatus.RESERVED);
   readonly muscleGroups      = MUSCLE_GROUPS;
   readonly currencies        = CURRENCIES;
 

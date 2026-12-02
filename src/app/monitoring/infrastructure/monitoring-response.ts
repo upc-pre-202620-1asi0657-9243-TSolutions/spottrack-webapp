@@ -11,6 +11,8 @@ export interface MotionSensorResource extends BaseResource {
   online:             boolean;
   lastStatusChangeAt: string;
   lastSeenAt:         string | null;
+  /** Active QR pairing: the simulator leaves the sensor to the device that scanned the QR. */
+  paired?:            boolean;
 }
 
 export interface BrokerHealthResource {

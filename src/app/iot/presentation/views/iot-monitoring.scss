@@ -376,6 +376,7 @@
 .badge--status-maintenance    { background: var(--warning-soft);  color: var(--warning); }
 .badge--status-out_of_service { background: var(--danger-soft);   color: var(--danger); }
 .badge--status-decommissioned { background: var(--danger-soft);   color: var(--danger); }
+.badge--status-reserved       { background: var(--info-soft);     color: var(--info); }
 
 .badge--online  { background: var(--success-soft); color: var(--success); }
 .badge--offline { background: var(--danger-soft);    color: var(--danger); }
@@ -613,4 +614,34 @@ $session-blue:     var(--info);
   .btn-action { justify-content: center; }
   .tracked-row { flex-direction: column; align-items: flex-start; }
   .status-badge { margin-left: 0; }
+}
+
+// ── Unpair a QR sensor ─────────────────────────────────────────────────────
+.unpair-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+
+  mat-icon { font-size: 16px; width: 16px; height: 16px; }
+  &:hover:not(:disabled) { border-color: var(--danger); color: var(--danger); }
+  &:disabled { opacity: 0.5; cursor: default; }
+}
+
+.unpair-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: var(--danger-soft);
+  color: var(--danger);
 }

@@ -168,6 +168,7 @@ export class EquipmentManagementComponent {
       [EquipmentStatus.MAINTENANCE]:    'build',
       [EquipmentStatus.OUT_OF_SERVICE]: 'cancel',
       [EquipmentStatus.DECOMMISSIONED]: 'delete_forever',
+      [EquipmentStatus.RESERVED]:       'event',
     };
     return icons[status] ?? 'help';
   }

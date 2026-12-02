@@ -23,6 +23,14 @@ interface TrackedReservation {
   activatedAtMs:   number | null;
 }
 
+export interface CheckInResult {
+  ok: boolean;
+  /** No pending reservation of the caller matches the scanned machine. */
+  noReservation?: boolean;
+  /** Localized reason from the backend when it refused the check-in. */
+  message?: string | null;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ReservationStore {
 
@@ -167,7 +175,8 @@ export class ReservationStore {
 
   clearError(): void { this.errorSignal.set(null); }
 
-  activateReservation(reservationId: string, startTime: string, endTime: string): void {
+  activateReservation(reservationId: string, startTime: string, endTime: string,
+                      onResult?: (result: CheckInResult) => void): void {
     const entry       = [...this.tracked().values()].find(v => v.reservationId === reservationId);
     const storedSecs  = entry?.durationSeconds ?? null;
     const durationMinutes = storedSecs != null
@@ -193,8 +202,10 @@ export class ReservationStore {
         }
         this.loadHistory();
         this.equipmentStore.refreshEquipment();
+        onResult?.({ ok: true });
       },
-      error: () => {},
+      // The backend's message is already localized (e.g. the hold expired).
+      error: err => onResult?.({ ok: false, message: err?.error?.message ?? null }),
     });
   }
 
@@ -218,12 +229,16 @@ export class ReservationStore {
     });
   }
 
-  scanAndActivate(scannedEquipmentId: string): 'activated' | 'no_reservation' {
+  /** Reports the check-in only once the backend has started the timer (or refused to). */
+  scanAndActivate(scannedEquipmentId: string, onResult: (result: CheckInResult) => void): void {
+    const equipmentId = scannedEquipmentId.trim().toLowerCase();
     const reservation = this.activeReservations()
-      .find(r => r.equipmentId === scannedEquipmentId && !r.timerExpiry);
-    if (!reservation) return 'no_reservation';
-    this.activateReservation(reservation.id, reservation.startTime, reservation.endTime);
-    return 'activated';
+      .find(r => r.equipmentId.toLowerCase() === equipmentId && !r.timerExpiry);
+    if (!reservation) {
+      onResult({ ok: false, noReservation: true });
+      return;
+    }
+    this.activateReservation(reservation.id, reservation.startTime, reservation.endTime, onResult);
   }
 
   dismissExpired(reservationId: string): void {

@@ -333,7 +333,8 @@
     "scan": {
       "button": "Scan QR to check in",
       "ok": "Check-in confirmed! Your reservation is now active.",
-      "noReservation": "You have no pending reservation for that machine."
+      "noReservation": "You have no pending reservation for that machine.",
+      "failed": "The check-in could not be confirmed. Please try again."
     },
     "status": {
       "ALL": "All",
@@ -664,7 +665,12 @@
       "lastSeen": "Last seen",
       "never": "never",
       "registeredAt": "Registered At",
-      "noData": "No sensors found"
+      "noData": "No sensors found",
+      "actions": "Actions",
+      "unpair": "Unpair QR",
+      "unpairHint": "The device that scanned the QR loses access; with simulated traffic on, the simulator drives this sensor again.",
+      "unpairConfirm": "Unpair the sensor of {{equipment}}? The device that scanned its QR will no longer be able to send data.",
+      "unpairFailed": "The sensor could not be unpaired. Please try again."
     }
   },
   "equipment": {
@@ -710,7 +716,8 @@
       "OUT_OF_SERVICE": "Out of Service",
       "OCCUPIED": "Occupied",
       "ACTIVE": "Active",
-      "DECOMMISSIONED": "Decommissioned"
+      "DECOMMISSIONED": "Decommissioned",
+      "RESERVED": "Reserved"
     },
     "muscleGroup": {
       "CARDIO": "Cardio",
