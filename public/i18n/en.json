@@ -53,7 +53,7 @@
       "companyEmailLabel": "Company email",
       "companyEmailPlaceholder": "contact@company.com",
       "streetLabel": "Street address",
-      "streetPlaceholder": "Av. Javier Prado 123",
+      "streetPlaceholder": "e.g. 123 Javier Prado Ave.",
       "cityLabel": "City",
       "cityPlaceholder": "Lima",
       "districtLabel": "District",

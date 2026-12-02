@@ -53,7 +53,7 @@
       "companyEmailLabel": "Correo de la empresa",
       "companyEmailPlaceholder": "contacto@empresa.com",
       "streetLabel": "Dirección",
-      "streetPlaceholder": "Av. Javier Prado 123",
+      "streetPlaceholder": "Ej.: Av. Javier Prado 123",
       "cityLabel": "Ciudad",
       "cityPlaceholder": "Lima",
       "districtLabel": "Distrito",
@@ -1020,7 +1020,7 @@
     "assignedTo": "Asignado a",
     "completedBy": "Completado por",
     "stats": {
-      "totalTickets": "Total Tickets",
+      "totalTickets": "Total de tickets",
       "pending": "Pendientes",
       "inProgress": "En Progreso",
       "completed": "Completados"
@@ -1407,7 +1407,7 @@
     },
     "account": {
       "title": "Información de la Cuenta",
-      "email": "Email",
+      "email": "Correo electrónico",
       "gymName": "Nombre del Gimnasio",
       "phone": "Teléfono",
       "firstName": "Nombres",
@@ -1438,7 +1438,7 @@
       "operationalEquipment": "Equipos Operativos",
       "maintenance": "En Mantenimiento",
       "outOfService": "Fuera de Servicio",
-      "totalTickets": "Total Tickets"
+      "totalTickets": "Total de tickets"
     },
     "charts": {
       "machineUsage": "Uso de Máquinas",

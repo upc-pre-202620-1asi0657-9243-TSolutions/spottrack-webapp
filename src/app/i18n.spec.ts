@@ -25,6 +25,15 @@ describe('i18n bundles', () => {
   });
 
   it.each([
+    'maintenance.stats.totalTickets',
+    'dashboardAdmin.kpis.totalTickets',
+    'profile.account.email',
+    'auth.register.streetPlaceholder',
+  ])('translates %s into Spanish', key => {
+    expect(lookup(es as Bundle, key)).not.toBe(lookup(en as Bundle, key));
+  });
+
+  it.each([
     'maintenance.spareParts.button',
     'maintenance.blocks.action',
     'maintenance.newTicket',
